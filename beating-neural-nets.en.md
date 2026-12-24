@@ -6,15 +6,17 @@ Code was the first form of artificial intelligence. I think it’ll be the last,
 
 ![A smiling piece of code punches AlexNet and kicks Deep RL in one move.](figures/code-vs-nets.jpeg)
 
-Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) (LBG), I gave a name to a loop I kept watching coding agents run. Look at the results of an experiment, change the code, run it again. I called it Heuristic Learning (HL). I used it to solve a handful of Atari and MuJoCo tasks entirely in code.
+Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) (LBG), I [wrote this about ImageNet](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.en.md?plain=1#L163).
 
-How far can Heuristic Learning go? What happens if we give it something harder? Could we eventually build artificial general intelligence (AGI) entirely in code, without a neural network (NN)?
+> With what I know today, I cannot imagine an agent writing pure Python code, without a neural network, to solve ImageNet.
 
-I wanted to see how much of the work we give neural networks today a coding agent could write a program to do. Here are a few things I got working without a neural network or gradient descent.
+Six months later, Astra 6.3 wrote it.
 
-- Match or beat classic deep reinforcement learning algorithms on a number of robotics tasks and video games.
-- Blow past AlexNet on ImageNet.
-- Write a Go player that gets better through self-play and wins far more often against the same opponent than the LLM that wrote it.
+**It got 65.994% top-1 accuracy on ImageNet, ahead of TorchVision’s AlexNet at 56.522% and less than four percentage points shy of ResNet-18 at 69.758%.** The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
+
+What had I measured six months ago? The limits of Heuristic Learning (HL), or the limits of the coding agents I had at the time?
+
+For that matter, do we need neural networks to build artificial general intelligence (AGI)?
 
 Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for both.
 
@@ -91,31 +93,27 @@ action = policy(obs, step)
 
 The policy sees the public observation and the step count. It can keep its own history. It can’t peek inside `env`, never calls a neural network and doesn’t use a single token at runtime.
 
-What exactly had I measured six months ago? How far heuristics could go, or how well GPT-5.4 could write them?
+At least I’d managed to score 400 points on Montezuma’s Revenge six months ago. With ImageNet, I didn’t even know where to start.
 
 ### Beating AlexNet Without a Neural Net
 
-[AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) was a landmark in AI.
+So where did that 65.994% come from?
 
-I used ImageNet as a counterexample in [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163).
+Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. What did the runner-up use?
 
-> With what I know today, I cannot imagine an agent writing pure Python code, without a neural network, to solve ImageNet.
+I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x).
 
 I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) classification. Get top-1 accuracy as high as possible. **No neural networks, pretrained features, or gradient descent** anywhere in the submitted program, from training through inference.
 
-I didn’t suggest an algorithm. Independently, both went with **[Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) + [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**.
+I hadn’t suggested an algorithm. Both agents independently came back with **Fisher vectors** too. ISI trained its linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra went with **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**.
 
-The 6.3 score in the table comes from a separate experiment. I took an earlier program it had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
+The 65.994% I mentioned at the start came from a separate experiment. I took an earlier program Astra 6.3 had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
 
 How does the final 6.3 program recognize a picture? It resizes the photo to nine scales, measures how local patches differ from familiar patterns, and pools those differences into a Fisher vector. Given those vectors and the labels, ridge regression solves a linear system to get the weights for scoring 1,000 classes.
 
 At inference time the program scores all 1,000 classes, then takes a second look at the top 25. For each candidate, it checks the scores of 512 related classes. Does that pattern look more like the times it got this class right, or the times it mistook something else for it? It adjusts the scores, then picks the top five from all 1,000.
 
 ![Patches from nine scales of a cat photo form a Fisher vector. Ridge scores 1,000 classes. Each of the top 25 gets a second look using 512 related scores, then the top five come from all 1,000 classes.](figures/imagenet-policy.webp)
-
-Everybody remembers that AlexNet won ImageNet in 2012. What did the runner-up use?
-
-I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used Fisher vectors too. They trained their linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra used ridge.
 
 | ImageNet-1K | Top-1 | Top-5 | Weights (MiB) | H200 single-image p95 (ms) |
 | :--- | ---: | ---: | ---: | ---: |

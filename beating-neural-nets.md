@@ -6,15 +6,17 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 ![笑眯眯的 code 拳打 AlexNet，脚踢 Deep RL。](figures/code-vs-nets.jpeg)
 
-在半年前写的 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)（LBG）里，我把 coding agent 看实验结果、改代码、再跑实验的过程叫做 Heuristic Learning（HL）。当时我用这套方法，纯靠代码就解决了 Atari 和 MuJoCo 里的几个任务。
+半年前，我在 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)（LBG）里专门[提过 ImageNet](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163)。
 
-那么，Heuristic Learning 的上限在哪里？能不能用它做更复杂的事情？未来，我们有没有可能不用神经网络（NN），仅靠代码就实现通用人工智能（AGI）？
+> 比如在我目前认知范围内，我想不出有个 agent 能搓出一个纯 Python code、不用神经网络去解决 ImageNet。
 
-这次，我想看看 coding agent 写出来的代码能在多大程度上替代神经网络。做完实验，我发现不用 NN 和梯度下降，也能做到下面几件事：
+半年后，Astra 6.3 写出来了。
 
-- 在一些机器人和游戏任务上，打败或追平经典的深度强化学习（Deep RL）算法；
-- 在 ImageNet 上完爆 AlexNet；
-- 让围棋程序靠自弈不断进步，面对同一个对手，胜率比写出它的 LLM 还高。
+**ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。** 这个分类器从训练到推理都没用神经网络（NN），也没用梯度下降。
+
+这让我开始怀疑，半年前我测到的究竟是 Heuristic Learning 的上限，还是当时 coding agent 的上限？
+
+更进一步，神经网络真的是构成通用人工智能（AGI）的必要条件吗？
 
 本文的实验代码均由 Astra 6.2 和 Astra 6.3 生成，两个模型都用的是 max 档。
 
@@ -91,31 +93,27 @@ action = policy(obs, step)
 
 policy 只看公开的观测和当前步数，可以自己记历史。它读不到 `env` 的内部状态，不调用 NN，运行时连一个 token 都不用。
 
-我开始怀疑，半年前我测到的究竟是 heuristic 的上限，还是 GPT-5.4 写 heuristic 的上限？
+不过，Montezuma’s Revenge 我半年前好歹还打了 400 分。ImageNet 我当时连怎么下手都想不出来。
 
 ### Beating AlexNet Without a Neural Net
 
-[AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) 是一项划时代的工作。
+那么，开头的 65.994% 是怎么来的？
 
-我在 [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163) 里拿 ImageNet 举过反例。
+大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。那年的第二名用的是什么？
 
-> 比如在我目前认知范围内，我想不出有个 agent 能搓出一个纯 Python code、不用神经网络去解决 ImageNet。
+我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 用的是 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x)。
 
 这次我给 Astra 6.2 和 Astra 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都**不用 NN、预训练特征或梯度下降**。
 
-我没指定算法。两边各自做了一遍，居然都选了 **[Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) + [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)** 这条路。
+我没指定算法。两边各自做了一遍，居然也都选了 **Fisher Vector**。当年 ISI 用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，两版 Astra 都用了 **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**。
 
-下表里 6.3 的成绩来自另一组实验。我拿它早先写的代码做了两轮四选一，每轮开 4 个新会话，各改一版。哪版在 16,000 张开发图上的 Top-1 最高，下一轮就接着改哪版。最后用全部训练图重新训练，再测官方验证集。
+开头的 65.994% 来自另一组实验。我拿 6.3 早先写的代码做了两轮四选一，每轮开 4 个新会话，各改一版。哪版在 16,000 张开发图上的 Top-1 最高，下一轮就接着改哪版。最后用全部训练图重新训练，再测官方验证集。
 
 6.3 最后写出来的 policy 是怎么认图的？它把一张照片缩放到 9 个尺寸，统计各个图块和常见图案的差异，合成一个 Fisher Vector。训练时，ridge 用这些向量和类别标签，直接解线性方程，学出给 1,000 个类别打分的权重。
 
 认图时，程序先给 1,000 个类别打分，再把前 25 名拎出来复查。对每个候选，它会看另外 512 个相关类别的分数。这组分数更像过去猜对的时候，还是把别的东西错认成它的时候？根据这个判断调完分，再从全部类别里选出前 5 名。
 
 ![同一只猫，缩放到 9 个尺寸。图块的差异汇成 Fisher Vector，ridge 给 1,000 个类别打分。前 25 名各参考 512 个相关类别的分数复查，调分后再从全部 1,000 类里选前 5 名。](figures/imagenet-policy.webp)
-
-大家都记得 2012 年 ImageNet 的冠军是 AlexNet。那年的第二名用的是什么？
-
-我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 也用了 Fisher Vector。他们当时用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，这次两版 Astra 都用了 ridge。
 
 | ImageNet-1K | Top-1 | Top-5 | 权重文件（MiB） | H200 单图 P95（ms） |
 | :--- | ---: | ---: | ---: | ---: |
