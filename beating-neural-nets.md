@@ -4,6 +4,8 @@
 
 Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
+![笑眯眯的 code 拳打 AlexNet，脚踢 Deep RL。](figures/code-vs-nets.jpeg)
+
 在半年前写的 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)（LBG）里，我把 coding agent 看实验结果、改代码、再跑实验的过程叫做 Heuristic Learning（HL）。当时我用这套方法，纯靠代码就解决了 Atari 和 MuJoCo 里的几个任务。
 
 那么，Heuristic Learning 的上限在哪里？能不能用它做更复杂的事情？未来，我们有没有可能不用神经网络（NN），仅靠代码就实现通用人工智能（AGI）？
@@ -99,6 +101,8 @@ LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。拿 H
 
 认图时，程序先给 1,000 个类别打分，再把前 25 名拎出来复查。对每个候选，它会看另外 512 个相关类别的分数。这组分数更像过去猜对的时候，还是把别的东西错认成它的时候？根据这个判断调完分，再从全部类别里选出前 5 名。
 
+![同一只猫，缩放到 9 个尺寸。图块的差异汇成 Fisher Vector，ridge 给 1,000 个类别打分。前 25 名各参考 512 个相关类别的分数复查，调分后再从全部 1,000 类里选前 5 名。](figures/imagenet-policy.webp)
+
 大家都记得 2012 年 ImageNet 的冠军是 AlexNet。那年的第二名用的是什么？
 
 我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 也用了 Fisher Vector。他们当时用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，这次两版 Astra 都用了 ridge。
@@ -189,6 +193,8 @@ LLM 可能是人类智力稀缺条件下的 workaround。
 这个平行宇宙离我们有多远？上面三个实验里，负责看实验结果、改代码的，已经是 AI 了。
 
 我想再往前走一步。既然可以用 HL 手搓一个下围棋的 policy，能不能把「看实验结果、决定下一轮怎么改代码」这个 policy 也手搓出来？
+
+![coding agent 浇出一棵长代码的树。树上长出来的 code，能不能也拿起水壶，浇出下一棵树？](figures/code-grows-code.webp)
 
 假如这条路能一直走下去，有朝一日我们真有了一个 Heuristic AGI，我觉得它有几个很好的性质。
 

@@ -44,8 +44,17 @@ GUIDE = (
     "matches",
     "refit",
 )
+COVER = "figures/code-vs-nets.jpeg"
+DIAGRAM = "figures/imagenet-policy.webp"
+GO_CHART = "figures/go19-pachi.png"
+FIGURES = {
+    COVER: (1817, 866),
+    DIAGRAM: (1774, 887),
+    GO_CHART: (2200, 1302),
+    "figures/code-grows-code.webp": (1817, 866),
+}
 PUBLIC = (
-    "figures/go19-pachi.png",
+    *FIGURES,
     "results/atari57.csv",
     "results/mujoco11.csv",
     "results/halfcheetah.csv",
@@ -115,12 +124,15 @@ def render(md, language, guide):
         if a["href"].endswith((".csv", ".csv.gz")):
             a["download"] = ""
     for img in doc.find_all("img"):
-        assert img["src"] == "figures/go19-pachi.png"
-        img["width"], img["height"] = "2200", "1302"
-        img["src"] = (
-            "data:image/png;base64,"
-            + base64.b64encode((ROOT / img["src"]).read_bytes()).decode()
-        )
+        path = img["src"]
+        img["width"], img["height"] = map(str, FIGURES[path])
+        data = base64.b64encode((ROOT / path).read_bytes()).decode()
+        img["src"] = f"data:image/{Path(path).suffix[1:]};base64,{data}"
+        if path != GO_CHART:
+            img["class"] = "sketch"
+            if path == DIAGRAM:
+                img.parent["class"] = "diagram"
+            continue
         slider = BeautifulSoup(
             """
         <figure class="go-figure"><div class="inspect" tabindex="0" role="slider"
@@ -170,6 +182,7 @@ def generate(dest, guide):
             else "How far can a coding agent take a policy made of code? Three experiments in control, ImageNet classification and 19×19 Go. By Jiayi Weng."
         ),
         "URL": URL + (out if guide else ""),
+        "IMAGE": URL + (GO_CHART if guide else COVER),
         "STYLE": (folder / "style.css").read_text(),
         "ROUNDS": json.dumps(counts, separators=(",", ":")),
         "SCRIPT": (folder / "reader.js").read_text()

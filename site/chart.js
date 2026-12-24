@@ -1,3 +1,17 @@
+document.querySelectorAll('.diagram img').forEach(image => {
+  const frame = image.parentElement;
+  const button = document.createElement('button');
+  button.title = image.closest('article').lang === 'zh-CN' ? '点按放大或还原' : 'Zoom in or out';
+  button.setAttribute('aria-pressed', 'false');
+  image.replaceWith(button);
+  button.append(image);
+  button.addEventListener('click', event => {
+    const position = event.detail ? event.offsetX / image.clientWidth : 0.5;
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    frame.scrollLeft = position * button.offsetWidth - frame.clientWidth / 2;
+  });
+});
+
 document.querySelectorAll('.go-figure .inspect').forEach(box => {
   const results = JSON.parse(document.getElementById('rounds').textContent);
   const zh = box.closest('article').lang === 'zh-CN';

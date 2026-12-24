@@ -4,6 +4,8 @@
 
 Code was the first form of artificial intelligence. I think it’ll be the last, too.
 
+![A smiling piece of code punches AlexNet and kicks Deep RL in one move.](figures/code-vs-nets.jpeg)
+
 Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) (LBG), I gave a name to a loop I kept watching coding agents run. Look at the results of an experiment, change the code, run it again. I called it Heuristic Learning (HL). I used it to solve a handful of Atari and MuJoCo tasks entirely in code.
 
 How far can Heuristic Learning go? What happens if we give it something harder? Could we eventually build artificial general intelligence (AGI) entirely in code, without a neural network (NN)?
@@ -99,6 +101,8 @@ How does the final 6.3 program recognize a picture? It resizes the photo to nine
 
 At inference time the program scores all 1,000 classes, then takes a second look at the top 25. For each candidate, it checks the scores of 512 related classes. Does that pattern look more like the times it got this class right, or the times it mistook something else for it? It adjusts the scores, then picks the top five from all 1,000.
 
+![Patches from nine scales of a cat photo form a Fisher vector. Ridge scores 1,000 classes. Each of the top 25 gets a second look using 512 related scores, then the top five come from all 1,000 classes.](figures/imagenet-policy.webp)
+
 Everybody remembers that AlexNet won ImageNet in 2012. What did the runner-up use?
 
 I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used Fisher vectors too. They trained their linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra used ridge.
@@ -189,6 +193,8 @@ What if we lived in a parallel universe with an unlimited supply of human intell
 How far away is that universe? In all three experiments above, AI was already doing the work of looking at the results and changing the code.
 
 I want to take this one step further. If we can use HL to handcraft a policy for playing Go, can we also handcraft the policy for looking at experimental results and deciding how to change the code next?
+
+![A coding agent waters a tree that grows code. Can the code pick up a watering can and grow the next tree?](figures/code-grows-code.webp)
 
 If we could keep going and actually build a Heuristic AGI, I think it would have a few nice properties.
 
