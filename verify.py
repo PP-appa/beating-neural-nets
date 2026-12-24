@@ -24,7 +24,7 @@ def environment():
             "heuristic_noop_mean",
             "lbg_native_best",
             "heuristic_vs_lbg",
-            (51, 2, 4),
+            (53, 2, 2),
         ),
         ("mujoco11", "heuristic_mean_256", "nn_mean_256", "heuristic_vs_nn", (7, 1, 3)),
     ]:

@@ -262,6 +262,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 @media print {
   .lang-switch-wrap, .section-link, .inspect, .go-chart-note {display:none;}
   .page { box-shadow: none; padding: 0; }
+  details::details-content { content-visibility: visible; }
   .table-scroll { overflow: visible; font-size: 11px; }
   h2,h3 { break-after: avoid; }
   figure, tr, pre { break-inside: avoid; }
@@ -303,9 +304,11 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <h2 id="en-evidence"><a aria-label="Some Evidence" class="section-link" href="#en-evidence">#</a>Some Evidence</h2>
 <h3 id="en-control"><a aria-label="Beating Deep RL on Atari and MuJoCo" class="section-link" href="#en-control">#</a>Beating Deep RL on Atari and MuJoCo</h3>
 <p>Getting <a href="https://arxiv.org/abs/1312.5602">DQN</a> to play Atari was a landmark in AI.</p>
-<p>Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 go through <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic">104 Atari games and all 11 MuJoCo tasks</a> in <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> in one sweep.</p>
-<p>Here’s what I was curious about. How much better can a policy that never generates a single token at runtime get when the model that writes it gets better?</p>
-<p>I took the <a download="" href="results/atari57.csv">57 Atari games</a> we tested both times and put today’s average up against the best score from six months ago. <strong>51 wins, 2 ties, 4 losses.</strong></p>
+<p>Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all <a href="https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari">104 Atari games</a> and <a href="https://github.com/sail-sg/envpool/pull/461">11 MuJoCo tasks</a> in <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> in one sweep.</p>
+<p>In <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475">LBG</a>, I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. <strong>This time the average across 31 starts was 401,397.</strong></p>
+<p>On the <a download="" href="results/atari57.csv">57 Atari games</a> I tested both times, I put today’s average up against my previous best. <strong>53 wins, 2 ties, 2 losses.</strong></p>
+<details>
+<summary>Atari results</summary>
 <div aria-label="Atari" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -320,7 +323,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <td style="text-align: left;">Beam Rider</td>
 <td style="text-align: right;">4,834</td>
 <td style="text-align: right;"><strong>300,509.80</strong></td>
-<td style="text-align: right;">112,746</td>
+<td style="text-align: right;">122,030</td>
 </tr>
 <tr>
 <td style="text-align: left;">Breakout</td>
@@ -344,7 +347,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <td style="text-align: left;">Q*bert</td>
 <td style="text-align: right;">29,525</td>
 <td style="text-align: right;"><strong>580,328.14</strong></td>
-<td style="text-align: right;">23,272</td>
+<td style="text-align: right;">63,806</td>
 </tr>
 <tr>
 <td style="text-align: left;">Seaquest</td>
@@ -366,14 +369,13 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 </tr>
 </tbody>
 </table></div>
-<p>The first seven are the games in the <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 DQN paper</a>. I added the last one. I’d singled out <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475">Montezuma’s Revenge in LBG</a> as a counterexample. If you’d told me six months ago that a heuristic could score 400,000 points on it, I’d have thought you were out of your mind.</p>
-<p><em>LBG shows the best score from the batch runs. The separate Breakout experiment above doesn’t count. The Agent57 numbers come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL averages 31 opening delays. Opening conditions and image preprocessing differ across the three columns.</em></p>
-<p>Each task has its own policy. Calling any of them takes the same line of code.</p>
-<pre><code class="language-python">action = policy(obs, step)
-</code></pre>
-<p>All the policy gets is the public observation and the current step. It can keep its own history. It can’t peek inside <code>env</code>, and it never calls a neural network.</p>
-<p>For MuJoCo, I downloaded the <a href="https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165">public NN checkpoints</a> and ran both the neural net and the heuristic from the same 256 starting states on each task.</p>
-<p>Across the 11 tasks, the heuristic had a higher mean return on seven, tied on one, and scored lower on three.</p>
+<p>The first seven games come from the <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 DQN paper</a>. I added the last one.</p>
+<p><em>LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.</em></p>
+<p>On the same 31 starts, a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">policy that acts on every raw RGB frame</a> averaged 424,816 on Montezuma’s Revenge.</p>
+</details>
+<p>For MuJoCo, I downloaded the <a href="https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165">public NN checkpoints</a> and ran both policies from the same 256 starting states on each task. Going by mean return across the 11 tasks, the heuristics had <strong>7 wins, 1 tie and 3 losses.</strong></p>
+<details>
+<summary>MuJoCo results</summary>
 <div aria-label="MuJoCo v5" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -452,8 +454,13 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 </tr>
 </tbody>
 </table></div>
-<p>LBG only reported Ant and HalfCheetah, both averaged over five episodes with online planning. Take HalfCheetah. Six months ago I got 11,837. This time I took out the extra simulator. The new policy just looks at the pose and velocity. I <a download="" href="results/halfcheetah.csv">ran it again</a> from <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653">the original five starts</a>. <strong>14,921</strong>. The 14,720 in the table is the average over 256 episodes.</p>
-<p>I started to wonder if what I’d measured six months ago, at least in some of those experiments, was the limit of that particular model’s ability to write heuristics.</p>
+<p>LBG reported just Ant and HalfCheetah, each averaged over five episodes with online planning. On HalfCheetah I got 11,837 back then. This time I took out the extra simulator. The policy just looks at pose and velocity. I <a download="" href="results/halfcheetah.csv">ran it again</a> from <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653">the original five starts</a> and got <strong>14,921</strong>. The 14,720 in the table is the average over 256 episodes.</p>
+</details>
+<p>Each task has its own policy. I call all of them the same way.</p>
+<pre><code class="language-python">action = policy(obs, step)
+</code></pre>
+<p>The policy sees the public observation and the step count. It can keep its own history. It can’t peek inside <code>env</code>, never calls a neural network and doesn’t use a single token at runtime.</p>
+<p>What exactly had I measured six months ago? How far heuristics could go, or how well GPT-5.4 could write them?</p>
 <h3 id="en-imagenet"><a aria-label="Beating AlexNet on ImageNet without a Neural Network" class="section-link" href="#en-imagenet">#</a>Beating AlexNet on ImageNet without a Neural Network</h3>
 <p><a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">AlexNet</a> was a landmark in AI.</p>
 <p>I used ImageNet as a counterexample in <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163">LBG</a>.</p>
@@ -688,9 +695,11 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <h2 id="zh-evidence"><a aria-label="Some Evidence" class="section-link" href="#zh-evidence">#</a>Some Evidence</h2>
 <h3 id="zh-control"><a aria-label="Beating Deep RL on Atari and MuJoCo" class="section-link" href="#zh-control">#</a>Beating Deep RL on Atari and MuJoCo</h3>
 <p>用 <a href="https://arxiv.org/abs/1312.5602">DQN</a> 玩 Atari 游戏是一项划时代的工作。</p>
-<p>半年前，我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> 里的 <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic">104 款 Atari 游戏和 11 个 MuJoCo 任务</a>都平推了一遍。</p>
-<p>我好奇的是，一个运行时连一个 token 都不用的 policy，能跟着模型换代变强多少？</p>
-<p>只看两次都测过的 <a download="" href="results/atari57.csv">57 款 Atari 游戏</a>，拿今天的平均分去打半年前的最高分，<strong>51 胜，2 平，4 负。</strong></p>
+<p>半年前，我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> 里的 <a href="https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari">104 款 Atari 游戏</a>和 <a href="https://github.com/sail-sg/envpool/pull/461">11 个 MuJoCo 任务</a>都平推了一遍。</p>
+<p>我在 <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475">LBG</a> 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分。<strong>这次换了 31 种开局，平均打了 401,397 分。</strong></p>
+<p>只看两次都测过的 <a download="" href="results/atari57.csv">57 款 Atari 游戏</a>，拿今天的平均分去打半年前的最高分，<strong>53 胜，2 平，2 负。</strong></p>
+<details>
+<summary>Atari 实验结果</summary>
 <div aria-label="Atari" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -705,7 +714,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <td style="text-align: left;">Beam Rider</td>
 <td style="text-align: right;">4,834</td>
 <td style="text-align: right;"><strong>300,509.80</strong></td>
-<td style="text-align: right;">112,746</td>
+<td style="text-align: right;">122,030</td>
 </tr>
 <tr>
 <td style="text-align: left;">Breakout</td>
@@ -729,7 +738,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <td style="text-align: left;">Q*bert</td>
 <td style="text-align: right;">29,525</td>
 <td style="text-align: right;"><strong>580,328.14</strong></td>
-<td style="text-align: right;">23,272</td>
+<td style="text-align: right;">63,806</td>
 </tr>
 <tr>
 <td style="text-align: left;">Seaquest</td>
@@ -751,14 +760,13 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 </tr>
 </tbody>
 </table></div>
-<p>前 7 款是 <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 年那篇 DQN 论文</a>选的。最后一款是我加的。我在 <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475">LBG 里专门拿 Montezuma’s Revenge 举过反例</a>。半年前要是有人跟我说，靠 heuristic 能打到 40 万分，我会觉得是天方夜谭。</p>
-<p><em>LBG 取批量实验的最高分，不含前面单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。这次的 HL 取 31 种开局的均分。三组实验的开局设置和画面处理方式有差异。</em></p>
-<p>每个任务都有自己的 policy，调用起来都是同一行。</p>
-<pre><code class="language-python">action = policy(obs, step)
-</code></pre>
-<p>policy 只接收公开的观测和当前步数，可以自己记历史。它读不到 <code>env</code> 的内部状态，运行时也不调用 NN。</p>
-<p>到了 MuJoCo，我干脆把<a href="https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165">公开的 NN checkpoint</a> 下载下来。在每个任务上，NN 和 heuristic 都从相同的 256 个起点各跑了一遍。</p>
-<p>11 个任务里，heuristic 的平均回报有 7 项更高，1 项持平，3 项更低。</p>
+<p>前 7 款是 <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 年那篇 DQN 论文</a>选的。最后一款是我加的。</p>
+<p><em>LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。</em></p>
+<p>同样是这 31 种开局，如果让 policy <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">看原始 RGB 画面，每帧做一次决策</a>，Montezuma’s Revenge 的均分能到 424,816。</p>
+</details>
+<p>到了 MuJoCo，我把<a href="https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165">公开的 NN checkpoint</a> 下载下来，让 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic <strong>7 胜，1 平，3 负。</strong></p>
+<details>
+<summary>MuJoCo 实验结果</summary>
 <div aria-label="MuJoCo v5" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -837,8 +845,13 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 </tr>
 </tbody>
 </table></div>
-<p>LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。拿 HalfCheetah 来说，半年前是 11,837 分。这次把额外的模拟器拿掉，新 policy 看一眼姿态和速度就成了。回到 <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653">LBG 的 5 个起点</a>上<a download="" href="results/halfcheetah.csv">单独复测</a>，均分 <strong>14,921</strong>。表里的 14,720 是 256 局的均分。</p>
-<p>我开始怀疑，半年前有些实验，我测到的可能只是当时那个模型写 heuristic 的能力上限。</p>
+<p>LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。HalfCheetah 当时是 11,837 分。这次拿掉额外的模拟器，只看姿态和速度，回到 <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653">LBG 的 5 个起点</a>上<a download="" href="results/halfcheetah.csv">单独复测</a>，均分 <strong>14,921</strong>。表里的 14,720 是 256 局的均分。</p>
+</details>
+<p>每个任务都有自己的 policy，调用起来都是同一行。</p>
+<pre><code class="language-python">action = policy(obs, step)
+</code></pre>
+<p>policy 只看公开的观测和当前步数，可以自己记历史。它读不到 <code>env</code> 的内部状态，不调用 NN，运行时连一个 token 都不用。</p>
+<p>我开始怀疑，半年前我测到的究竟是 heuristic 的上限，还是 GPT-5.4 写 heuristic 的上限？</p>
 <h3 id="zh-imagenet"><a aria-label="Beating AlexNet on ImageNet without a Neural Network" class="section-link" href="#zh-imagenet">#</a>Beating AlexNet on ImageNet without a Neural Network</h3>
 <p><a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">AlexNet</a> 是一项划时代的工作。</p>
 <p>我在 <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163">LBG</a> 里拿 ImageNet 举过反例。</p>
@@ -1072,6 +1085,11 @@ toggle.addEventListener('click', () => {
 });
 
 function display(lang) {
+  if (current && current !== lang) {
+    const tables = key => document.querySelectorAll('#article-' + key + ' details');
+    const previous = tables(current);
+    tables(lang).forEach((table, i) => { table.open = !!previous[i]?.open; });
+  }
   current = lang;
   html.lang = lang === 'zh' ? 'zh-CN' : 'en';
   langs.forEach(key => {

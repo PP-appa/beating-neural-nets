@@ -32,38 +32,38 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 用 [DQN](https://arxiv.org/abs/1312.5602) 玩 Atari 游戏是一项划时代的工作。
 
-半年前，我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏和 11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic)都平推了一遍。
+半年前，我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
-我好奇的是，一个运行时连一个 token 都不用的 policy，能跟着模型换代变强多少？
+我在 [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分。**这次换了 31 种开局，平均打了 401,397 分。**
 
-只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，**51 胜，2 平，4 负。**
+只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，**53 胜，2 平，2 负。**
+
+<details markdown="1">
+<summary>Atari 实验结果</summary>
 
 | Atari | [LBG 批量最高分](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/atari/atari57/atari57_env_mode_summary.csv) | NN 均分 · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
 | :--- | ---: | ---: | ---: |
-| Beam Rider | 4,834 | **300,509.80** | 112,746 |
+| Beam Rider | 4,834 | **300,509.80** | 122,030 |
 | Breakout | 435 | 790.40 | **864** |
 | Enduro | 138 | 2,367.71 | **2,372** |
 | Pong | 21 | 20.67 | **21** |
-| Q*bert | 29,525 | **580,328.14** | 23,272 |
+| Q*bert | 29,525 | **580,328.14** | 63,806 |
 | Seaquest | 760 | **999,997.63** | 414,839 |
 | Space Invaders | 2,270 | 48,680.86 | **68,890** |
 | Montezuma’s Revenge | 400 | 9,352.01 | **401,397** |
 
-前 7 款是 [2013 年那篇 DQN 论文](https://arxiv.org/pdf/1312.5602#page=6)选的。最后一款是我加的。我在 [LBG 里专门拿 Montezuma’s Revenge 举过反例](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475)。半年前要是有人跟我说，靠 heuristic 能打到 40 万分，我会觉得是天方夜谭。
+前 7 款是 [2013 年那篇 DQN 论文](https://arxiv.org/pdf/1312.5602#page=6)选的。最后一款是我加的。
 
-*LBG 取批量实验的最高分，不含前面单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。这次的 HL 取 31 种开局的均分。三组实验的开局设置和画面处理方式有差异。*
+*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。*
 
-每个任务都有自己的 policy，调用起来都是同一行。
+同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 424,816。
 
-```python
-action = policy(obs, step)
-```
+</details>
 
-policy 只接收公开的观测和当前步数，可以自己记历史。它读不到 `env` 的内部状态，运行时也不调用 NN。
+到了 MuJoCo，我把[公开的 NN checkpoint](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) 下载下来，让 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic **7 胜，1 平，3 负。**
 
-到了 MuJoCo，我干脆把[公开的 NN checkpoint](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) 下载下来。在每个任务上，NN 和 heuristic 都从相同的 256 个起点各跑了一遍。
-
-11 个任务里，heuristic 的平均回报有 7 项更高，1 项持平，3 项更低。
+<details markdown="1">
+<summary>MuJoCo 实验结果</summary>
 
 | MuJoCo v5 | [LBG 均分](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653) | NN 均分 | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/461) |
 | :--- | ---: | ---: | ---: |
@@ -79,9 +79,19 @@ policy 只接收公开的观测和当前步数，可以自己记历史。它读�
 | Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
 | Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
 
-LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。拿 HalfCheetah 来说，半年前是 11,837 分。这次把额外的模拟器拿掉，新 policy 看一眼姿态和速度就成了。回到 [LBG 的 5 个起点](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653)上[单独复测](results/halfcheetah.csv)，均分 **14,921**。表里的 14,720 是 256 局的均分。
+LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。HalfCheetah 当时是 11,837 分。这次拿掉额外的模拟器，只看姿态和速度，回到 [LBG 的 5 个起点](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653)上[单独复测](results/halfcheetah.csv)，均分 **14,921**。表里的 14,720 是 256 局的均分。
 
-我开始怀疑，半年前有些实验，我测到的可能只是当时那个模型写 heuristic 的能力上限。
+</details>
+
+每个任务都有自己的 policy，调用起来都是同一行。
+
+```python
+action = policy(obs, step)
+```
+
+policy 只看公开的观测和当前步数，可以自己记历史。它读不到 `env` 的内部状态，不调用 NN，运行时连一个 token 都不用。
+
+我开始怀疑，半年前我测到的究竟是 heuristic 的上限，还是 GPT-5.4 写 heuristic 的上限？
 
 ### Beating AlexNet on ImageNet without a Neural Network
 

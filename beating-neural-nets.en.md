@@ -32,38 +32,38 @@ The way you decide where to move the paddle is your policy. That whole process i
 
 Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in AI.
 
-Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 go through [104 Atari games and all 11 MuJoCo tasks](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
+Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all [104 Atari games](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
-Here’s what I was curious about. How much better can a policy that never generates a single token at runtime get when the model that writes it gets better?
+In [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. **This time the average across 31 starts was 401,397.**
 
-I took the [57 Atari games](results/atari57.csv) we tested both times and put today’s average up against the best score from six months ago. **51 wins, 2 ties, 4 losses.**
+On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. **53 wins, 2 ties, 2 losses.**
+
+<details markdown="1">
+<summary>Atari results</summary>
 
 | Atari | [LBG best in batch](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/atari/atari57/atari57_env_mode_summary.csv) | NN mean · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
 | :--- | ---: | ---: | ---: |
-| Beam Rider | 4,834 | **300,509.80** | 112,746 |
+| Beam Rider | 4,834 | **300,509.80** | 122,030 |
 | Breakout | 435 | 790.40 | **864** |
 | Enduro | 138 | 2,367.71 | **2,372** |
 | Pong | 21 | 20.67 | **21** |
-| Q*bert | 29,525 | **580,328.14** | 23,272 |
+| Q*bert | 29,525 | **580,328.14** | 63,806 |
 | Seaquest | 760 | **999,997.63** | 414,839 |
 | Space Invaders | 2,270 | 48,680.86 | **68,890** |
 | Montezuma’s Revenge | 400 | 9,352.01 | **401,397** |
 
-The first seven are the games in the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one. I’d singled out [Montezuma’s Revenge in LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475) as a counterexample. If you’d told me six months ago that a heuristic could score 400,000 points on it, I’d have thought you were out of your mind.
+The first seven games come from the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one.
 
-*LBG shows the best score from the batch runs. The separate Breakout experiment above doesn’t count. The Agent57 numbers come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL averages 31 opening delays. Opening conditions and image preprocessing differ across the three columns.*
+*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.*
 
-Each task has its own policy. Calling any of them takes the same line of code.
+On the same 31 starts, a [policy that acts on every raw RGB frame](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores) averaged 424,816 on Montezuma’s Revenge.
 
-```python
-action = policy(obs, step)
-```
+</details>
 
-All the policy gets is the public observation and the current step. It can keep its own history. It can’t peek inside `env`, and it never calls a neural network.
+For MuJoCo, I downloaded the [public NN checkpoints](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) and ran both policies from the same 256 starting states on each task. Going by mean return across the 11 tasks, the heuristics had **7 wins, 1 tie and 3 losses.**
 
-For MuJoCo, I downloaded the [public NN checkpoints](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) and ran both the neural net and the heuristic from the same 256 starting states on each task.
-
-Across the 11 tasks, the heuristic had a higher mean return on seven, tied on one, and scored lower on three.
+<details markdown="1">
+<summary>MuJoCo results</summary>
 
 | MuJoCo v5 | [LBG mean](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653) | NN mean | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/461) |
 | :--- | ---: | ---: | ---: |
@@ -79,9 +79,19 @@ Across the 11 tasks, the heuristic had a higher mean return on seven, tied on on
 | Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
 | Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
 
-LBG only reported Ant and HalfCheetah, both averaged over five episodes with online planning. Take HalfCheetah. Six months ago I got 11,837. This time I took out the extra simulator. The new policy just looks at the pose and velocity. I [ran it again](results/halfcheetah.csv) from [the original five starts](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653). **14,921**. The 14,720 in the table is the average over 256 episodes.
+LBG reported just Ant and HalfCheetah, each averaged over five episodes with online planning. On HalfCheetah I got 11,837 back then. This time I took out the extra simulator. The policy just looks at pose and velocity. I [ran it again](results/halfcheetah.csv) from [the original five starts](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653) and got **14,921**. The 14,720 in the table is the average over 256 episodes.
 
-I started to wonder if what I’d measured six months ago, at least in some of those experiments, was the limit of that particular model’s ability to write heuristics.
+</details>
+
+Each task has its own policy. I call all of them the same way.
+
+```python
+action = policy(obs, step)
+```
+
+The policy sees the public observation and the step count. It can keep its own history. It can’t peek inside `env`, never calls a neural network and doesn’t use a single token at runtime.
+
+What exactly had I measured six months ago? How far heuristics could go, or how well GPT-5.4 could write them?
 
 ### Beating AlexNet on ImageNet without a Neural Network
 

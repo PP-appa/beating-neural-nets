@@ -262,6 +262,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 @media print {
   .lang-switch-wrap, .section-link, .inspect, .go-chart-note {display:none;}
   .page { box-shadow: none; padding: 0; }
+  details::details-content { content-visibility: visible; }
   .table-scroll { overflow: visible; font-size: 11px; }
   h2,h3 { break-after: avoid; }
   figure, tr, pre { break-inside: avoid; }
@@ -301,14 +302,16 @@ python3 figures/plot.py
 </code></pre>
 <p>The verifier counts comparisons in the <a download="" href="results/atari57.csv">Atari 57</a> and <a download="" href="results/mujoco11.csv">MuJoCo 11</a> tables, recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the <a download="" href="results/go.csv">Go results</a>. Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes two figures to <code>runs/</code>.</p>
 <h2 id="en-control"><a aria-label="Atari and MuJoCo" class="section-link" href="#en-control">#</a>Atari and MuJoCo</h2>
-<p>The <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic">EnvPool revision</a> contains 104 Atari policies and 11 MuJoCo policies. The standalone copy adapts imports and the evaluation interface. Each task has its own policy. It can keep a history of observations and sees only the public observation and step count.</p>
+<p>The 104 Atari policies come from <a href="https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari">EnvPool <code>6f31905b</code></a> and the 11 MuJoCo policies from <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic"><code>a78dbefd</code></a>. The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.</p>
 <h3 id="en-atari"><a aria-label="Atari" class="section-link" href="#en-atari">#</a>Atari</h3>
 <pre><code class="language-sh">python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
 python3 env/atari.py Breakout --noops 0
 python3 env/atari.py DoubleDunk
 python3 env/atari.py all57
 </code></pre>
-<p>Make the corresponding games available to ALE. The zero-wait Breakout opening scores 864. Double Dunk averages about 22.77 across 31 starts. The discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper supplement</a>. The opening and preprocessing protocols differ across sources.</p>
+<p>Make the corresponding games available to ALE. The zero-wait Breakout opening scores 864. Double Dunk averages about 23.4 across 31 starts. The discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper supplement</a>. The opening and preprocessing protocols differ across sources.</p>
+<p>The <a download="" href="results/atari57.csv">57-game table</a> uses the NOOP openings column of <a href="https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores">PR #462</a>. Some openings were also used during tuning. Some policies drew on <a href="https://github.com/sail-sg/envpool/blob/6f31905b4a781fb223c17b8419d888c30effacb5/examples/heuristic/atari_sources.md">walkthroughs or emulator internals</a> during development.</p>
+<p>Run <code>python3 env/atari.py MontezumaRevenge</code> for the grayscale policy (mean 401,397). Add <code>--raw</code> for the policy that acts on every original RGB frame (mean 424,816).</p>
 <h3 id="en-mujoco"><a aria-label="MuJoCo" class="section-link" href="#en-mujoco">#</a>MuJoCo</h3>
 <p>Use the same environment for the <a download="" href="results/halfcheetah.csv">five HalfCheetah starts</a>.</p>
 <pre><code class="language-sh">python3 -m pip install mujoco==3.6.0
@@ -420,14 +423,16 @@ python3 figures/plot.py
 </code></pre>
 <p><code>verify.py</code> 从 <a download="" href="results/atari57.csv">Atari 57 款</a>和 <a download="" href="results/mujoco11.csv">MuJoCo 11 项</a>的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 <a download="" href="results/go.csv">完整曲线</a>的每个点和表里每个分母。重画的两张图在 <code>runs/</code> 下。</p>
 <h2 id="zh-control"><a aria-label="Atari 和 MuJoCo" class="section-link" href="#zh-control">#</a>Atari 和 MuJoCo</h2>
-<p>策略来自 <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic">EnvPool 的固定版本</a>。独立版只调整了导入路径和评测接口。每个游戏有自己的策略，输入是公开观测和步数，策略可以保留历史。</p>
+<p>Atari 采用 <a href="https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari">EnvPool <code>6f31905b</code></a> 的 104 个策略，MuJoCo 沿用 <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic"><code>a78dbefd</code></a> 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。</p>
 <h3 id="zh-atari"><a aria-label="Atari" class="section-link" href="#zh-atari">#</a>Atari</h3>
 <pre><code class="language-sh">python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
 python3 env/atari.py Breakout --noops 0
 python3 env/atari.py DoubleDunk
 python3 env/atari.py all57
 </code></pre>
-<p>在 ALE 里准备对应游戏。第一条测试用零等待开局，Breakout 应得 864。第二条跑完 Double Dunk 的 31 种开局，均分约 22.77。每局开始等待 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。四帧一决策，输入为四张 84 × 84 灰度图。每局 108,000 帧，含开局等待。脚本使用离散动作。旧文取批量实验最高分，Agent57 取<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。三个来源的开局和预处理有差别。</p>
+<p>在 ALE 里准备对应游戏。第一条测试用零等待开局，Breakout 应得 864。第二条跑完 Double Dunk 的 31 种开局，均分约 23.4。每局开始等待 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。四帧一决策，输入为四张 84 × 84 灰度图。每局 108,000 帧，含开局等待。脚本使用离散动作。旧文取批量实验最高分，Agent57 取<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。三个来源的开局和预处理有差别。</p>
+<p><a download="" href="results/atari57.csv">57 款游戏的对比表</a>取 <a href="https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores">PR #462</a> 的 NOOP openings 一列。部分开局也用于调试，部分策略在开发时参考了<a href="https://github.com/sail-sg/envpool/blob/6f31905b4a781fb223c17b8419d888c30effacb5/examples/heuristic/atari_sources.md">游戏攻略或模拟器内部信息</a>。</p>
+<p>运行 <code>python3 env/atari.py MontezumaRevenge</code> 可复测灰度版，均分约 401,397。加上 <code>--raw</code> 可复测逐帧决策的原始 RGB 版，均分约 424,816。</p>
 <h3 id="zh-mujoco"><a aria-label="MuJoCo" class="section-link" href="#zh-mujoco">#</a>MuJoCo</h3>
 <p>先在上面的环境里复测 <a download="" href="results/halfcheetah.csv">HalfCheetah 的五个起点</a>。</p>
 <pre><code class="language-sh">python3 -m pip install mujoco==3.6.0
@@ -540,6 +545,11 @@ toggle.addEventListener('click', () => {
 });
 
 function display(lang) {
+  if (current && current !== lang) {
+    const tables = key => document.querySelectorAll('#article-' + key + ' details');
+    const previous = tables(current);
+    tables(lang).forEach((table, i) => { table.open = !!previous[i]?.open; });
+  }
   current = lang;
   html.lang = lang === 'zh' ? 'zh-CN' : 'en';
   langs.forEach(key => {

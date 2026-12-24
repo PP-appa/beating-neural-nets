@@ -16,6 +16,11 @@ toggle.addEventListener('click', () => {
 });
 
 function display(lang) {
+  if (current && current !== lang) {
+    const tables = key => document.querySelectorAll('#article-' + key + ' details');
+    const previous = tables(current);
+    tables(lang).forEach((table, i) => { table.open = !!previous[i]?.open; });
+  }
   current = lang;
   html.lang = lang === 'zh' ? 'zh-CN' : 'en';
   langs.forEach(key => {

@@ -32,7 +32,7 @@ from controllers.atari._controller import (
     UP,
     Atari,
 )
-from controllers.atari._paths import first_visits, walks
+from controllers.atari._paths import earlier_visits, walks
 from controllers.atari._vision import groups
 
 _TILES = tuple((r, c) for r in range(6) for c in range(r + 1))
@@ -49,6 +49,11 @@ _ADJACENT = np.array([
     for r, c in _TILES
 ])
 
+_EDGE = np.array([j for j, (r, c) in enumerate(_TILES) if r and c in (0, r)])
+_PADS = _XY[_EDGE] + np.column_stack((
+    np.where(_XY[_EDGE, 0] < 80, -14, 14),
+    np.full(len(_EDGE), -11),
+))
 _DISTANCE = abs(
     np.subtract.outer([c for r, c in _TILES], [c for r, c in _TILES])
 ) + abs(
@@ -59,7 +64,7 @@ _DISTANCE = abs(
 @lru_cache(maxsize=128)
 def _routes(tile: int, depth: int) -> tuple[np.ndarray, np.ndarray]:
     paths = walks(_ADJACENT, [tile], depth + 1)[:, 1:]
-    return paths, first_visits(paths)
+    return paths, earlier_visits(paths).sum(2)
 
 
 def _area(n: int, out: int) -> np.ndarray:
@@ -98,15 +103,29 @@ class Qbert(Atari):
         """Learn the static background from the opening board."""
         self._ids, self._alpha, self._probes = _tops(self.raw)
         self._sx, self._sy = (1.0, 1.0) if self.raw else (84 / 160, 0.4)
+        self._disks = np.zeros(len(_TILES), bool)
+        col, row = _PADS.T
+        x = col[:, None, None] + np.arange(-3, 3)
+        y = row[:, None, None] + np.arange(-3, 1)[:, None]
+        self._pad_x = (x * self._sx).astype(int)
+        gap = 2 if self.raw else 1
+        self._pad_y = (y * self._sy).astype(int) + (np.arange(-1, 2) * gap)[
+            :, None, None, None
+        ]
         self._walls: np.ndarray | None = None
+        self._goal = 0.0
         self._tile = -1
+        self._landing: tuple[int, int, np.ndarray, float] | None = None
+        self._undo = 0
+        self._two_hits: float | None = None
         self._queued = 0
         self._cmd = NOOP
         self._last = -64
         self._seen = -64
-        self._other = -64
+        self._enemy_seen = -64
         self._change = -64
-        self._kind = "ball"
+        self._snake = False
+        self._bonus, self._bonus_seen = -1, -1
         self._foe = 0
         self._tempo = 64
         self._pausing = False
@@ -117,9 +136,9 @@ class Qbert(Atari):
         f = obs[0 if self.raw else -1].astype(np.float32)
         # A patch of the outer cube's side is never obscured by a sprite.
         side = float(f[int(198 * self._sy), int(14 * self._sx)])
-        if not side:
-            return False
         if self._walls is None:
+            if not side:
+                return False
             color = np.median(
                 f.ravel()[self._probes[:, -1]]
                 / self._alpha.ravel()[self._probes[:, -1]]
@@ -131,25 +150,32 @@ class Qbert(Atari):
             self._probes
         ]
         self._colors = np.median(tops, axis=1)
-        self._goal = float(
-            np.max(
-                f[
-                    int(15 * self._sy) : int(28 * self._sy),
-                    int(31 * self._sx) : int(66 * self._sx),
-                ]
+        # The score is printed in the target color. It disappears near
+        # the apex, and the whole screen flashes at the end of a board.
+        # Check for both ink and black background before updating.
+        tv = obs if self.raw else obs[-1:]
+        if self.raw:
+            digits, paper, ink = (
+                tv[:, 6:13, 32:48],
+                tv[:, 12, 29],
+                tv[:, 11, 70],
             )
-        )
+        else:
+            digits, paper, ink = tv[:, 2:5, 18:26], tv[:, 4, 16], tv[:, 4, 36]
+        if ink.any() and not paper.any() and digits.any():
+            # This stroke of the last digit (0 or 5) covers 35% of
+            # pixel (4, 36) after downsampling.
+            self._goal = float(ink[0]) / (1 if self.raw else 0.35)
         board = surface + self._colors[self._ids] * self._alpha
-        moving = abs(f - board) > (2 if self.raw else 24)
+        moving = abs(f - board) > (2 if self.raw else 4)
         moving[: round(14 * self._sy)] = False
         moving[: round(31 * self._sy), : round(66 * self._sx)] = False
-        disks = slice(int(137 * self._sy), round(141 * self._sy))
-        self._disks = (
-            np.max(f[disks, : round(20 * self._sx)]) > 25,
-            np.max(f[disks, round(140 * self._sx) :]) > 25,
-        )
-        moving[disks, : round(21 * self._sx)] = False
-        moving[disks, round(138 * self._sx) :] = False
+        # Discs flash in several colors, including green on black.
+        above, stripe, below = tv[:, self._pad_y, self._pad_x].max(0)
+        narrow = (stripe > 12) & (np.maximum(above, below) < 4)
+        active = narrow.sum(2).max(1) >= 5
+        self._disks[_EDGE] = active
+        moving[self._pad_y[1, active], self._pad_x[active]] = False
         j, i = np.nonzero(moving)
         ids = groups(j, i, dx=2, dy=3 if self.raw else 2)
         count = np.bincount(ids)
@@ -187,9 +213,10 @@ class Qbert(Atari):
         if self.raw:
             miss = (color != 181) * 60
         else:
-            miss = np.where(
-                color > 116, 40, np.minimum(np.abs(color - 107), 4.0)
-            )
+            # After a fall, a flashing disc can be closer to our last
+            # sighting than Q*bert. It looks just as bright but is shorter.
+            tint = np.minimum(abs(color - 107), 4.0)
+            miss = np.where((h < 9) | (color > 116), 40, tint)
         loss = 3 * walk + abs(h - 18) + miss
         hero = int(np.argmin(loss))
         self._enemies = self._sprites[:, np.arange(len(x)) != hero]
@@ -200,98 +227,149 @@ class Qbert(Atari):
         return True
 
     def _identify(self, t: int) -> None:
+
         x, y, h, color = self._enemies
-        possible = np.flatnonzero(
-            (y > 30) & (h < 29) & (color < (230 if self.raw else 170))
-        )
-        if not possible.size:
-            return
-        recent = t - self._other < 32
+        recent = t - self._enemy_seen < 32
         dx = abs(x - _XY[:, 0, None])
         dy = abs(y + 4 - _XY[:, 1, None])
-        tile = (dx * 2 + dy).argmin(0)
-        err = dx[tile, np.arange(x.size)] * 2 + dy[tile, np.arange(x.size)]
-        pick = possible[
-            np.argmin(
-                (err + 10 * recent * _DISTANCE[tile, self._foe])[possible]
-            )
-        ]
-        if err[pick] > 28:
+        error = dx * 2 + dy
+        tile = error.argmin(0)
+        err = error[tile, np.arange(x.size)]
+        plausible = (
+            (y > 30)
+            & (h < 29)
+            & (color < (230 if self.raw else 170))
+            & (err <= 28)
+        )
+        # Keep sight of a snake even while we're chasing a bonus.
+        green = (color == 50) if self.raw else ((color >= 97) & (color <= 99))
+        bonuses = np.flatnonzero(plausible & green)
+        if bonuses.size:
+            self._bonus = int(tile[bonuses[err[bonuses].argmin()]])
+            self._bonus_seen = t
+        possible = np.flatnonzero(plausible & ~green)
+        if not possible.size:
             return
+        loss = err + 10 * recent * _DISTANCE[tile, self._foe]
+        pick = possible[loss[possible].argmin()]
         i = int(tile[pick])
-        size = h[pick]
-        c = color[pick]
         if not recent or _DISTANCE[i, self._foe] > 1:
-            self._kind = "ball"
             self._change = t
         if i != self._foe:
             dt = t - self._change
             if 12 <= dt <= 68:
                 self._tempo = round(0.4 * self._tempo + 0.6 * dt)
             self._change = t
-        self._other, self._foe = t, i
-        if self.raw:
-            if c == 50:
-                self._kind = "green"
-            elif c == 146 and i >= 15 and size >= 14:
-                self._kind = "snake"
-        else:
-            if (
-                self._kind == "ball"
-                and i in (1, 2)
-                and ((size >= 13 and 92 <= c <= 101) or 97 <= c <= 98)
-            ):
-                self._kind = "green"
-            if i >= 15 and size >= 14 and (self._kind != "green" or c > 103):
-                self._kind = "snake"
+        self._enemy_seen, self._foe = t, i
+        self._snake = bool(
+            h[pick] >= 14 and (not self.raw or color[pick] == 146)
+        )
 
     depth = 6
     hunt = 4.0
     lure = 7.0
     early = 8.0
-    guard = 3.0
+    guard = 1.0
     hop = 30.0
 
-    def _plan(self, t: int, at: int) -> int:
-        paths, fresh = _routes(at, self.depth)
-        work = abs(self._colors - self._goal) > 7
-        # The occupied tile is almost entirely covered by the player.
-        work[at] = False
-        paint = work[paths] & fresh
-        weights = 0.88 ** np.arange(self.depth)
+    def _work(self, t: int, at: int) -> np.ndarray:
+        """Count the visits each cube still needs."""
+        colors = self._colors.copy()
+        here = np.inf  # We may never have seen the apex uncovered.
+        if self._landing is not None:
+            then, prev, old, goal = self._landing
+            if abs(goal - self._goal) > 7 or (abs(colors - old) > 7).sum() > 6:
+                self._two_hits = None
+                self._undo = 0
+            elif prev == at:
+                here = old[at]
+            elif t - then < 128 and _DISTANCE[prev, at] == 1:
+                # Compare the same cube before we covered it and just
+                # after we hopped off it. Check that the new tint really
+                # occurs on the pyramid.
+                here = old[at]
+                before, after = old[prev], colors[prev]
+                finished = abs(before - goal) <= 7
+                next_color = abs(after - goal) > 7
+                if finished and not next_color:
+                    self._undo = max(0, self._undo - 1)
+                elif next_color and (abs(colors - after) <= 3).sum() >= 2:
+                    if finished:
+                        self._undo = min(3, self._undo + 1)
+                    elif (
+                        abs(before - after) > 7
+                        and (abs(colors - before) <= 3).sum() >= 2
+                    ):
+                        self._two_hits = float(before)
+
+        colors[at] = here
+        self._landing = t, at, colors, self._goal
+        work = (abs(colors - self._goal) > 7).astype(np.int8)
+        if self._two_hits is not None:
+            work += abs(colors - self._two_hits) <= 3
+        work[at] = work[at] - 1 if work[at] else bool(self._undo)
+        return work
+
+    def _plan(self, t: int, at: int) -> int | None:
+        """Return a direction, or None to lure the snake onto a disc."""
+        paths, earlier = _routes(at, self.depth)
+        work = self._work(t, at)
+        due = work[paths] - earlier
+        if self._undo:
+            paint = np.where((due > 0) | (due % 2 != 0), 1, -1)
+        else:
+            paint = due > 0
+        k = np.arange(1, self.depth + 1)
+        weights = 0.96 ** (k - 1)
         merit = (paint * weights).sum(1)
         remaining = _DISTANCE @ work
         left = remaining[paths[:, -1]] - (
             paint * _DISTANCE[paths[:, -1:], paths]
         ).sum(1)
-        merit -= (0 if self.raw else 0.06) * left
-        if t - self._other <= 24:
+        merit -= 0.09 * left
+        todo = work.sum() - paint.cumsum(1)
+        if self._undo:
+            # Estimate the hops left to finish. On these boards, even a
+            # route to the last unfinished cube can undo previous work.
+            finish = np.where(todo == 0, k, self.depth + todo[:, -1:]).min(1)
+            merit = 0.12 * merit - 1.4 * finish
+        if self._bonus_seen >= max(0, t - 16):
+            merit += self.hunt * (
+                ((paths == self._bonus) * 0.6 ** (k - 1)).max(1)
+            )
+        if self._enemy_seen >= max(0, t - 128):
             d = _DISTANCE[self._foe]
-            until = self._tempo - (t - self._change) % self._tempo
-            k = np.arange(1, self.depth + 1)
-            if self._kind == "green":
-                merit += self.hunt * (
-                    (paths == self._foe) * 0.68 ** (k - 1)
-                ).max(1)
-            else:
-                # A cube remains dangerous until we have jumped clear of it.
-                clear = self.hop * k + 28 + self.early
-                reach = np.maximum(
-                    0, 1 + np.floor((clear - until) / self._tempo)
-                )
-                possible = d <= reach[:, None]
-                if self._kind != "snake":
-                    possible &= _XY[:, 1] >= _XY[self._foe, 1]
-                unsafe = possible[k - 1, paths]
-                penalty = np.full_like(weights, self.guard) * (0.56 ** (k - 2))
-                penalty[:1] = 100
-                if self._kind == "snake":
-                    launches = np.zeros(len(work), bool)
-                    launches[[10, 14]] = self._disks
-                    escape = launches[paths] & ~unsafe
-                    merit += self.lure * (escape * weights).max(1)
-                    unsafe &= escape.cumsum(1) == 0
-                merit -= (unsafe * penalty).sum(1)
+            # If it's still here for longer than expected, it could leave
+            # at any moment. If it's out of sight, it may already have left.
+            until = max(self._enemy_seen, self._change + self._tempo) - t
+            # A cube remains dangerous until we have jumped clear of it.
+            clear = self.hop * k + 28 + self.early
+            reach = np.maximum(0, 1 + np.floor((clear - until) / self._tempo))
+            possible = d <= reach[:, None]
+            if not self._snake:
+                possible &= _XY[:, 1] >= _XY[self._foe, 1]
+            unsafe = possible[k - 1, paths]
+            penalty = self.guard * (0.56 ** (k - 2))
+            if self._snake:
+                safe = ~np.maximum.accumulate(unsafe, 1)
+                clears = (safe & (todo == 0)).any(1)
+                if self._disks[at] and t - self._enemy_seen <= 24:
+                    # Leave the disc if we can finish, or paint two
+                    # faces in the next three hops and still be safe.
+                    progress = safe[:, 2] & (paint[:, :3].sum(1) >= 2)
+                    if not (clears | progress).any():
+                        return None
+                merit += 18 * clears
+                escape = self._disks[paths] & ~unsafe
+                merit += self.lure * (escape * weights).max(1)
+                unsafe &= escape.cumsum(1) == 0
+            if self._undo:
+                unsafe &= k <= finish[:, None]
+            # A safe first hop can lead into a corner. When a snake
+            # is chasing us, rank routes by their first unsafe landing.
+            look = 3 if self._snake else 1
+            merit -= 100 * (unsafe[:, :look] * k[look - 1 :: -1]).max(1)
+            merit -= (unsafe * penalty).sum(1)
         landing = paths[np.argmax(merit), 0]
         return int(np.argmax(_ADJACENT[at] == landing))
 
@@ -318,21 +396,16 @@ class Qbert(Atari):
                 return self._cmd
         if at == self._tile and dt < 42 and not self._pausing:
             return self._cmd
-        if (
-            self._kind == "snake"
-            and t - self._other <= 24
-            and at in (10, 14)
-            and self._disks[int(at == 14)]
-        ):
+        direction = self._plan(t, at)
+        if direction is None:
             if _DISTANCE[self._foe, at] > 1:
                 self._pausing = True
                 self._cmd = NOOP
                 return NOOP
             self._riding = self._last = t
-            self._cmd = LEFT if at == 10 else UP
+            self._cmd = LEFT if _XY[at, 0] < 80 else UP
             return self._cmd
         self._pausing = False
-        direction = self._plan(t, at)
         self._queued = _ADJACENT[at, direction]
         self._cmd = FOUR_WAY[direction]
         self._tile, self._last = at, t

@@ -34,7 +34,7 @@ from controllers.atari._controller import (
 
 def _shoot(delay: int) -> tuple[int, ...]:
     # Jump. Release FIRE, then press it again on the way up.
-    return (DF,) + (NOOP,) * delay + (FIRE,)
+    return (DF,) + (NOOP,) * delay + (FIRE, NOOP)
 
 
 def _cut(strides: int) -> tuple[int, ...]:
@@ -42,10 +42,11 @@ def _cut(strides: int) -> tuple[int, ...]:
     return (UR,) * strides + (UL,) * strides
 
 
+# Hold the last input of each play until we see the cue for the next.
 _OPENING = _cut(9) + _shoot(4)
-_CHASE = (UP,) * 8 + (UF,) + (UP,) * 15
-# If they steal the ball, their shot comes later. Jump to block it.
-_TIP = (UP,) * 18 + (UF,) * 8
+_CHASE = (UP,) * 8 + (UF,) + (UP,) * 15 + (NOOP,)
+# Stay under the rim and contest putbacks until we secure the rebound.
+_TIP = (UP,) * 18 + (UF,)
 # Dribble back beyond the arc before turning to shoot.
 _REBOUND = (NOOP,) + (DL,) * 15 + (RIGHT,) * 6 + _shoot(2)
 _FAST_BREAK = (NOOP,) + (UP,) * 11 + _shoot(3)
@@ -53,7 +54,7 @@ _FAST_BREAK = (NOOP,) + (UP,) * 11 + _shoot(3)
 # At the check ball, call the outside play or defend the lane.
 _WAIT = (NOOP,) * 6
 _INBOUND = _WAIT + (DF,) + _cut(11) + _shoot(1)
-_CONTEST = _WAIT + (UF, DL, DLF)
+_CONTEST = _WAIT + (UF, DL, DLF, DL)
 
 
 class DoubleDunk(Atari):
@@ -63,7 +64,7 @@ class DoubleDunk(Atari):
 
     def _reset(self) -> None:
         self._blank = 0
-        self._play: tuple[int, ...] = ()
+        self._play: tuple[int, ...] = (NOOP,)
         self._called = 0
 
     def move(self, obs: np.ndarray, step: int) -> int:
@@ -91,6 +92,14 @@ class DoubleDunk(Atari):
         if call:
             self._play, self._called = call, step
         i = step - self._called
-        if i < len(self._play):
-            return self._play[i]
-        return DL if self._play is _CONTEST else NOOP
+        # Once we're in reach, contest the shot as the ball rises above
+        # the paint. If it's already higher up, stay on the ground.
+        if (
+            self._play is _CHASE
+            and i >= 17
+            and obs[-1, 28, 40:44].any()
+            and not obs[:, 21:28, 40:44].any()
+        ):
+            self._play, self._called = _TIP, step + 1
+            return DF
+        return self._play[min(i, len(self._play) - 1)]

@@ -32,7 +32,7 @@ python3 figures/plot.py
 
 ## Atari 和 MuJoCo
 
-策略来自 [EnvPool 的固定版本](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic)。独立版只调整了导入路径和评测接口。每个游戏有自己的策略，输入是公开观测和步数，策略可以保留历史。
+Atari 采用 [EnvPool `6f31905b`](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari) 的 104 个策略，MuJoCo 沿用 [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic) 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。
 
 ### Atari
 
@@ -43,7 +43,11 @@ python3 env/atari.py DoubleDunk
 python3 env/atari.py all57
 ~~~
 
-在 ALE 里准备对应游戏。第一条测试用零等待开局，Breakout 应得 864。第二条跑完 Double Dunk 的 31 种开局，均分约 22.77。每局开始等待 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。四帧一决策，输入为四张 84 × 84 灰度图。每局 108,000 帧，含开局等待。脚本使用离散动作。旧文取批量实验最高分，Agent57 取[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。三个来源的开局和预处理有差别。
+在 ALE 里准备对应游戏。第一条测试用零等待开局，Breakout 应得 864。第二条跑完 Double Dunk 的 31 种开局，均分约 23.4。每局开始等待 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。四帧一决策，输入为四张 84 × 84 灰度图。每局 108,000 帧，含开局等待。脚本使用离散动作。旧文取批量实验最高分，Agent57 取[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。三个来源的开局和预处理有差别。
+
+[57 款游戏的对比表](results/atari57.csv)取 [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) 的 NOOP openings 一列。部分开局也用于调试，部分策略在开发时参考了[游戏攻略或模拟器内部信息](https://github.com/sail-sg/envpool/blob/6f31905b4a781fb223c17b8419d888c30effacb5/examples/heuristic/atari_sources.md)。
+
+运行 `python3 env/atari.py MontezumaRevenge` 可复测灰度版，均分约 401,397。加上 `--raw` 可复测逐帧决策的原始 RGB 版，均分约 424,816。
 
 ### MuJoCo
 

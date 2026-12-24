@@ -234,6 +234,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 @media print {
   .lang-switch-wrap, .section-link, .inspect, .go-chart-note {display:none;}
   .page { box-shadow: none; padding: 0; }
+  details::details-content { content-visibility: visible; }
   .table-scroll { overflow: visible; font-size: 11px; }
   h2,h3 { break-after: avoid; }
   figure, tr, pre { break-inside: avoid; }

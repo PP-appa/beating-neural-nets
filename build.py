@@ -74,7 +74,9 @@ PUBLIC = (
 
 def render(md, language, guide):
     zh = language == "zh"
-    html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
+    html = markdown.markdown(
+        md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"]
+    )
     doc = BeautifulSoup(html, "html.parser")
     nav = doc.new_tag("nav", attrs={"class": "toc"})
     label = doc.new_tag("div", attrs={"class": "toc-title"})
