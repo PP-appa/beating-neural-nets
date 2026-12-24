@@ -1,0 +1,168 @@
+# 实验复现
+
+只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](cv/scores.csv)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
+
+## 获取代码和权重
+
+[仓库](https://github.com/Trinkle23897/beating-neural-nets)用 [Git LFS](https://git-lfs.com/) 管理权重、预测数组和自弈训练数据。先安装 Git 和 Git LFS，再执行下面的命令。私有仓库需要访问权限。
+
+~~~sh
+git lfs install
+git clone https://github.com/Trinkle23897/beating-neural-nets.git
+cd beating-neural-nets
+git lfs pull
+~~~
+
+如果只想核对分数，在 clone 命令前加 `GIT_LFS_SKIP_SMUDGE=1`，跳过最后一行即可。需要运行模型时再执行 `git lfs pull`。
+
+下面的命令都从仓库根目录执行，建议用 Linux、Bash 和 Python 3.12。各组实验单独建虚拟环境。数据集原图、游戏 ROM 和第三方对手需另备。
+
+## 在笔记本上核对分数
+
+只用 Python 标准库。第二条命令会独立检查落子是否合法，重算终局得分。重新画图需要 NumPy 和 Matplotlib。
+
+~~~sh
+python3 verify.py
+python3 go/replay.py
+python3 -m pip install numpy matplotlib
+python3 figures/plot.py
+~~~
+
+`verify.py` 从 [Atari 57 款](results/atari57.csv)和 [MuJoCo 11 项](results/mujoco11.csv)的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的两张图在 `runs/` 下。
+
+## Atari 和 MuJoCo
+
+策略来自 [EnvPool 的固定版本](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic)。独立版只调整了导入路径和评测接口。每个游戏有自己的策略，输入是公开观测和步数，策略可以保留历史。
+
+### Atari
+
+~~~sh
+python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
+python3 env/atari.py Breakout --noops 0
+python3 env/atari.py DoubleDunk
+python3 env/atari.py all57
+~~~
+
+在 ALE 里准备对应游戏。第一条测试用零等待开局，Breakout 应得 864。第二条跑完 Double Dunk 的 31 种开局，均分约 22.77。每局开始等待 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。四帧一决策，输入为四张 84 × 84 灰度图。每局 108,000 帧，含开局等待。脚本使用离散动作。旧文取批量实验最高分，Agent57 取[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。三个来源的开局和预处理有差别。
+
+### MuJoCo
+
+先在上面的环境里复测 [HalfCheetah 的五个起点](results/halfcheetah.csv)。
+
+~~~sh
+python3 -m pip install mujoco==3.6.0
+python3 env/halfcheetah.py
+~~~
+
+种子 100 到 104，最多 1,000 步。旧版不带规划的控制器平均 4,785.30，新版 14,921.29。正文的 11,837 来自 [LBG 带在线规划的版本](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653)。
+
+11 项主表另用 Linux x86-64、MuJoCo 3.11.0 和 EnvPool v5 默认设置。在新环境中按[这个版本的构建说明](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst)装好依赖，构建并安装对应 wheel。
+
+~~~sh
+git clone https://github.com/sail-sg/envpool.git
+git -C envpool checkout --detach a78dbefd5c27e16eb0770503a84575d4ad21094b
+make -C envpool bazel-release
+python3 -m pip install envpool/dist/*.whl
+python3 env/mujoco_eval.py Walker2d-v5
+python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
+python3 env/mujoco_eval.py all11 --nn
+~~~
+
+每项都用种子 60,040,000 到 60,040,255，失败局也算。加 `--nn` 会下载表里指定版本的 [Minari checkpoint](results/mujoco11.csv)，使用确定性动作。HumanoidStandup 的 NN 取前 45 个观测量。不同模拟器版本会影响轨迹。
+
+## ImageNet
+
+逐图记录包括真值、前五个预测和单图耗时。下载 [Astra 6.2](vision/6.2/evaluation/valid.csv.gz)、[Astra 6.3](vision/6.3/evaluation/valid.csv.gz)、[类别对照表](vision/6.3/evaluation/classes.csv)或 [TorchVision 的计时记录](results/torchvision.csv.gz)。
+
+两版均使用 1,281,167 张训练图，种子 0。开发阶段用 1,245,167 张拟合，16,000 张选型，另外 20,000 张留到最后。6.3 从已有版本继续做了两轮四选一，再用全部训练图拟合。6.2 采用修复内存占用后的程序。程序目录里的 `choice/` 对应开发阶段，最终推理用 `model/`。
+
+### 推理和计时
+
+准备支持 CUDA 的 PyTorch、Triton、NumPy、Pillow。参考版本为 Python 3.12、CUDA 13、PyTorch 2.11、NumPy 2.3.5、Pillow 12。NN 对照另外需要匹配的 TorchVision。把一张照片放在 `photo.jpg`，或把官方验证图放在 `val/` 下，保留 JPEG 文件名和原始字节。
+
+~~~sh
+python3 vision/evaluate.py 6.3 photo.jpg
+python3 vision/evaluate.py 6.3 val --save predictions63.csv
+python3 vision/evaluate.py 6.2 val --save predictions62.csv
+python3 vision/evaluate.py alexnet val
+python3 vision/evaluate.py resnet18 val
+~~~
+
+类别编号从 0 开始，按 WNID 排序，映射见各自的 `evaluation/classes.csv`。另外还保留了 ImageNetV2 Matched Frequency 的结果，单独计分。正文只用官方验证集 50,000 张。6.3 的 Top-1 命中 32,997 张，Top-5 命中 41,948 张。
+
+权重按部署参数文件字节数除以 1,048,576 计算。P95 在 H200 上逐张测量，预热后从 CPU 已解码的 RGB 开始，到 CPU 拿到前五个类别为止，含预处理和同步。机器和软件版本会影响延迟。AlexNet 和 ResNet-18 的正文准确率来自 TorchVision V1，延迟来自实测。
+
+### 从原图重新拟合
+
+将 [ImageNet-1K](https://www.image-net.org/challenges/LSVRC/2012/) 训练集按 `train/n01440764/n01440764_10026.JPEG` 这样的结构解压。两条命令任选其一，输出目录必须尚不存在。脚本使用两张可见 CUDA 设备，需为分片和中间特征准备数百 GB 空间。
+
+~~~sh
+bash vision/refit.sh 6.3 train work63
+bash vision/refit.sh 6.2 train work62
+~~~
+
+打包器逐张校验 SHA-256，按原顺序每千张写一片。代码使用选定的视觉词典重新提取特征、拟合并量化分类器，不重复开发阶段的选型。训练细节见各版 `training/freeze.md`。新模型在 `work63/submission/` 或 `work62/submission/`。配合推理包，使用 `python3 vision/evaluate.py 6.3 val --weights work63/submission` 测试。部分缓存有逐字节校验，数值库或硬件差异可能导致校验失败。
+
+### 四项视觉任务
+
+[查看全部分数](cv/scores.csv)。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。
+
+~~~sh
+python3 -m pip install numpy
+python3 cv/verify.py
+~~~
+
+Fashion-MNIST 用 10,000 张测试图。Omniglot 测 20 轮，每轮 20 选 1，两种方法都可用训练字母表的标签。CamVid 取训练时没见过的 Seq05VD 视频，共 171 帧。NYU Depth V2 用 654 张测试图、填补深度和 Eigen 裁剪，先逐图算 RMSE 再取平均。同网格对照把 CNN 预测降到 12 × 16。
+
+重训时，按 `cv/sources.json` 的链接和校验值准备所需数据集的原始压缩文件，放进 `datasets/`。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。
+
+~~~sh
+export TASK_DATA="$PWD/datasets"
+bash cv/train.sh fashion
+bash cv/train.sh omni
+bash cv/train.sh camvid
+bash cv/train.sh nyu
+~~~
+
+## 十九路围棋
+
+使用 C++17、Make 和 Python 3.12。先编译，给 6.3 入选版发一条 GTP 指令，再让它自弈一局。自弈示例把搜索上限降到了 64，方便快速试跑。
+
+~~~sh
+make -C go -j4
+printf 'genmove B\nstats\nquit\n' | go/6.3/selected/player --policy go/6.3/selected/policy.bin --seed 789692860 --visits 3072
+go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 17 --visits 64 > game.txt
+~~~
+
+`start/` 是首版，`selected/` 是入选版。6.2 选中第 127 轮。6.3 选中第 300 轮的版本，它最早在第 227 轮出现。表里的 300 表示选型完成。每版的 `lineage.csv` 把每轮的源代码和权重对应到 SHA-256，`revisions.tar.xz` 保存历次源码。只提供首版和入选版可直接对弈的配置。
+
+### 换对手测一遍
+
+| 测试棋谱 | 首版 | 入选版 |
+| :--- | :--- | :--- |
+| Astra 6.2 | [1,536 盘](go/6.2/cold.csv.gz) | [1,536 盘](go/6.2/endpoint.csv.gz) |
+| Astra 6.3 | [1,536 盘](go/6.3/cold.csv.gz) | [1,536 盘](go/6.3/endpoint.csv.gz) |
+
+开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。右侧菱形来自另外 512 盘测试。裸下的 6/32 是独立对照，保留的是汇总数字。
+
+把 [Pachi](https://pachi.or.cz/) 12.90 无 DCNN 版及其数据文件、[GNU Go](https://www.gnu.org/software/gnugo/) 3.8 或 [KataGo](https://github.com/lightvector/KataGo) 1.18.1 安装好，确保相应命令在 PATH 中。KataGo 用 [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) 和 `go/kata.cfg`。原文件校验值见 `go/opponents.sha256`。默认下两盘，交换黑白。
+
+~~~sh
+python3 go/match.py 6.3 selected pachi
+python3 go/match.py 6.2 start gnu
+python3 go/match.py 6.3 selected kata --network kata1-b6c96-s65341184-d9428755.txt.gz
+python3 go/match.py 6.3 selected pachi --pairs 256 > matches.jsonl
+~~~
+
+十九路，贴 7.5 子，数子法，全局同形禁着，禁止自杀。双方连续停一手结束，上限 1,536 手。每手最多 3,072 次搜索，对手分别为 Pachi 500、GNU Go 10、KataGo 1 visit。每组 256 个种子，每个种子各执黑白一次。胜负判断不一致或未完成的棋计入分母，不计胜。程序版本和浮点实现会影响新对局。
+
+### 重做最后一次拟合
+
+安装 xz 并按上面的方法编译。两条命令分别回放入选版本最后一次更新用到的 4,290 和 13,312 盘自弈数据，比较新旧权重的字节。用 64 位小端系统，建议 Linux x86-64 配 GCC。
+
+~~~sh
+bash go/refit.sh 6.3 policy63.bin
+bash go/refit.sh 6.2 policy62.bin
+~~~
+
+这一步从该次更新前的权重开始。300 轮里每次改代码、挑版本的决策没有自动重演。只想核对正文胜率，直接运行 `python3 go/replay.py` 即可。

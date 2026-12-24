@@ -1,0 +1,268 @@
+# Beating Neural Networks with Code
+
+> [Jiayi Weng](https://trinkle23897.github.io/cv/)
+
+Code was the first form of artificial intelligence. I think it’ll be the last, too.
+
+Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) (LBG), I gave a name to a loop I kept watching coding agents run. Look at the results of an experiment, change the code, run it again. I called it Heuristic Learning (HL). I used it to solve a handful of Atari and MuJoCo tasks entirely in code.
+
+How far can Heuristic Learning go? What happens if we give it something harder? Could we eventually build artificial general intelligence (AGI) entirely in code, without a neural network (NN)?
+
+I wanted to see how much of the work we give neural networks today a coding agent could write a program to do. Here are a few things I got working without a neural network or gradient descent.
+
+- Match or beat classic deep reinforcement learning algorithms on a number of robotics tasks and video games.
+- Blow past AlexNet on ImageNet.
+- Write a Go player that gets better through self-play and wins far more often against the same opponent than the LLM that wrote it.
+
+Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for both.
+
+## Heuristic Learning
+
+Say I asked you to write a program to play [Breakout](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L255-L261). Where would you start?
+
+You might have the paddle chase the ball. A couple of games in, you’d notice something. The ball’s about to bounce off the wall. Why am I still chasing it? I could just work out where it’ll land and be there waiting. So you change a few lines of code and play a couple more games.
+
+The way you decide where to move the paddle is your policy. That whole process is Heuristic Learning. With gradient descent, each update changes the weights of a neural network. With HL, someone or something intelligent looks at the feedback and edits the policy’s code directly.
+
+## Some Evidence
+
+### Beating Deep RL on Atari and MuJoCo
+
+Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in AI.
+
+Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 go through [104 Atari games and all 11 MuJoCo tasks](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
+
+Here’s what I was curious about. How much better can a policy that never generates a single token at runtime get when the model that writes it gets better?
+
+I took the [57 Atari games](results/atari57.csv) we tested both times and put today’s average up against the best score from six months ago. **51 wins, 2 ties, 4 losses.**
+
+| Atari | [LBG best in batch](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/atari/atari57/atari57_env_mode_summary.csv) | NN mean · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
+| :--- | ---: | ---: | ---: |
+| Beam Rider | 4,834 | **300,509.80** | 112,746 |
+| Breakout | 435 | 790.40 | **864** |
+| Enduro | 138 | 2,367.71 | **2,372** |
+| Pong | 21 | 20.67 | **21** |
+| Q*bert | 29,525 | **580,328.14** | 23,272 |
+| Seaquest | 760 | **999,997.63** | 414,839 |
+| Space Invaders | 2,270 | 48,680.86 | **68,890** |
+| Montezuma’s Revenge | 400 | 9,352.01 | **401,397** |
+
+The first seven are the games in the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one. I’d singled out [Montezuma’s Revenge in LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475) as a counterexample. If you’d told me six months ago that a heuristic could score 400,000 points on it, I’d have thought you were out of your mind.
+
+*LBG shows the best score from the batch runs. The separate Breakout experiment above doesn’t count. The Agent57 numbers come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL averages 31 opening delays. Opening conditions and image preprocessing differ across the three columns.*
+
+Each task has its own policy. Calling any of them takes the same line of code.
+
+```python
+action = policy(obs, step)
+```
+
+All the policy gets is the public observation and the current step. It can keep its own history. It can’t peek inside `env`, and it never calls a neural network.
+
+For MuJoCo, I downloaded the [public NN checkpoints](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) and ran both the neural net and the heuristic from the same 256 starting states on each task.
+
+Across the 11 tasks, the heuristic had a higher mean return on seven, tied on one, and scored lower on three.
+
+| MuJoCo v5 | [LBG mean](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653) | NN mean | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/461) |
+| :--- | ---: | ---: | ---: |
+| Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
+| HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
+| Hopper | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) **4,108** | 3,794 |
+| Humanoid | — | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **10,370** | 9,717 |
+| HumanoidStandup | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 391,702 | **393,579** |
+| InvertedDoublePendulum | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 9,355.980 | **9,359.875** |
+| InvertedPendulum | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 1,000 | 1,000 |
+| Pusher | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) −24.847 | **−24.747** |
+| Reacher | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) −3.297 | **−3.290** |
+| Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
+| Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
+
+LBG only reported Ant and HalfCheetah, both averaged over five episodes with online planning. Take HalfCheetah. Six months ago I got 11,837. This time I took out the extra simulator. The new policy just looks at the pose and velocity. I [ran it again](results/halfcheetah.csv) from [the original five starts](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653). **14,921**. The 14,720 in the table is the average over 256 episodes.
+
+I started to wonder if what I’d measured six months ago, at least in some of those experiments, was the limit of that particular model’s ability to write heuristics.
+
+### Beating AlexNet on ImageNet without a Neural Network
+
+[AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) was a landmark in AI.
+
+I used ImageNet as a counterexample in [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163).
+
+> With what I know today, I cannot imagine an agent writing pure Python code, without a neural network, to solve ImageNet.
+
+I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) classification. Get top-1 accuracy as high as possible. **No neural networks, pretrained features, or gradient descent** anywhere in the submitted program, from training through inference.
+
+I didn’t suggest an algorithm. Independently, both went with **[Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) + [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**.
+
+The 6.3 score in the table comes from a separate experiment. I took an earlier program it had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
+
+How does the final 6.3 program recognize a picture? It resizes the photo to nine scales, measures how local patches differ from familiar patterns, and pools those differences into a Fisher vector. Given those vectors and the labels, ridge regression solves a linear system to get the weights for scoring 1,000 classes.
+
+At inference time the program scores all 1,000 classes, then takes a second look at the top 25. For each candidate, it checks the scores of 512 related classes. Does that pattern look more like the times it got this class right, or the times it mistook something else for it? It adjusts the scores, then picks the top five from all 1,000.
+
+Everybody remembers that AlexNet won ImageNet in 2012. What did the runner-up use?
+
+I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used Fisher vectors too. They trained their linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra used ridge.
+
+| ImageNet-1K | Top-1 | Top-5 | Weights (MiB) | H200 single-image p95 (ms) |
+| :--- | ---: | ---: | ---: | ---: |
+| [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.522% | 79.066% | 233.09 | 17.38 |
+| HL (Astra 6.2) | 59.296% | 79.454% | 62.28 | 21.54 |
+| HL (Astra 6.3) | 65.994% | 83.896% | 62.18 | 20.77 |
+| [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.758% | 89.078% | 44.66 | 20.98 |
+
+Both HL policies beat AlexNet on both top-1 and top-5.
+
+*AlexNet and ResNet-18 accuracies are from TorchVision. I measured latency one image at a time over all 50,000 validation images, from a decoded RGB image to the top five predictions back on the CPU.*
+
+Could Fisher + ridge be a trick that only works on ImageNet? I tried another version of 6.3’s code against convolutional neural networks (CNNs) on four more vision tasks. Both sides trained from scratch on the same data.
+
+| Task | Metric | Fisher + ridge | CNN |
+| :--- | :--- | ---: | ---: |
+| [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) · Clothing classification | Accuracy ↑ | 93.61% | 94.77% |
+| [Omniglot](https://github.com/brendenlake/omniglot) · One-shot character recognition (20-way) | Accuracy ↑ | 90.00% | 93.25% |
+| [CamVid](https://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/) · Street segmentation (unseen video) | mIoU ↑ | 45.1 | 55.2 (same grid 47.1) |
+| [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) · Monocular depth | Mean per-image RMSE (m) ↓ | 0.83 | 0.71 (same grid 0.72) |
+
+*“Same grid” means downsampling the CNN output to the 12 × 16 grid used by Fisher + ridge before scoring.*
+
+Six months ago, I put “I cannot imagine” in writing. This time I’ll make a prediction you can hold me to.
+
+Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent.
+
+### Beating an LLM’s Win Rate at Go with 2,000 Lines of C++
+
+[AlphaGo](https://www.nature.com/articles/nature16961) was a landmark in AI.
+
+I had Astra 6.3 play 32 games of 19×19 Go against a decent Go engine, [Pachi 500](https://pachi.or.cz/). Every turn I sent it the board and asked for a coordinate. Six wins, 26 losses.
+
+What if I had it write a program from scratch to play in its place? Even worse. The first version won just one game in 512 against the same Pachi.
+
+In [AlphaGo Zero](https://www.nature.com/articles/nature24270), the neural net has two jobs. The policy tells Monte Carlo tree search (MCTS) which moves to explore first. The value estimates how likely the player is to win from the current position. The program plays itself using MCTS, then trains the network on the search results at each move and the eventual outcome of the game.
+
+What if we kept MCTS and self-play, took out just the neural net, and tried HL?
+
+The player 6.3 wrote scores moves with tables of local patterns and decision trees. To judge the position, it quickly plays out continuations for both sides and counts the area each controls. It remembers what it took all that searching to figure out. The next time, it’s a reflex.
+
+Say the program keeps giving a move a low score in a certain shape. Every time it actually reads out the position, though, it likes the move. So it uses its self-play records to bump up the score. The move it had to think so hard to find last time is now the first one it considers.
+
+The player trains exclusively on its own games, without a neural net or gradient descent. What does 6.3, the author of the player, get to see?
+
+After each iteration I have the program play 32 games apiece against three opponents. **All 6.3 gets back from the outside world is three numbers, one win rate per opponent.** It never sees the moves from any of those 96 games. It takes those three numbers, goes back to its self-play records, and edits the code.
+
+I gave Astra 6.2 the same prompt. Both ran for [300 iterations](results/go.csv). The blue and orange lines show how often the programs written by 6.3 and 6.2 beat Pachi. The dashed purple line is Astra 6.3 playing directly.
+
+![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. Astra 6.3 playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
+
+The 6.3 program played 36,000 games against itself. I picked the version to keep, switched 6.3 off, and played another 512 games against Pachi. **This time the program won 384. That’s 75%.**
+
+Including MCTS, the player is about 2,000 lines of C++. What it learned from self-play fits in a 34.9 MiB file. It stores move scores for different shapes, how to answer the previous move, and trees and tables for estimating who will own each point.
+
+How about the other opponents? Once the selections were final, I tested the first and selected versions of both players independently, 512 games per matchup. Each cell shows the win rate (wins/games).
+
+| 19×19 player | Pachi 500 | [GNU Go](https://www.gnu.org/software/gnugo/) 10 | [KataGo](https://github.com/lightvector/KataGo) S65M (1 visit) |
+| :--- | ---: | ---: | ---: |
+| Astra 6.2 · Initial | 0% (0/512) | 0% (0/512) | 0% (0/512) |
+| Astra 6.2 · Selected | 15.6% (80/512) | 15.8% (81/512) | 0.6% (3/512) |
+| Astra 6.3 · Initial | 0.2% (1/512) | 0.6% (3/512) | 0.2% (1/512) |
+| Astra 6.3 · Selected | **75.0%** (384/512) | **54.5%** (279/512) | **12.5%** (64/512) |
+
+## Some Thoughts
+
+The Atari and MuJoCo experiments tell me that when the environment is simple enough and the intelligence outside the policy makes good use of feedback, we can sometimes write our way to a perfect score in under an hour.
+
+ImageNet tells me that heuristics can work even on the task I had the hardest time imagining them solving. A smarter author can get more out of the same feedback. It has a better shot at figuring out what to change next.
+
+Go tells me that on a given task, the policy can get better than the AI that wrote it.
+
+So what’s next for Heuristic Learning? Are neural networks and gradient descent really necessary for AGI?
+
+### Heuristic AGI
+
+LLMs might be a workaround for the scarcity of human intelligence.
+
+Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write down how they recognized the cat, in code. That could keep them busy for the rest of their life.
+
+Neural networks are an extraordinarily economical way to use human intelligence. We supply a lot of judgments, write some high-level code, and settle on an architecture. Gradient descent finds rules that reproduce our judgments.
+
+What if we lived in a parallel universe with an unlimited supply of human intelligence? Could we take a different route? Spend that intelligence searching the discrete space of programs, testing, editing, and combining ways to solve problems until we’d built an AGI by hand?
+
+How far away is that universe? In all three experiments above, AI was already doing the work of looking at the results and changing the code.
+
+I want to take this one step further. If we can use HL to handcraft a policy for playing Go, can we also handcraft the policy for looking at experimental results and deciding how to change the code next?
+
+If we could keep going and actually build a Heuristic AGI, I think it would have a few nice properties.
+
+- **Interpretability.** We could go through the code line by line and ask what each line does and why it’s there.
+- **Continual learning.** Sometimes we could fix a specific problem by changing a few lines, then use regression tests to check what else changed.
+- **Fast iteration.** Make the change where the problem is, without going back through the whole pretraining and post-training pipeline.
+
+### Rethinking Neural Networks and LLMs
+
+Suppose we could implement an AGI entirely in code. Looking back from there, how would we explain why neural networks and LLMs work?
+
+One way to think of this AGI is as a program that knows all the rules.
+
+From that angle, building a neural network means deciding in advance what form the rules can take, then asking gradient descent to fit them as well as it can. Usually the architecture stays fixed during training and we adjust continuous parameters. HL can also change the structure of the program and search a discrete space directly.
+
+- Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.
+- Architecture search looks for a form that can accommodate more of those rules in the same network.
+- Scaling laws describe how loss varies with model size, data, and compute. My intuition is that a bigger network can hold more rules.
+- Reinforcement learning finds useful rules by trial and error and writes them into the policy.
+- Distillation teaches a smaller model the rules a larger model learned. If the student can’t express some of them, there’s an error you can’t train away.
+
+In that sense, prompts, skills, and weights all do the same thing. They change when the underlying rules fire and in what order. Context narrows an infinite set of possibilities to a finite range. The model then uses what it’s learned to pick the likeliest answer.
+
+Here’s a hot take. If you buy this argument, RL as a Service makes no sense for a mature AGI. You should be able to give it a new prompt or skill and get the job done without RL fine-tuning for every new task. If those two approaches can’t get you the same result, I’d say the network still has some rules left to learn. It’s some way off AGI.
+
+### Are we approaching RSI the right way?
+
+Once we have the first AGI, ask it to build the next one. I wouldn’t be surprised if it dropped neural networks. Iterating on a neural AGI can be painfully slow. You typically have to go through pretraining and post-training before putting it to work. Sometimes you can try a change to a heuristic in seconds.
+
+By [recursive self-improvement (RSI)](https://www.sciencedirect.com/science/article/pii/S0065245808604180), I mean AI finding better structures and algorithms to improve itself.
+
+If we’re looking for a structure that can hold all those rules, why not extract and compress the rules directly from data and build an AGI as we go? Why settle on a network architecture in advance, then try to cram the rules into it and see if they fit?
+
+Why are we still building AGI in a way that’s convenient for humans to iterate on? Why take the detour through a neural net?
+
+I can also see another way this could play out. Start with a simple [Transformer](https://arxiv.org/abs/1706.03762) and keep doing architecture search. The structure gets more complex and extracts rules from data faster and faster. Maybe the architecture itself eventually encodes so many rules that it works at random initialization. No training required. Haven’t we just handcrafted one enormous Heuristic AGI?
+
+### Robotics
+
+Six months ago, I suggested in [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L165-L180) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.
+
+Now I can see a more direct way. Have the robot use HL to write a policy on the fly. If it runs into the same problem again, reuse the solution. It’s a cache that saves intelligence.
+
+We could write code with HL to solve all 11 MuJoCo tasks above. As frontier models get smarter, a controller that takes an hour to write today might take a minute. A generation later, it might take a second to write a better one.
+
+Suppose that works. A robot sees a flight of stairs with uneven steps. In the ten seconds it takes to walk over, it writes a policy and tries it a few times in a simulator. When it first saw the stairs, it didn’t know how to climb them. By the time it gets there, it does. Next time it sees a similar staircase, it can just reuse the policy.
+
+Seen this way, a reflex might just be a cache for intelligence.
+
+## Reproducing the experiments
+
+[Download the code, weights and results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en). You can check the ImageNet scores and replay all 6,144 Go games on a laptop.
+
+## Disclaimer
+
+These are my personal views. They do not represent my employer’s position. This article is unrelated to any specific company project, product plan, or internal work.
+
+## Acknowledgments
+
+Many of the ideas here grew out of everyday conversations with [Siping Wang](https://github.com/wangsiping97). Thank you, Siping.
+
+Thanks to [Tairan He](https://tairanhe.com/) for the feedback.
+
+## Citation
+
+To cite this post in LaTeX, you can use the following BibTeX entry.
+
+```bibtex
+@misc{weng2026beating_neural_networks_with_code,
+  title = {{Beating Neural Networks with Code}},
+  author = {Weng, Jiayi},
+  year = {2026},
+  month = dec,
+  howpublished = {\url{https://trinkle23897.github.io/beating-neural-nets/}},
+  note = {Blog post}
+}
+```
