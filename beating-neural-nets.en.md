@@ -180,77 +180,99 @@ How about the other opponents? Once the selections were final, I tested the firs
 
 ## Some Thoughts
 
-The Atari and MuJoCo experiments tell me that when the environment is simple enough and the intelligence outside the policy makes good use of feedback, we can sometimes write our way to a perfect score in under an hour.
+I went back to [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.en.md?plain=1#L163) and read the sentence right before the one I quoted at the top of this post.
 
-ImageNet tells me that heuristics can work even on the task I had the hardest time imagining them solving. A smarter author can get more out of the same feedback. It has a better shot at figuring out what to change next.
+> It is bounded by what code can express, especially in complex perception and long-horizon generalization.
 
-Go tells me that on a given task, the policy can get better than the AI that wrote it.
+In retrospect, ImageNet was a pretty bad example to use for that argument. As far as I can tell, Python hasn’t gotten any more expressive in the last six months. We had Fisher vectors and ridge regression six months ago, too.
 
-So what’s next for Heuristic Learning? Are neural networks and gradient descent really necessary for AGI?
+On Atari and MuJoCo, when the environment was simple enough and the agent writing the policy made good use of the feedback, we could sometimes get to a perfect score in an hour just by iterating on the code.
+
+ImageNet suggests that as the agents writing the code get smarter, we can start to solve problems I’d thought would be really hard to tackle with heuristics.
+
+Go was more interesting. When I spent Astra 6.3’s tokens on picking moves, it won 18.75% of its games against Pachi. When I spent them on improving a Go policy, I ended up with a program that won 75% of its games against Pachi and didn’t need a single token to play.
+
+So how far can Heuristic Learning go?
 
 ### Heuristic AGI
 
-LLMs might be a workaround for the scarcity of human intelligence.
+Here’s a hot take. LLMs might be a workaround for the scarcity of human intelligence.
 
 Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write down how they recognized the cat, in code. That could keep them busy for the rest of their life.
 
-Neural networks are an extraordinarily economical way to use human intelligence. We supply a lot of judgments, write some high-level code, and settle on an architecture. Gradient descent finds rules that reproduce our judgments.
+Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent.
 
-What if we lived in a parallel universe with an unlimited supply of human intelligence? Could we take a different route? Spend that intelligence searching the discrete space of programs, testing, editing, and combining ways to solve problems until we’d built an AGI by hand?
+Take ImageNet classification. Without neural nets, you could have a whole bunch of people working on how to extract features, how to represent an image, how to recognize the same object at different scales, or how to tell two very similar species apart. These days, more data and compute go a long way toward solving those problems.
 
-How far away is that universe? In all three experiments above, AI was already doing the work of looking at the results and changing the code.
+But what if we lived in a parallel universe with an unlimited supply of human intelligence?
 
-I want to take this one step further. If we can use HL to handcraft a policy for playing Go, can we also handcraft the policy for looking at experimental results and deciding how to change the code next?
+People in that universe could spend as much intelligence as they wanted searching the discrete space of programs, testing, modifying, and combining different ways to solve a problem. Take a problem someone could spend a lifetime on without figuring it out. You could have hundreds of millions of people trying different approaches to it at the same time.
 
-![A coding agent waters a tree that grows code. Can the code pick up a watering can and grow the next tree?](figures/code-grows-code.webp)
-
-If we could keep going and actually build a Heuristic AGI, I think it would have a few nice properties.
-
-- **Interpretability.** We could go through the code line by line and ask what each line does and why it’s there.
-- **Continual learning.** Sometimes we could fix a specific problem by changing a few lines, then use regression tests to check what else changed.
-- **Fast iteration.** Make the change where the problem is, without going back through the whole pretraining and post-training pipeline.
+I think there’s a good chance people in that universe would build an enormous expert system from scratch and get to AGI without using a single neural network. Let’s call it Heuristic AGI.
 
 ### Rethinking Neural Networks and LLMs
 
 Suppose we could implement an AGI entirely in code. Looking back from there, how would we explain why neural networks and LLMs work?
 
-One way to think of this AGI is as a program that knows all the rules.
+For starters, what’s a model?
 
-From that angle, building a neural network means deciding in advance what form the rules can take, then asking gradient descent to fit them as well as it can. Usually the architecture stays fixed during training and we adjust continuous parameters. HL can also change the structure of the program and search a discrete space directly.
+Take the Go player. I put its model size at 34.9 MiB. Suppose I take the score for a particular shape out of that file and hardcode it in C++. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?
+
+By that reasoning, the code is part of the model too.
+
+If we think of an AGI as a program that knows all the rules, we can take another look at what we’re doing in machine learning today.
 
 - Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.
-- Architecture search looks for a form that can accommodate more of those rules in the same network.
+- Architecture search looks for a way to represent those rules that makes them easier to learn from data and lets us fit more of them into a network of the same size.
 - Scaling laws describe how loss varies with model size, data, and compute. My intuition is that a bigger network can hold more rules.
-- Reinforcement learning finds useful rules by trial and error and writes them into the policy.
-- Distillation teaches a smaller model the rules a larger model learned. If the student can’t express some of them, there’s an error you can’t train away.
+- RL finds useful rules by trial and error and writes them into the policy.
+- Distillation teaches a smaller model the rules a larger model learned. If the smaller model’s architecture can’t express some of those rules, there’s an error you can’t train away.
 
-In that sense, prompts, skills, and weights all do the same thing. They change when the underlying rules fire and in what order. Context narrows an infinite set of possibilities to a finite range. The model then uses what it’s learned to pick the likeliest answer.
+We can take this a step further and look at prompts, skills, and model weights the same way.
 
-Here’s a hot take. If you buy this argument, RL as a Service makes no sense for a mature AGI. You should be able to give it a new prompt or skill and get the job done without RL fine-tuning for every new task. If those two approaches can’t get you the same result, I’d say the network still has some rules left to learn. It’s some way off AGI.
+Say I catch Codex doing something wrong during a rollout. I tell it what to do the next time it runs into the same situation. Next time it gets it right.
 
-### Are we approaching RSI the right way?
+I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.
 
-Once we have the first AGI, ask it to build the next one. I wouldn’t be surprised if it dropped neural networks. Iterating on a neural AGI can be painfully slow. You typically have to go through pretraining and post-training before putting it to work. Sometimes you can try a change to a heuristic in seconds.
-
-By [recursive self-improvement (RSI)](https://www.sciencedirect.com/science/article/pii/S0065245808604180), I mean AI finding better structures and algorithms to improve itself.
-
-If we’re looking for a structure that can hold all those rules, why not extract and compress the rules directly from data and build an AGI as we go? Why settle on a network architecture in advance, then try to cram the rules into it and see if they fit?
-
-Why are we still building AGI in a way that’s convenient for humans to iterate on? Why take the detour through a neural net?
-
-I can also see another way this could play out. Start with a simple [Transformer](https://arxiv.org/abs/1706.03762) and keep doing architecture search. The structure gets more complex and extracts rules from data faster and faster. Maybe the architecture itself eventually encodes so many rules that it works at random initialization. No training required. Haven’t we just handcrafted one enormous Heuristic AGI?
+Another hot take. If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 
 ### Robotics
 
-Six months ago, I suggested in [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L165-L180) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.
+Six months ago, I suggested in [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.en.md?plain=1#L165-L180) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.
 
-Now I can see a more direct way. Have the robot use HL to write a policy on the fly. If it runs into the same problem again, reuse the solution. It’s a cache that saves intelligence.
+Thinking about it now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it?
+
+The robot could use HL to write a policy on the fly. If it runs into the same problem again, it can reuse the solution. It’s a cache that saves intelligence.
 
 We could write code with HL to solve all 11 MuJoCo tasks above. As frontier models get smarter, a controller that takes an hour to write today might take a minute. A generation later, it might take a second to write a better one.
 
 Suppose that works. A robot sees a flight of stairs with uneven steps. In the ten seconds it takes to walk over, it writes a policy and tries it a few times in a simulator. When it first saw the stairs, it didn’t know how to climb them. By the time it gets there, it does. Next time it sees a similar staircase, it can just reuse the policy.
 
 Seen this way, a reflex might just be a cache for intelligence.
+
+### Are we approaching RSI the right way?
+
+By [recursive self-improvement (RSI)](https://www.sciencedirect.com/science/article/pii/S0065245808604180), I mean AI finding better architectures and algorithms to improve itself.
+
+Suppose we’ve built the first generation of AGI and we ask it to do the research to build the second. Will the second generation still be a neural network?
+
+One big problem I have with neural nets is how long it takes to try something. You find a problem, collect data, run experiments, see if your idea works, then scale it up to a frontier model. Some ideas take a whole new pretraining run just to test.
+
+With a Heuristic AGI, in principle I could look at the code that handles the problem, fix the part that’s wrong, and run a regression test. Sometimes that whole iteration might take a few seconds. That process itself could be a form of continual learning.
+
+Of course, we might stick with neural nets all the way. Start with a simple [Transformer](https://arxiv.org/abs/1706.03762) and keep doing architecture search. The architecture gets more complex and more efficient at extracting rules from data. Maybe the architecture itself eventually encodes so many rules that the thing works at random initialization, with no training at all. Haven’t we just built one enormous heuristic by hand?
+
+Back to Go. Astra 6.3 used HL to write a Go policy from scratch. While it was at it, it also wrote the algorithm that lets the policy learn from its own games.
+
+The way 6.3 looks at the results of an experiment, figures out what went wrong, and decides how to change the code for the next iteration is itself a policy. Could we use HL to write that policy too? Could we then have it improve itself?
+
+![A coding agent waters a tree that grows code. Can the code pick up a watering can and grow the next tree?](figures/code-grows-code.webp)
+
+Earlier, when I was trying to work out whether Heuristic AGI was feasible, I imagined a parallel universe with an unlimited supply of human intelligence. It occurred to me later that if we actually train a neural net to the point of AGI, the number of copies I can put to work on research at the same time will pretty much depend on how much compute I have. With enough compute, I’d have a pretty good approximation of that parallel universe.
+
+So why not have the first neural AGI build us a Heuristic AGI from scratch? If that works, we can use code to improve code from then on.
+
+**If the best way to build AGI today is with neural networks, could that be because we don’t have AGI yet?**
 
 ## Reproducing the experiments
 
