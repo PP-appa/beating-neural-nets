@@ -184,7 +184,7 @@ def generate(dest, guide):
         "DESCRIPTION": (
             "Code, trained models, match records and instructions for reproducing the experiments."
             if guide
-            else "How far can a coding agent take a policy made of code? Three experiments in control, ImageNet classification and 19×19 Go. By Jiayi Weng."
+            else "I told a neural net it couldn’t use neural nets. The code it wrote beat AlexNet by 9.5 points on ImageNet."
         ),
         "URL": URL + (out if guide else ""),
         "IMAGE": URL + image,
