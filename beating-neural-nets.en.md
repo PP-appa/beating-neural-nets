@@ -176,6 +176,8 @@ How about the other opponents? Once the selections were final, I tested the firs
 | Astra 6.3 · Initial | 0.2% (1/512) | 0.6% (3/512) | 0.2% (1/512) |
 | Astra 6.3 · Selected | **75.0%** (384/512) | **54.5%** (279/512) | **12.5%** (64/512) |
 
+I bet that with the next model running HL from scratch, we’ll get a player with much higher win rates against all three opponents in fewer than 300 iterations, maybe even a 5,000 Elo player.
+
 ## Some Thoughts
 
 I went back to [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6) and read the sentence right before the one I quoted at the top of this post.
