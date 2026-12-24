@@ -44,14 +44,15 @@ GUIDE = (
     "matches",
     "refit",
 )
-COVER = "figures/code-vs-nets.jpeg"
+SHARE_CARD = "figures/code-vs-nets-card.jpeg"
 DIAGRAM = "figures/imagenet-policy.webp"
 GO_CHART = "figures/go19-pachi.png"
 FIGURES = {
-    COVER: (1817, 866),
+    "figures/code-vs-nets.jpeg": (1817, 866),
     DIAGRAM: (1774, 887),
     GO_CHART: (2200, 1302),
     "figures/code-grows-code.webp": (1817, 866),
+    SHARE_CARD: (1774, 887),
 }
 PUBLIC = (
     *FIGURES,
@@ -160,6 +161,8 @@ def render(md, language, guide):
 def generate(dest, guide):
     folder = ROOT / "site"
     out = "reproduce.html" if guide else "index.html"
+    image = GO_CHART if guide else SHARE_CARD
+    width, height = FIGURES[image]
     template = (folder / "template.html").read_text()
     counts = []
     if not guide:
@@ -182,7 +185,14 @@ def generate(dest, guide):
             else "How far can a coding agent take a policy made of code? Three experiments in control, ImageNet classification and 19×19 Go. By Jiayi Weng."
         ),
         "URL": URL + (out if guide else ""),
-        "IMAGE": URL + (GO_CHART if guide else COVER),
+        "IMAGE": URL + image,
+        "IMAGE_WIDTH": str(width),
+        "IMAGE_HEIGHT": str(height),
+        "IMAGE_ALT": (
+            "Win rates against Pachi over 300 iterations of self-play on a 19×19 Go board."
+            if guide
+            else "A smiling piece of code punches AlexNet and kicks Deep RL in one move."
+        ),
         "STYLE": (folder / "style.css").read_text(),
         "ROUNDS": json.dumps(counts, separators=(",", ":")),
         "SCRIPT": (folder / "reader.js").read_text()
