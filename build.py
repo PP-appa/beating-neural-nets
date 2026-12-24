@@ -184,7 +184,7 @@ def generate(dest, guide):
         "DESCRIPTION": (
             "Code, trained models, match records and instructions for reproducing the experiments."
             if guide
-            else "65.994% top-1 on ImageNet. No neural nets."
+            else "No neural nets. Nearly 10 points ahead of AlexNet."
         ),
         "URL": URL + (out if guide else ""),
         "IMAGE": URL + image,
