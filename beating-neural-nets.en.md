@@ -93,7 +93,7 @@ The policy sees the public observation and the step count. It can keep its own h
 
 What exactly had I measured six months ago? How far heuristics could go, or how well GPT-5.4 could write them?
 
-### Beating AlexNet on ImageNet without a Neural Network
+### Beating AlexNet Without a Neural Net
 
 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) was a landmark in AI.
 
@@ -143,7 +143,7 @@ Six months ago, I put “I cannot imagine” in writing. This time I’ll make a
 
 Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent.
 
-### Beating an LLM’s Win Rate at Go with 2,000 Lines of C++
+### Beating the Teacher at Go in 2,000 Lines
 
 [AlphaGo](https://www.nature.com/articles/nature16961) was a landmark in AI.
 

@@ -93,7 +93,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 我开始怀疑，半年前我测到的究竟是 heuristic 的上限，还是 GPT-5.4 写 heuristic 的上限？
 
-### Beating AlexNet on ImageNet without a Neural Network
+### Beating AlexNet Without a Neural Net
 
 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) 是一项划时代的工作。
 
@@ -143,7 +143,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%。
 
-### Beating an LLM’s Win Rate at Go with 2,000 Lines of C++
+### Beating the Teacher at Go in 2,000 Lines
 
 [AlphaGo](https://www.nature.com/articles/nature16961) 是一项划时代的工作。
 
