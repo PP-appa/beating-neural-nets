@@ -6,7 +6,7 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 ![笑眯眯的 code 拳打 AlexNet，脚踢 Deep RL。](figures/code-vs-nets.jpeg)
 
-半年前，我在 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/)（LBG）里专门[提过 ImageNet](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163)。
+半年前，我在 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（LBG）里专门[提过 ImageNet](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6)。
 
 > 比如在我目前认知范围内，我想不出有个 agent 能搓出一个纯 Python code、不用神经网络去解决 ImageNet。
 
@@ -22,7 +22,7 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 ## Heuristic Learning
 
-比如让你写个程序玩[打砖块](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L255-L261)，你会怎么写？
+比如让你写个程序玩[打砖块](https://trinkle23897.github.io/learning-beyond-gradients/#zh-breakout)，你会怎么写？
 
 一个简单的策略是先让挡板追着球跑。然后玩两把发现不对：球都撞墙弹回来了，为啥还追它？不如算算它会落在哪儿，提前过去等着。于是改了几行代码，又玩了两把。
 
@@ -36,14 +36,14 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 半年前，我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
-我在 [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分。**这次换了 31 种开局，平均打了 401,397 分。**
+我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分。**这次换了 31 种开局，平均打了 401,397 分。**
 
 只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，**53 胜，2 平，2 负。**
 
 <details markdown="1">
 <summary>Atari 实验结果</summary>
 
-| Atari | [LBG 批量最高分](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/atari/atari57/atari57_env_mode_summary.csv) | NN 均分 · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
+| Atari | [LBG 批量最高分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-atari57) | NN 均分 · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
 | :--- | ---: | ---: | ---: |
 | Beam Rider | 4,834 | **300,509.80** | 122,030 |
 | Breakout | 435 | 790.40 | **864** |
@@ -67,7 +67,7 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 <details markdown="1">
 <summary>MuJoCo 实验结果</summary>
 
-| MuJoCo v5 | [LBG 均分](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653) | NN 均分 | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/461) |
+| MuJoCo v5 | [LBG 均分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-ant-halfcheetah) | NN 均分 | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/461) |
 | :--- | ---: | ---: | ---: |
 | Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
 | HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
@@ -81,7 +81,7 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 | Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
 | Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
 
-LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。HalfCheetah 当时是 11,837 分。这次拿掉额外的模拟器，只看姿态和速度，回到 [LBG 的 5 个起点](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653)上[单独复测](results/halfcheetah.csv)，均分 **14,921**。表里的 14,720 是 256 局的均分。
+LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。HalfCheetah 当时是 11,837 分。这次拿掉额外的模拟器，只看姿态和速度，回到 [LBG 的 5 个起点](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)上[单独复测](results/halfcheetah.csv)，均分 **14,921**。表里的 14,720 是 256 局的均分。
 
 </details>
 
@@ -132,10 +132,8 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 | :--- | :--- | ---: | ---: |
 | [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) · 服饰分类 | 准确率 ↑ | 93.61% | 94.77% |
 | [Omniglot](https://github.com/brendenlake/omniglot) · 单样本识字（20 选 1） | 准确率 ↑ | 90.00% | 93.25% |
-| [CamVid](https://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/) · 街景分割（未见视频） | mIoU ↑ | 45.1 | 55.2（同网格 47.1） |
-| [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) · 单目深度估计 | 逐图 RMSE 均值（米）↓ | 0.83 | 0.71（同网格 0.72） |
-
-*「同网格」指把 CNN 的输出降采样到和 Fisher + ridge 一样的 12 × 16 网格上再评分。*
+| [CamVid](https://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/) · 街景分割（未见视频） | mIoU ↑ | 45.1 | 55.2 |
+| [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) · 单目深度估计 | 逐图 RMSE 均值（米）↓ | 0.83 | 0.71 |
 
 半年前我在 LBG 里留了句「我想不出」。这次干脆留个可以被打脸的预测。
 
@@ -180,7 +178,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 ## Some Thoughts
 
-我重新翻了一下 [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L163)，本文开头引用的那句话前面还有一句。
+我重新翻了一下 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6)，本文开头引用的那句话前面还有一句。
 
 > 它受制于代码的表达能力，比如复杂感知和长程泛化。
 
@@ -196,7 +194,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 ### Heuristic AGI
 
-我有一个暴论，LLM 可能是人类智力稀缺条件下的 workaround。
+LLM 可能是人类智力稀缺条件下的 workaround。
 
 让一个人判断一张照片里有没有猫，可能只需要一秒钟。让他把自己怎么认出猫的写成程序，可能够他研究一辈子。
 
@@ -234,11 +232,11 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 我可以每次都在 prompt 里面告诉它这件事情，也可以让它自己写到 AGENTS.md 里面，或者把这部分数据拿去做一次 RL fine-tuning。本质上我都给这个系统加了一条 rule，区别在于这条 rule 存在哪里，以及它是如何被执行的。
 
-再说个暴论。按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
+按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
 
 ### Robotics
 
-半年前我在 [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L165-L180) 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。
+半年前我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6) 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。
 
 现在想想，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？
 

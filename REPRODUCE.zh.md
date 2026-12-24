@@ -58,7 +58,7 @@ python3 -m pip install mujoco==3.6.0
 python3 env/halfcheetah.py
 ~~~
 
-种子 100 到 104，最多 1,000 步。旧版不带规划的控制器平均 4,785.30，新版 14,921.29。正文的 11,837 来自 [LBG 带在线规划的版本](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653)。
+种子 100 到 104，最多 1,000 步。旧版不带规划的控制器平均 4,785.30，新版 14,921.29。正文的 11,837 来自 [LBG 带在线规划的版本](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)。
 
 11 项主表另用 Linux x86-64、MuJoCo 3.11.0 和 EnvPool v5 默认设置。在新环境中按[这个版本的构建说明](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst)装好依赖，构建并安装对应 wheel。
 
@@ -116,7 +116,7 @@ python3 -m pip install numpy
 python3 cv/verify.py
 ~~~
 
-Fashion-MNIST 用 10,000 张测试图。Omniglot 测 20 轮，每轮 20 选 1，两种方法都可用训练字母表的标签。CamVid 取训练时没见过的 Seq05VD 视频，共 171 帧。NYU Depth V2 用 654 张测试图、填补深度和 Eigen 裁剪，先逐图算 RMSE 再取平均。同网格对照把 CNN 预测降到 12 × 16。
+Fashion-MNIST 用 10,000 张测试图。Omniglot 测 20 轮，每轮 20 选 1，两种方法都可用训练字母表的标签。CamVid 取训练时没见过的 Seq05VD 视频，共 171 帧。NYU Depth V2 用 654 张测试图、填补深度和 Eigen 裁剪，先逐图算 RMSE 再取平均。
 
 重训时，按 `cv/sources.json` 的链接和校验值准备所需数据集的原始压缩文件，放进 `datasets/`。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。
 

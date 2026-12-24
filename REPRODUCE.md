@@ -58,7 +58,7 @@ python3 -m pip install mujoco==3.6.0
 python3 env/halfcheetah.py
 ~~~
 
-On seeds 100–104, with a maximum of 1,000 steps, the original controller without planning averages 4,785.30 and the new one averages 14,921.29. The 11,837 quoted in the article came from [LBG with online planning](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653).
+On seeds 100–104, with a maximum of 1,000 steps, the original controller without planning averages 4,785.30 and the new one averages 14,921.29. The 11,837 quoted in the article came from [LBG with online planning](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc).
 
 For the 11-task table, use a separate environment with Linux x86-64, MuJoCo 3.11.0 and default EnvPool v5 settings. Install the prerequisites from the [pinned build instructions](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst). Build and install the wheel.
 
@@ -116,7 +116,7 @@ python3 -m pip install numpy
 python3 cv/verify.py
 ~~~
 
-Fashion-MNIST uses 10,000 test images. Omniglot uses 20 episodes of 20-way one-shot recognition. Both methods can use labels for the background alphabets. CamVid uses 171 frames from Seq05VD, a video unseen in training. NYU Depth V2 uses 654 test images, filled depth, the Eigen crop and the mean of per-image RMSE. The same-grid comparison reduces CNN predictions to 12 × 16.
+Fashion-MNIST uses 10,000 test images. Omniglot uses 20 episodes of 20-way one-shot recognition. Both methods can use labels for the background alphabets. CamVid uses 171 frames from Seq05VD, a video unseen in training. NYU Depth V2 uses 654 test images, filled depth, the Eigen crop and the mean of per-image RMSE.
 
 For training, place the archive files specified in `cv/sources.json` under `datasets/`. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.
 

@@ -6,7 +6,7 @@ Code was the first form of artificial intelligence. I think it’ll be the last,
 
 ![A smiling piece of code punches AlexNet and kicks Deep RL in one move.](figures/code-vs-nets.jpeg)
 
-Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) (LBG), I [wrote this about ImageNet](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.en.md?plain=1#L163).
+Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#en) (LBG), I [wrote this about ImageNet](https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6).
 
 > With what I know today, I cannot imagine an agent writing pure Python code, without a neural network, to solve ImageNet.
 
@@ -22,7 +22,7 @@ Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for bo
 
 ## Heuristic Learning
 
-Say I asked you to write a program to play [Breakout](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L255-L261). Where would you start?
+Say I asked you to write a program to play [Breakout](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout). Where would you start?
 
 You might have the paddle chase the ball. A couple of games in, you’d notice something. The ball’s about to bounce off the wall. Why am I still chasing it? I could just work out where it’ll land and be there waiting. So you change a few lines of code and play a couple more games.
 
@@ -36,14 +36,14 @@ Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in A
 
 Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all [104 Atari games](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
-In [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L463-L475), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. **This time the average across 31 starts was 401,397.**
+In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. **This time the average across 31 starts was 401,397.**
 
 On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. **53 wins, 2 ties, 2 losses.**
 
 <details markdown="1">
 <summary>Atari results</summary>
 
-| Atari | [LBG best in batch](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/atari/atari57/atari57_env_mode_summary.csv) | NN mean · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
+| Atari | [LBG best in batch](https://trinkle23897.github.io/learning-beyond-gradients/#en-atari57) | NN mean · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
 | :--- | ---: | ---: | ---: |
 | Beam Rider | 4,834 | **300,509.80** | 122,030 |
 | Breakout | 435 | 790.40 | **864** |
@@ -67,7 +67,7 @@ For MuJoCo, I downloaded the [public NN checkpoints](https://github.com/sail-sg/
 <details markdown="1">
 <summary>MuJoCo results</summary>
 
-| MuJoCo v5 | [LBG mean](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L623-L653) | NN mean | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/461) |
+| MuJoCo v5 | [LBG mean](https://trinkle23897.github.io/learning-beyond-gradients/#en-ant-and-halfcheetah) | NN mean | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/461) |
 | :--- | ---: | ---: | ---: |
 | Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
 | HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
@@ -81,7 +81,7 @@ For MuJoCo, I downloaded the [public NN checkpoints](https://github.com/sail-sg/
 | Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
 | Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
 
-LBG reported just Ant and HalfCheetah, each averaged over five episodes with online planning. On HalfCheetah I got 11,837 back then. This time I took out the extra simulator. The policy just looks at pose and velocity. I [ran it again](results/halfcheetah.csv) from [the original five starts](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.md?plain=1#L642-L653) and got **14,921**. The 14,720 in the table is the average over 256 episodes.
+LBG reported just Ant and HalfCheetah, each averaged over five episodes with online planning. On HalfCheetah I got 11,837 back then. This time I took out the extra simulator. The policy just looks at pose and velocity. I [ran it again](results/halfcheetah.csv) from [the original five starts](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc) and got **14,921**. The 14,720 in the table is the average over 256 episodes.
 
 </details>
 
@@ -132,10 +132,8 @@ Could Fisher + ridge be a trick that only works on ImageNet? I tried another ver
 | :--- | :--- | ---: | ---: |
 | [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) · Clothing classification | Accuracy ↑ | 93.61% | 94.77% |
 | [Omniglot](https://github.com/brendenlake/omniglot) · One-shot character recognition (20-way) | Accuracy ↑ | 90.00% | 93.25% |
-| [CamVid](https://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/) · Street segmentation (unseen video) | mIoU ↑ | 45.1 | 55.2 (same grid 47.1) |
-| [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) · Monocular depth | Mean per-image RMSE (m) ↓ | 0.83 | 0.71 (same grid 0.72) |
-
-*“Same grid” means downsampling the CNN output to the 12 × 16 grid used by Fisher + ridge before scoring.*
+| [CamVid](https://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/) · Street segmentation (unseen video) | mIoU ↑ | 45.1 | 55.2 |
+| [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) · Monocular depth | Mean per-image RMSE (m) ↓ | 0.83 | 0.71 |
 
 Six months ago, I put “I cannot imagine” in writing. This time I’ll make a prediction you can hold me to.
 
@@ -180,7 +178,7 @@ How about the other opponents? Once the selections were final, I tested the firs
 
 ## Some Thoughts
 
-I went back to [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.en.md?plain=1#L163) and read the sentence right before the one I quoted at the top of this post.
+I went back to [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6) and read the sentence right before the one I quoted at the top of this post.
 
 > It is bounded by what code can express, especially in complex perception and long-horizon generalization.
 
@@ -196,7 +194,7 @@ So how far can Heuristic Learning go?
 
 ### Heuristic AGI
 
-Here’s a hot take. LLMs might be a workaround for the scarcity of human intelligence.
+LLMs might be a workaround for the scarcity of human intelligence.
 
 Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write down how they recognized the cat, in code. That could keep them busy for the rest of their life.
 
@@ -234,11 +232,11 @@ Say I catch Codex doing something wrong during a rollout. I tell it what to do t
 
 I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.
 
-Another hot take. If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
+If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 
 ### Robotics
 
-Six months ago, I suggested in [LBG](https://github.com/Trinkle23897/learning-beyond-gradients/blob/a583487b1ec2f7cf99f20e83876c3c5c41fc6fb2/learning-beyond-gradient.en.md?plain=1#L165-L180) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.
+Six months ago, I suggested in [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.
 
 Thinking about it now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it?
 
