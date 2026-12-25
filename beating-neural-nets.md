@@ -12,7 +12,7 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 半年后，Astra 6.3 写出来了。
 
-ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
+ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还差不到 4 个百分点。这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
 
 这让我开始怀疑，半年前我测到的究竟是 Heuristic Learning 的上限，还是当时 coding agent 的上限？更进一步，神经网络真的是构成通用人工智能（AGI）的必要条件吗？
 
@@ -117,7 +117,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 我拿 6.3 早先写的代码做了两轮四选一。每轮开 4 个新会话，让它们各改一版，拿开发集里的 16,000 张图比 Top-1。第一轮谁赢，第二轮就都从它那版接着改。
 
-最后用完整训练集把第二轮胜出的那版重新训了一遍，在官方验证集上跑出了开头的 65.994%。我没有仔细调各种东西，相信 HL 的实力应该远不止于此。
+最后用完整训练集把第二轮胜出的那版重新训了一遍，在官方验证集上跑出了开头的 66.0%。我没有仔细调各种东西，相信 HL 的实力应该远不止于此。
 
 #### 6.3 写的 ImageNet policy 长啥样？
 
@@ -164,10 +164,10 @@ for c in range(1000):
 
 | ImageNet-1K | Top-1 | Top-5 | 权重文件（MiB） | H200 单图 P95（ms） |
 | :--- | ---: | ---: | ---: | ---: |
-| [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.522% | 79.066% | 233.09 | 17.38 |
-| HL（Astra 6.2） | 59.296% | 79.454% | 62.28 | 21.54 |
-| HL（Astra 6.3） | 65.994% | 83.896% | 62.18 | 20.77 |
-| [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.758% | 89.078% | 44.66 | 20.98 |
+| [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.5% | 79.1% | 233.09 | 17.38 |
+| HL（Astra 6.2） | 59.3% | 79.5% | 62.28 | 21.54 |
+| HL（Astra 6.3） | 66.0% | 83.9% | 62.18 | 20.77 |
+| [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.8% | 89.1% | 44.66 | 20.98 |
 
 表里两版 HL policy 的 Top-1 和 Top-5 都超过了 AlexNet。
 
@@ -182,7 +182,7 @@ for c in range(1000):
 
 半年前我在 LBG 里留了句「我想不出」，这次干脆留个可以被打脸的预测：
 
-把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%，并且在其他 CV 任务上能超过 CNN。
+把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.8%，并且在其他 CV 任务上能超过 CNN。
 
 ### Beating the Teacher at Go in 2,000 Lines
 

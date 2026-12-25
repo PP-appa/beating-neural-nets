@@ -12,7 +12,7 @@ Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/le
 
 Six months later, Astra 6.3 wrote it.
 
-It got 65.994% top-1 accuracy on ImageNet, ahead of AlexNet at 56.522% and less than four percentage points shy of ResNet-18 at 69.758%. The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
+It got 66.0% top-1 accuracy on ImageNet, ahead of AlexNet at 56.5% and less than four percentage points shy of ResNet-18 at 69.8%. The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
 
 What had I measured six months ago? The limits of Heuristic Learning (HL), or the limits of the coding agents I had at the time? For that matter, do we need neural networks to build artificial general intelligence (AGI)?
 
@@ -117,7 +117,7 @@ How far did Fisher vectors get you in the 2012 ImageNet competition? I [looked i
 
 I ran two rounds of selection starting from an earlier version of 6.3’s code. In each round I gave the same code to four fresh sessions and compared their revisions by top-1 accuracy on 16,000 development images. All four sessions in round two started from the winner of round one.
 
-I retrained the winner of round two on the full training set. It scored 65.994% top-1 on the official validation set. I didn’t spend much time tuning all the details. I think HL can do a lot better.
+I retrained the winner of round two on the full training set. It scored 66.0% top-1 on the official validation set. I didn’t spend much time tuning all the details. I think HL can do a lot better.
 
 #### What does Astra 6.3’s ImageNet policy look like?
 
@@ -164,10 +164,10 @@ The program uses all 512 scores together to decide whether the pattern looks mor
 
 | ImageNet-1K | Top-1 | Top-5 | Weights (MiB) | H200 single-image p95 (ms) |
 | :--- | ---: | ---: | ---: | ---: |
-| [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.522% | 79.066% | 233.09 | 17.38 |
-| HL (Astra 6.2) | 59.296% | 79.454% | 62.28 | 21.54 |
-| HL (Astra 6.3) | 65.994% | 83.896% | 62.18 | 20.77 |
-| [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.758% | 89.078% | 44.66 | 20.98 |
+| [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.5% | 79.1% | 233.09 | 17.38 |
+| HL (Astra 6.2) | 59.3% | 79.5% | 62.28 | 21.54 |
+| HL (Astra 6.3) | 66.0% | 83.9% | 62.18 | 20.77 |
+| [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.8% | 89.1% | 44.66 | 20.98 |
 
 Both HL policies beat AlexNet on both top-1 and top-5.
 
@@ -182,7 +182,7 @@ Could Fisher + ridge be a trick that only works on ImageNet? I tested 6.3’s co
 
 Six months ago, I put “I cannot imagine” in writing. This time I’ll make a prediction you can hold me to.
 
-Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat CNNs on other vision tasks too.
+Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.8% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat CNNs on other vision tasks too.
 
 ### Beating the Teacher at Go in 2,000 Lines
 
