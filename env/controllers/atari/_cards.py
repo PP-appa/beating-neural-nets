@@ -131,9 +131,9 @@ class _Player(Atari):
 
     def wager(self, chips: int) -> int:
         """How many chips would we put down before seeing any cards."""
-        return min(chips, self.low)
+        raise NotImplementedError
 
-    def _bet(self, seat: Ante, steady: bool) -> int | tuple[int, float]:
+    def _bet(self, seat: Ante, rest: int) -> int | tuple[int, float]:
         chips, bid = seat
         if chips != self._wallet:
             self._wallet, self._travel = chips, 0
@@ -148,13 +148,15 @@ class _Player(Atari):
         if self._travel < 40:
             self._travel += self.skip
             return turn
-        if not steady:
+        if rest < 2:
             return NOOP
         if not self._set and bid != stop:
             return turn
         self._set = True
         if bid == goal:
-            return FIRE
+            # A pooled black 7 can hide the change to an 8. Give an
+            # intermediate price one more step to settle before buying.
+            return FIRE if bid == stop or rest >= 3 else NOOP
         turn = LEFT if bid < goal else RIGHT
         if abs(goal - bid) > 3 * self.low:
             return turn
@@ -199,7 +201,7 @@ class _Player(Atari):
     def move(self, obs: np.ndarray, step: int) -> int | tuple[int, float]:
         """Let the dial settle so pooled images show the wager we actually chose."""
         seen = self._read(obs[-1])
-        steady = seen == self._seen and step > self._turned + 1
+        rest = step - self._turned if seen == self._seen else 0
         self._seen = seen
         if self._release or seen is None:
             self._release = False
@@ -208,12 +210,12 @@ class _Player(Atari):
         if isinstance(seat, Ante):
             self._hand = None
             if self.continuous:
-                action = self._bet(seat, steady)
+                action = self._bet(seat, rest)
             else:
-                action = FIRE if steady else NOOP
+                action = FIRE if rest >= 2 else NOOP
         else:
             self._wallet = -1
-            action = self._play(seat, word, step, steady)
+            action = self._play(seat, word, step, rest >= 2)
         if action == FIRE:
             self._release = True
         elif action != NOOP:
@@ -222,11 +224,38 @@ class _Player(Atari):
 
 
 class Blackjack(_Player):
-    """Bet one chip. Take the automatic sixth-card win when we can."""
+    """Try to keep our winnings. Take the automatic sixth-card win when we can."""
 
     task = "Blackjack-v5"
     casino = False
     low, high = 1, 25
+
+    def _reset(self) -> None:
+        super()._reset()
+        self._peak = 200
+
+    def _bet(self, seat: Ante, rest: int) -> int | tuple[int, float]:
+        action = super()._bet(seat, rest)
+        if action == FIRE:
+            # Keep the balance we confirmed. The digits can overlap
+            # while a payout is in progress.
+            self._peak = max(self._peak, seat.chips)
+        return action
+
+    def wager(self, chips: int) -> int:
+        """Protect our winnings as we go for 600."""
+        if chips >= 600:
+            # Play with the profits beyond that, up to what we can collect.
+            spare = (chips - 600) // 2
+            return max(1, min(self.high, spare, _BANK - chips))
+        peak = max(chips, self._peak)
+        if peak < 400:
+            reserve = peak / 2
+        else:
+            hundreds = peak - peak % 100
+            reserve = hundreds * 7 / 8
+        stake = int((chips - reserve) * 5 / 8)
+        return min(chips, max(2, min(self.high, stake, 4 * (600 - chips))))
 
     def _value(self, chips: int) -> float:
         return min(chips, _BANK)
@@ -247,7 +276,9 @@ class Blackjack(_Player):
         return "HIT" if odds.hit >= odds.stay else "STAY"
 
     def _outcome(self, obs: np.ndarray, reward: float, terminated: bool) -> str:
-        if terminated and display(False)(obs[-1]).startswith(str(_BANK)):
+        # Only a win lights the thousands digit. Pooling 999 and
+        # 1,000 can make the other three digits read 888.
+        if terminated and display(False)(obs[-1]).startswith("1"):
             return "broke_bank"
         return super()._outcome(obs, reward, terminated)
 
@@ -273,9 +304,9 @@ class Casino(_Player):
     low, high = 20, 180
 
     def wager(self, chips: int) -> int:
-        """On a small bankroll, wager just enough to get STAY on the dial."""
+        """Raise the bet when we can stand on two cards."""
         if chips < 2 * self.high:
-            return min(chips, self.low * (chips // (2 * self.low) + 1))
+            return min(chips, self.high)
         if 2.5 * self.high < chips < 3 * self.high:
             # If we split, both hands can stand. If we lose a bet,
             # we can afford to put STAY on the dial next time.

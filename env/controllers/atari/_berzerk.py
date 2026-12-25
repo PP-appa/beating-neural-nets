@@ -61,6 +61,7 @@ _IMAGE = np.ix_(
     ((np.arange(84) + 0.5) / 0.525 // 4).astype(int),
 )
 
+_STRIDE = 3  # decisions before the planned turn
 _PACE = 1.75  # walking advances seven pixels in four decisions
 _TIME = np.arange(1, 9, dtype=np.float32)
 _WEIGHT = 1 / (1 + 0.18 * _TIME)
@@ -71,7 +72,7 @@ def _routes() -> np.ndarray:
     # still get around a corner. A shot holds us still for one step.
     paths = []
     for start in _KEYS:
-        n = 3 if start else 1
+        n = _STRIDE if start else 1
         for turn in _KEYS:
             paths.append(
                 [_STEPS[start]] * n + [_STEPS[turn]] * (len(_TIME) - n)
@@ -80,11 +81,17 @@ def _routes() -> np.ndarray:
 
 
 _DX, _DY = _routes()
+# After each walking start, the first continuation is to stand still.
+_PAUSES = np.arange(len(_KEYS), len(_DX), len(_KEYS))
 
 
 def _expand(mask: np.ndarray, x: int, y: int) -> np.ndarray:
     padded = np.pad(mask, ((y, y), (x, x)))
     return window_reduce(padded, 2 * y + 1, 2 * x + 1, np.logical_or)
+
+
+def _brick(x: float, y: float) -> tuple[int, int]:
+    return min(44, max(0, int(y / 4))), min(39, max(0, int(x / 4)))
 
 
 def _walls(frame: np.ndarray) -> np.ndarray:
@@ -207,13 +214,17 @@ class Berzerk(Atari):
         self._rays = _lines(walls)
         self._border = _expand(walls[_IMAGE], 1, 1)
         self._blocked = _expand(walls.repeat(2, 0).repeat(2, 1), 3, 5)
-        # Head for a new room to the north or east.
-        goals = np.zeros_like(self._blocked)
-        goals[0, 38:43] = not walls[1, 20]
-        goals[40:48, -1] = not walls[22, 38]
+        doors = np.zeros((2, *self._blocked.shape), bool)
+        doors[0, 0, 38:43] = not walls[1, 20]
+        doors[1, 40:48, -1] = not walls[22, 38]
         # Keep both side exits open without connecting them across rows.
-        floor = np.pad(~self._blocked, 1)
-        self._distance = distances(floor, np.pad(goals, 1))[1:-1, 1:-1]
+        self._floor = np.pad(~self._blocked, 1)
+        north, east = (
+            distances(self._floor, np.pad(door, 1)).astype(np.int16)
+            for door in doors
+        )
+        # Allow a detour of up to 36 steps to take the north exit.
+        self._distance = np.minimum(north, east + 36)[1:-1, 1:-1]
         # The door shuts behind us. After a death both side doors
         # can be shut, so use the first sighting to pick our entrance.
         self._entrances: list[_Point] = [
@@ -234,9 +245,8 @@ class Berzerk(Atari):
         self._playing = True
 
     def _ranges(self, x: float, y: float) -> np.ndarray:
-        return self._rays[
-            :, min(44, max(0, int(y / 4))), min(39, max(0, int(x / 4)))
-        ]
+        row, col = _brick(x, y)
+        return self._rays[:, row, col]
 
     def _locate(self, f: np.ndarray) -> _Point:
         u, v = _STEPS.get(self._last, (0, 0))
@@ -255,13 +265,13 @@ class Berzerk(Atari):
 
     def _detect(self, f: np.ndarray) -> None:
         self._x, self._y = self._locate(f)
-        # Remove our body and gun before separating close-range targets.
+        # His gun and feet both stick out past the narrow head.
         mask = (f[:72] > 27) & ~self._border
         r, c = int(self._y * 0.4), int(self._x * 0.525)
         mask[max(0, r - 5) : max(0, r + 5), max(0, c - 2) : max(0, c + 3)] = (
             False
         )
-        mask[max(0, r - 2) : max(0, r + 1), max(0, c - 3) : max(0, c + 4)] = (
+        mask[max(0, r - 2) : max(0, r + 5), max(0, c - 3) : max(0, c + 4)] = (
             False
         )
         bots: list[_Point] = []
@@ -275,22 +285,24 @@ class Berzerk(Atari):
         self._robots = _follow(self._robots, bots, 4, 1)
         self._shots = _follow(self._shots, bolts, 12, 2)
 
-    def _aim(self, targets: list[_Target]) -> tuple[int, float, float]:
+    def _aim(
+        self, targets: list[_Target], x0: float, y0: float
+    ) -> tuple[int, float, float]:
         # Closest approach of our shot to each moving robot.
         x, y, u, v = np.array(targets).T
         muzzle_x, muzzle_y = _MUZZLES.T
-        dx = (x - self._x).astype(np.float32) - muzzle_x[:, None]
-        dy = (y - self._y).astype(np.float32) - muzzle_y[:, None]
+        dx = (x - x0).astype(np.float32) - muzzle_x[:, None]
+        dy = (y - y0).astype(np.float32) - muzzle_y[:, None]
         du = _BULLET[:, :1] - u.astype(np.float32)
         dv = _BULLET[:, 1:] - v.astype(np.float32)
         flight = (dx * du + dy * dv) / np.maximum(1, du**2 + dv**2)
         miss = abs(dx - du * flight) / 6 + abs(dy - dv * flight) / 9
-        reach = self._ranges(self._x, self._y)
+        reach = self._ranges(x0, y0)
         clear = (flight > 0) & (8 * flight <= reach[:, None] + 3)
         value = (
             clear
             * np.maximum(0, 1 - 0.5 * miss**2)
-            / (1 + 0.09 * np.maximum(flight, 0))
+            / (1 + 0.075 * np.maximum(flight, 0))
         )
         axis, target = divmod(int(value.argmax()), len(x))
         return (
@@ -318,7 +330,34 @@ class Berzerk(Atari):
             ):
                 danger += 8 * _axis_risk(x, y, robot, self._ranges(a, b))
         walk = self._distance[row, col]
-        paths = walk[:, -1] + 0.1 * walk.mean(1) + danger @ _WEIGHT
+        if len(bots) == 1:
+            # The kill pays 50, then there's a bonus at the door.
+            # That's worth about 40 extra squares on the way out.
+            r, c = _brick(*bots[0][:2])
+            r, c = 2 * r + 1, 2 * c + 1
+            goal = np.zeros_like(self._floor)
+            goal[r + 1, c + 1] = True
+            via = distances(self._floor, goal)[row + 1, col + 1].astype(
+                np.int16
+            )
+            via[via < 255] += self._distance[r, c] - 40
+            walk = np.minimum(walk, via)
+        # Sum each route the same way so identical risks tie.
+        risk = (danger * _WEIGHT).sum(axis=1, dtype=np.float64)
+        paths = walk[:, -1] + 0.1 * walk.mean(1) + risk
+        if bots:
+            # On the routes where we stop after walking, price the shot
+            # we could take. The cost of staying exposed is already in paths.
+            reward = 8
+            close = _PAUSES[paths[_PAUSES] < paths.min() + reward]
+            if close.size:
+                n = _STRIDE
+                t = n / 2
+                ahead = [(a + t * u, b + t * v, u, v) for a, b, u, v in bots]
+                for route in close:
+                    x0, y0 = x[route, n - 1], y[route, n - 1]
+                    if 5 <= x0 < 152 and 15 <= y0 < 164:
+                        paths[route] -= reward * self._aim(ahead, x0, y0)[1]
         best = paths.reshape(len(_KEYS), -1).min(axis=1)
         return best - 0.1 * (_KEYS == self._last)
 
@@ -336,12 +375,12 @@ class Berzerk(Atari):
         # Compare the safest walk with stopping to make a shot.
         stride = 1 + costs[1:].argmin()
         if bots and step >= self._reload:
-            shot, value, flight = self._aim(bots)
+            shot, value, flight = self._aim(bots, self._x, self._y)
             if value and costs[0] - 18 * value <= costs[stride]:
                 self._reload = step + max(1, round(flight))
                 return shot
         # If we can't shoot, we can still let a bullet pass.
-        if self._shots and costs[0] + 8 < costs[stride]:
+        if self._shots and costs[0] + 12 < costs[stride]:
             stride = 0
         return int(_KEYS[stride])
 

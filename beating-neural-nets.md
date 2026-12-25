@@ -63,8 +63,8 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 | Breakout | 435 | 790.40 | **864** |
 | Enduro | 138 | 2,367.71 | **2,372** |
 | Pong | 21 | 20.67 | **21** |
-| Q*bert | 29,525 | **580,328.14** | 63,806 |
-| Seaquest | 760 | **999,997.63** | 414,839 |
+| Q*bert | 29,525 | **580,328.14** | 81,227 |
+| Seaquest | 760 | **999,997.63** | 632,103 |
 | Space Invaders | 2,270 | 48,680.86 | **68,890** |
 | Montezuma’s Revenge | 400 | 9,352.01 | **401,397** |
 
@@ -72,7 +72,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 *LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。*
 
-同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 424,816。
+同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 449,429。
 
 </details>
 
@@ -111,19 +111,13 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 ### Beating AlexNet Without a Neural Net
 
-这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。
+这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征，用 [ridge](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) 来分类。
 
-我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征。
-
-这招放在 2012 年的 ImageNet 比赛里，能拿第几？
-
-我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。那年 ISI 用 Fisher Vector 提特征，用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练分类器，拿了第二。排在它前面的只有 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。
-
-这俩神经网络居然想到一块儿去了，给当年的亚军换个[分类器](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)，再去打当年的冠军。
+这招放在 2012 年的 ImageNet 比赛里，能拿第几？我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。那年 ISI 用 Fisher Vector 提特征，用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练分类器，拿了第二。排在它前面的只有 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。这俩神经网络居然想到一块儿去了，给当年的亚军换个分类器，再去打当年的冠军。
 
 我拿 6.3 早先写的代码做了两轮四选一。每轮开 4 个新会话，让它们各改一版，拿开发集里的 16,000 张图比 Top-1。第一轮谁赢，第二轮就都从它那版接着改。
 
-最后用完整训练集把第二轮胜出的那版重新训了一遍，在官方验证集上跑出了开头的 65.994%。
+最后用完整训练集把第二轮胜出的那版重新训了一遍，在官方验证集上跑出了开头的 65.994%。我没有仔细调各种东西，相信 HL 的实力应该远不止于此。
 
 #### 6.3 写的 ImageNet policy 长啥样？
 

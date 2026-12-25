@@ -21,6 +21,8 @@ import numpy as np
 
 from controllers.atari._controller import FIRE, HORIZONTAL, LEFT, RIGHT, Atari
 from controllers.atari._paddle import _DIAL_LIMIT, _plans
+
+_Bomb = tuple[int, int, int]
 from controllers.atari._vision import SpriteLocator, bitmap
 
 
@@ -82,9 +84,87 @@ class Kaboom(Atari):
 
     def _reset(self) -> None:
         self.dial, self.x = 0.0, 80.0
-        self.seen: set[tuple[int, int, int]] = set()
-        self.live: set[tuple[int, int, int]] = set()
+        self.seen: set[_Bomb] = set()
+        self.live: set[_Bomb] = set()
         self.count = self.previous = 3
+
+    def _miss_cost(
+        self,
+        volley: list[tuple[_Bomb, np.ndarray]],
+        bottom: int,
+        path: np.ndarray,
+        aim: np.ndarray,
+    ) -> np.ndarray | float:
+        """Price the catches still to make at the end of a paddle move."""
+        fine = self.continuous
+        fast = all(v >= 3 for (_, _, v), _ in volley)
+        last = fast and self.count == 1
+        if last:
+            # The bucket lags behind the dial. Check the trip at
+            # several speeds when there's only one chance to catch.
+            speed, carry, radius = (4.2, 1.0, 6.0) if fine else (3.6, 0.4, 5.25)
+            spread = 0.54 if fine else 0.27
+            speeds = [speed - spread, speed, speed + spread]
+        elif fine:
+            (_, y, v), _ = volley[0]
+            # At this speed the two bombs land within nine frames.
+            if not (
+                fast
+                and v >= 4
+                and len(volley) > 1
+                and volley[1][0][1] - y == 36
+            ):
+                return 0.0
+            speeds, carry, radius = [5.75], 1.75, 5.25
+        else:
+            speeds, carry, radius = [3.0], 0.0, 5.0
+        pace = np.asarray(speeds)[:, None]
+        end = (path[:, -1] + carry * (aim[:, -1] - path[:, -1])) / pace
+        reserve = 2 if fine else 0
+
+        # Divide x by paddle speed. To reach R by time T from a
+        # position p to its left, leave by T - R + p. Working back
+        # from the final catch gives a bound for each direction.
+        right = left = deadline = np.full_like(end, np.inf)
+
+        def latest_departure(lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+            """When can we leave the interval and still make the next catch?"""
+            return np.minimum(deadline, np.minimum(right + hi, left - lo))
+
+        worst = total = np.zeros_like(end)
+        for (x, y, v), taken in volley:
+            lo, hi = max(25, x - radius) / pace, min(133.3, x + radius) / pace
+            opens = max(1, (149 - y + v - 1) // v - path.shape[1])
+            reach = np.maximum(opens, np.maximum(lo - end, end - hi))
+            first = np.where(taken, -np.inf, reach + reserve)
+            due = (bottom - y) // v - path.shape[1]
+            leave = latest_departure(lo, hi)
+            visit = np.minimum(due, leave)
+            worst = np.maximum(worst, first - visit)
+
+            # Several buckets may catch bombs out of order. Check each
+            # pair. With one bucket, leave time to make *all* the later
+            # catches, including changes of direction.
+            closes = np.where(taken, np.inf, visit if last else due)
+            deadline = np.minimum(deadline, closes - 1)
+            right = np.minimum(right, closes - lo)
+            left = np.minimum(left, closes + hi)
+            if last:
+                # Is there still time to make this trip from where
+                # our planned paddle move ends?
+                late = (reserve - latest_departure(end, end)).clip(0)
+                total = total + np.where(taken, 0.0, late)
+            elif fine:
+                total = total + (first - due).clip(0) + (first - leave).clip(0)
+
+        if last:
+            worst = worst.clip(max=8)
+        if last or fine:
+            return (32 if last else 75) * (worst + total / 3).mean(0)
+        possible = worst[0] == 0
+        if possible.any():
+            return np.where(possible, 0.0, np.inf)
+        return 0.0
 
     def _steer(self) -> float:
         low, high, bottom = _openings(self.count)
@@ -124,8 +204,7 @@ class Kaboom(Atari):
         # bombs, which haven't yet had a go at all three buckets.
         occupied = np.zeros((len(dial), len(frames) + 1), bool)
         ids = np.arange(len(dial))
-        later: list[tuple[int, int, np.ndarray, np.ndarray]] = []
-        possible = np.ones(len(dial), bool)
+        volley: list[tuple[_Bomb, np.ndarray]] = []
         left = []
         for rank in reversed(range(len(todo))):
             x, y, v = todo[rank]
@@ -145,26 +224,7 @@ class Kaboom(Atari):
             final = x - (path if fine else aim)[:, -1]
             more = (bottom - y) // v - len(frames)
             gap = abs(x - path[:, -1]) - 6
-            if not fine:
-                # Past the short paddle simulation, budget five
-                # pixels of bucket either side of center and three
-                # pixels of travel per game frame.
-                reach = np.maximum(
-                    max(1, (149 - y + v - 1) // v - len(frames)),
-                    (gap + 1) / 3,
-                )
-                possible &= taken | (reach <= more)
-                # Could we catch this bomb and still move across to
-                # each of the others on time? Try both orders.
-                for col, due, first, wet in later:
-                    crossing = max(1.0, (abs(x - col) - 10) / 3)
-                    possible &= (
-                        taken
-                        | wet
-                        | (reach + crossing <= due)
-                        | (first + crossing <= more)
-                    )
-                later.append((x, more, reach, taken))
+            volley.append((todo[rank], taken))
             if more <= 0:
                 cost += np.where(
                     taken, 0.0, 10_000.0 * (0.9 if fine else 1) ** rank + gap
@@ -183,8 +243,7 @@ class Kaboom(Atari):
                 ))
             occupied[ids, time] = True
         cost += closest * 0.01
-        if possible.any():
-            cost[~possible] = np.inf
+        cost += self._miss_cost(volley, bottom, path, aim)
         k = int(cost.argmin())
         turn = float(turns[k])
         self.live = {b for b, alive in left if alive[k]}

@@ -156,12 +156,15 @@ def fire_from(
     shot: np.ndarray,
     park: np.ndarray,
     hold: float | np.ndarray,
+    *,
+    after: np.ndarray | None = None,
 ) -> tuple[int, bool, float]:
     """Return the move, trigger and cost of the best route.
 
     Keep pricing the route after the shot. The target can hit us
     before our laser reaches it. Prices can be per destination
     (turn, site) or per leg (turn, move, origin).
+    Supply `after` if firing opens a cheaper route.
     """
     # Add each destination's cost once. All legs leading there
     # can share it. For leg prices, gather the onward costs first.
@@ -170,9 +173,15 @@ def fire_from(
     onward, legs = (all_sites, links) if by_site else (links, all_sites)
     first = links[:, at] if by_site else at
     fired, ready = park, park + hold
-    for leg, cost in zip(travel[::-1], shot[::-1], strict=True):
-        go = leg + fired[onward]
-        now = go + cost
+    if after is None:
+        after = travel
+    for leg, cost, cleared in zip(
+        travel[::-1], shot[::-1], after[::-1], strict=True
+    ):
+        continue_from = fired[onward]
+        approach = leg + continue_from
+        now = approach + cost
+        go = approach if after is travel else cleared + continue_from
         later = leg + ready[onward]
         ready = np.minimum(now, later)[legs].min(0)
         fired = go[legs].min(0)
@@ -202,6 +211,7 @@ class Turret(Atari):
     field: tuple[slice, slice]
     fall = 6.4
     drift = 12.0
+    growing_missiles = False
     dive_spread = 0.0
     alternate = False
     margin = 7
@@ -242,6 +252,10 @@ class Turret(Atari):
             gain = (1 if p.fresh else 0.75) / (1 + p.missed)
             vx, vy = p.vx + gain * dx, p.vy + gain * dy
             if not p.ship:
+                if self.growing_missiles:
+                    # A lance can reach us while its tail is still on
+                    # the bird that fired it. Use the speed of its tip.
+                    vy += gain * (q.h - p.h)
                 vx = max(-self.drift, min(self.drift, vx))
                 vy = max(self.fall * 0.8, vy)
             now[j] = q._replace(vx=vx, vy=vy, fresh=False)
@@ -447,6 +461,7 @@ class DemonAttack(Turret):
     laser = Laser(172, 8, 174, 3, dock=175, fastest=6)
     field = (slice(10, 75), slice(None))
     fall = 8.0
+    growing_missiles = True
     drift = 1.0
     lead = 3
     defer = 3

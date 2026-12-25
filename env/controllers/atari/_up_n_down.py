@@ -141,17 +141,18 @@ def _actors(
         if abs(a - x) <= 9 and abs(b - y) < 11:
             continue
 
+        depth = 111 - b
         # A mast is a tall stroke that stays at the same x from
         # the pennant all the way down to the road.
         if size >= 170 and rows @ (_AXIS - v) ** 2 > size * 2.9:
             seen = rows >= 3
             if np.mean((axis[seen] / rows[seen] - u) ** 2) <= 0.14:
-                flag = a, 114 - b
+                flag = a, depth
                 continue
         # Two bright patches can come from the same car.
-        if any(abs(u - a) <= 10 and abs(z - (111 - b)) <= 10 for u, z in cars):
+        if any(abs(u - a) <= 10 and abs(z - depth) <= 10 for u, z in cars):
             continue
-        cars.append((a, 111 - b))
+        cars.append((a, depth))
     return flag, cars
 
 
@@ -284,6 +285,11 @@ def _traffic(
     return danger
 
 
+def remaining_flags(obs: np.ndarray) -> np.ndarray:
+    """Read the HUD icons in the order we pass them on the road."""
+    return obs[..., 8, [38, 67, 57, 10, 48, 76, 19, 29]] > 0
+
+
 class UpNDown(Atari):
     """Choose the next fork or shortcut by looking for a safe landing."""
 
@@ -296,7 +302,10 @@ class UpNDown(Atari):
         self._speed = self._pedal = 0.0
         self._cars: list[_Car] = []
         self._pole: _Point = (0.0, -100.0)
-        self._seen = self._jump = self._brake = -100
+        self._distance = -128
+        self._remaining = set(range(8))
+        self._pole_age = 100
+        self._jump = self._brake = -100
 
     def _plan(
         self, lanes: list[_Lanes], cross: list[bool], brake: int
@@ -311,7 +320,7 @@ class UpNDown(Atari):
         # When we can steer, reward following the lane past the flag.
         # With only a jump to change roads, line up a little earlier
         # and aim at the flag itself.
-        lead, span = (2, 2) if self.continuous else (4, 1)
+        lead, span = (-1, 2) if self.continuous else (1, 1)
         station = round((z - lead) * 0.25)
         if self.continuous and 0 <= station < n:
             left, right = lanes[station]
@@ -319,6 +328,30 @@ class UpNDown(Atari):
             flag += max(-7, min(7, line - flag))
         bonus = 12 / (2 * span + 1)
         land = [(0.0, 0)] * (2 * n)
+        if not self.continuous:
+            # With no steering, we may have to switch roads before the
+            # next flag comes into view. Flags alternate sides every 128
+            # pixels. Look one flag beyond the stretch of visible road.
+            ahead = (self._distance + 4 * (n - 1)) // 128 + 1
+            if (
+                ahead % 8 in self._remaining
+                and 128 * ahead - self._distance <= 180
+            ):
+                land[-2 + ahead % 2] = 5.0, 0
+            # With few flags left, a mast on a moving car is probably
+            # the car's edge. Trust a fresh sighting on the first lap.
+            if (
+                len(self._remaining) <= 2
+                and (self._pole_age >= 8 or self._distance >= 8 * 128)
+                and any(
+                    car.views >= 3
+                    and abs(car.speed) > 0.6
+                    and max(abs(car.x - flag), abs(car.z - z)) <= 8
+                    for car in self._cars
+                )
+            ):
+                bonus = 0
+        landing = 10 if self.continuous else 10.5
         answer = 0.0, False, 0
 
         def collects(i: int, x: float, airborne: float) -> float:
@@ -369,10 +402,14 @@ class UpNDown(Atari):
                         age = times[j] - times[i]
                         points += collects(j, u, age)
                         b = int(u > 80)
-                        if age >= 10 and abs(u - lanes[j][b]) <= 7:
-                            if not any(
-                                abs(u + sign * 4 - r) <= 7
-                                for r in lanes[min(n - 1, j + 1)]
+                        if age >= landing and abs(u - lanes[j][b]) <= 7:
+                            left, right = lanes[min(n - 1, j + 1)]
+                            onward = u + 4 * sign
+                            gaps = abs(onward - left), abs(onward - right)
+                            # When steering, check the branch the plan
+                            # will follow after landing, too.
+                            if min(gaps) > 7 or (
+                                self.continuous and gaps[b] > 11
                             ):
                                 continue
                             score, _ = land[2 * j + b]
@@ -401,11 +438,23 @@ class UpNDown(Atari):
         self._cars = _track(self._cars, cars, distance)
         px, z = self._pole
         self._pole = (px, z - distance)
-        if found and (step - self._seen > 3 or abs(found[0] - px) < 6):
+        self._pole_age += 1
+        if found and (self._pole_age > 3 or abs(found[0] - px) < 6):
             self._pole = found
-            self._seen = step
-        if step - self._seen > 12:
+            self._pole_age = 0
+        elif self._pole_age > 12:
             self._pole = (0.0, -100.0)
+        if not self.continuous:
+            # Correct the odometer at each pickup and restart.
+            remaining = set(np.flatnonzero(remaining_flags(f)).tolist())
+            taken = self._remaining - remaining
+            spares = (obs[-2:, 80, [9, 13, 17, 22]] > 0).sum(1)
+            self._distance += distance
+            if remaining > self._remaining or spares[1] < spares[0]:
+                self._distance = -128
+            elif len(taken) == 1:
+                self._distance = 128 * taken.pop() - 5
+            self._remaining = remaining
         if y < 109 or step - self._jump < 9:
             self._pedal = -1 if step < self._brake else 0.5
             return DOWN if step < self._brake else UP

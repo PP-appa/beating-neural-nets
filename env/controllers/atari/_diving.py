@@ -34,7 +34,6 @@ _DIVER, _FISH, _SUB, _BOMB = range(4)
 # Watch two fish in different lanes. Their fins rise and fall together,
 # moving one pixel every four frames and reversing after eight positions.
 _FIN = np.repeat(np.r_[0:8, 7:-1:-1] - 8, 4)
-_APPROACH = np.array([0.4, 0.9, 0.9, 1.7])[:, None]
 _BERTHS = np.arange(31, 142, 6)
 
 _DX = np.tile([0, 1, -1], 5)[:, None]
@@ -43,7 +42,14 @@ _DX = np.tile([0, 1, -1], 5)[:, None]
 # can clear one fish without taking us into the row below it.
 _DY = np.repeat([0, 1, -1, 1, -1], 3)[:, None]
 # Vertical half-heights for dodging and aiming.
-_RADIUS = np.array([0.0, 3.0, 5.0, 1.5])
+_RADIUS = np.array([1.0, 3.0, 5.0, 1.5])
+
+
+def _arrival(
+    dx: np.ndarray, v: np.ndarray, vertical: np.ndarray, reach: float
+) -> np.ndarray:
+    closing = np.maximum(0.1, 1 - np.sign(dx) * v)
+    return np.maximum((abs(dx) - reach) / closing, vertical)
 
 
 class Seaquest(Atari):
@@ -58,6 +64,17 @@ class Seaquest(Atari):
         self._w = round(8 * a)
         self._xs = (np.arange(round(160 * a)) + 0.5) / a
         self._ys = (np.arange(round(210 * b)) + 0.5) / b - 0.5
+
+        # The lower bar is three TV lines down and two pixels to the
+        # left. In grayscale the upper bar at depth 97 shares its light
+        # equally between two rows; the other bars fall on one row.
+        self._upper = (b * _DEPTH[:4]).astype(int)
+        self._lower = (b * (_DEPTH[:4] + 3)).astype(int)
+        self._blue = 200 if self.raw else 53
+        self._top = (
+            self._blue if self.raw else np.array([53, 43, 53, 53])[:, None]
+        )
+        self._bar_offset = round(2 * a)
         self._sample = np.arange(round(17.5 * b))
         self._lanes = np.r_[_DEPTH, 0]
         top = (b * (self._lanes - 10)).astype(int)
@@ -69,7 +86,8 @@ class Seaquest(Atari):
             slice(int(179 * b), round(187 * b)),
             np.rint(np.arange(61, 104, 8) * a).astype(int),
         )
-        self._times = np.array([self.skip, 6, 12, 18])
+        # Check for collisions between observations as well.
+        self._times = np.array([self.skip, *range(1, self.skip), 6, 12, 18])
         self._level = np.full(_DY.shape, np.inf)
         self._level[9:] = self.skip
         self._rise = _DY * np.minimum(self._times, self._level)
@@ -81,8 +99,10 @@ class Seaquest(Atari):
         self._filling = True
         self._surface = False
         self._load = 0
+        self._pace = 3 / 8
+        self._next_fare = -1
         self._fit = np.zeros(len(_FIN))
-        self._prev = np.zeros((len(_APPROACH), len(_DEPTH)))
+        self._prev = np.zeros((len(_RADIUS), len(_DEPTH)))
         self._motion = np.zeros_like(self._prev)
         self._drift = 0.25
         self._patrol: float | None = None
@@ -93,7 +113,9 @@ class Seaquest(Atari):
         f = obs[1 if self.raw else -1]
         water = f[self._bay]
         hot = (
-            water == 187 if self.raw else np.maximum(water.astype(int) - 140, 0)
+            water == 187
+            if self.raw
+            else np.maximum(32 - abs(water.astype(int) - 172), 0)
         )
         hull = window_reduce(hot.astype(np.float32), w // 2, 2 * w, np.add)
         r, c = np.unravel_index(hull.argmax(), hull.shape)
@@ -118,7 +140,15 @@ class Seaquest(Atari):
         # Sample the background on each scanline, including the waves.
         background = np.partition(luma[:, :, 12::14], 2)[:, :, 2:3]
         bands = np.maximum(luma - background, 0)
-        bands[
+        if rgb is not None:
+            # A fish and its captive can look like a single bright spot.
+            # Give the blue wetsuits their own four lanes in the detector.
+            suits = (rgb[0, :4] == 66) & (rgb[1, :4] == 72)
+            swimmers = np.where(suits, bands[:4], 0)
+            bands = np.concatenate((bands, swimmers))
+            bands[:4] -= swimmers
+        visible = bands[: len(self._lanes)]
+        visible[
             (abs(levels[:, :, None] - self._y + 2) < 7)
             & (abs(self._xs - self._x) < 9)
         ] = 0
@@ -135,6 +165,7 @@ class Seaquest(Atari):
         rows = patch.sum(1)
         total = rows.sum(1)
         x = (patch.sum(2) * self._xs[col]).sum(1) / total
+        lane %= len(self._lanes)
         levels = levels[lane]
         y = (rows * levels).sum(1) / total
         spread = (rows * (levels - y[:, None]) ** 2).sum(1) / total
@@ -155,16 +186,39 @@ class Seaquest(Atari):
         # A swimmer is as faint as an enemy torpedo, but much taller.
         d = y - self._lanes[lane]
         diver = (spread > 5.5) & (light > 600) & (abs(d + 0.5) < 1.65)
-        bomb = (light < 800) & (spread < 3.5) & (abs(d - 1.5) < 1.0)
         large = light > 1900
-        keep = (lane < 5) & ~flat & (large | ((diver | bomb) & (lane < 4)))
+        keep = (lane < 5) & ~flat & (large | (diver & (lane < 4)))
         ship = ((spread > 4.8) & (light > 4300)) | (lane == 4)
-        kind = np.where(
-            large, np.where(ship, _SUB, _FISH), np.where(diver, _DIVER, _BOMB)
-        )
+        kind = np.where(large, np.where(ship, _SUB, _FISH), _DIVER)
         return lane[keep], kind[keep], x[keep], d[keep], light[keep]
 
-    def _read(self, obs: np.ndarray) -> tuple[np.ndarray, ...]:
+    def _torpedoes(self, obs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        offset = self._bar_offset
+        f = obs[-1]
+        bars = (f[self._upper, offset:] == self._top) & (
+            f[self._lower, :-offset] == self._blue
+        )
+        if self.raw:
+            pair = bars[:, 1:] & bars[:, :-1]
+            bars = pair[:, 1:] & pair[:, :-1]
+            center = 1.0
+        else:
+            bars[1] &= f[self._upper[1] + 1, offset:] == 43
+            center = 0.0
+
+        visible = bars.any(1)
+        left = bars.argmax(1)
+        right = bars.shape[1] - bars[:, ::-1].argmax(1)
+        seen = (0.5 * (left + right + offset) + center) / self._sx
+
+        # Keep dodging if the torpedo disappears under our hull.
+        last = self._prev[_BOMB, :4]
+        path = last + self.skip * self._motion[_BOMB, :4]
+        crossing = (last > 0) & (path > 0) & (path < 160)
+        lanes = np.flatnonzero(visible | crossing)
+        return lanes, np.where(visible, seen, path)[lanes]
+
+    def _read(self, obs: np.ndarray, step: int) -> tuple[np.ndarray, ...]:
         """Track the motion of each convoy and the phase of the fish."""
         f = obs[1 if self.raw else -1]
         air = int(np.count_nonzero(f[self._gauge] > 175))
@@ -177,6 +231,12 @@ class Seaquest(Atari):
             self._air = max(0.0, self._air - self.skip / 32)
         visible = int((f[self._badges] < 115).any(0).sum())
         if visible or self._filling:
+            # Losing a life can cost us the sixth swimmer too. Watch
+            # two get off, one fare period (16 TV frames) apart.
+            if self._load == 6 and visible == 5:
+                self._next_fare = step + 16 // self.skip
+            elif self._load == 5 and visible == 4 and step <= self._next_fare:
+                self._pace += 1 / 16
             self._load = visible  # A full load can blink.
 
         lane, k, x, level, light = self._lights(obs)
@@ -187,6 +247,12 @@ class Seaquest(Atari):
             self._fit += np.minimum(1.5, abs(fins - _FIN[:, None])).mean(1)
         self._phase = int(self._fit.argmin())
 
+        torpedoes, col = self._torpedoes(obs)
+        if torpedoes.size:
+            lane = np.concatenate((lane, torpedoes))
+            k = np.concatenate((k, np.full(torpedoes.size, _BOMB)))
+            x = np.concatenate((x, col))
+
         # Convoy members are 16 pixels apart. Even if a different
         # member is visible this frame, we can recover its velocity.
         here = np.zeros_like(self._prev)
@@ -194,13 +260,34 @@ class Seaquest(Atari):
         above = np.flatnonzero(lane == 4)
         if above.size:
             here[_SUB, 4] = x[above[light[above].argmax()]]
+
         tracked = (here > 0) & (self._prev > 0)
         miss = here - (self._prev + self.skip * self._motion)
         convoys = slice(_FISH, _SUB + 1)
         miss[convoys] = (miss[convoys] + 8) % 16 - 8
-        born = np.where(here < 84, _APPROACH, -_APPROACH)
-        update = np.clip(self._motion + miss * 0.1, -2, 2)
+        born = np.where(here < 84, 0.9, -0.9)
+        update = np.clip(self._motion + miss * 0.1, -4, 4)
         self._motion = np.where(tracked, update, born)
+
+        # Each full crew increases convoy speed by 1/16 pixel per TV
+        # frame. Swimmers travel at half that speed. In both cases
+        # we still need to track which way they're heading.
+        traffic = self._motion[:_BOMB, :4]
+        np.copysign(self._pace, traffic, out=traffic)
+        traffic[_DIVER] *= 0.5
+
+        # An enemy torpedo travels five eighths of a pixel faster than
+        # the submarine that fired it, including in later waves.
+        delta = here[_BOMB, :4] - self._prev[_BOMB, :4]
+        measured = tracked[_BOMB, :4] & (abs(delta) > 0.5)
+        guess = np.where(
+            ~tracked[_BOMB, :4] & (here[_SUB, :4] > 0),
+            self._motion[_SUB, :4],
+            self._motion[_BOMB, :4],
+        )
+        self._motion[_BOMB, :4] = np.copysign(
+            self._pace + 0.625, np.where(measured, delta, guess)
+        )
         self._prev = here
         velocity = self._motion[k, lane]
         if above.size:
@@ -214,7 +301,7 @@ class Seaquest(Atari):
 
     def move(self, obs: np.ndarray, step: int) -> int:
         """Head for a rescue while guiding our torpedo into oncoming traffic."""
-        k, x, y, v = self._read(obs)
+        k, x, y, v = self._read(obs, step)
         patrol = 166.0 if self._patrol is None else self._patrol
         if self._filling:
             self._surface = False
@@ -237,12 +324,26 @@ class Seaquest(Atari):
             # Steer for a swimmer or firing position. Prefer the rescue.
             mark = x + 28 * hull * np.sign(self._x - x - 12 * v)
             u = mark - self._x
-            closing = np.maximum(0.1, 1 - np.sign(u) * v)
             depth = y + np.where(fish, _FIN[(self._phase + 6) % 64] + 3, -4)
-            eta = np.maximum((abs(u) - 8) / closing, abs(depth - self._y))
+            eta = _arrival(u, v, abs(depth - self._y), 8)
             meet = mark + v * np.minimum(eta, 42)
             missed = (meet < 19) | (meet > 152)
             priority = eta + 90 * (hull | missed)
+            if not self.raw and self._load < 5:
+                # With frame skip we can miss the second swimmer before
+                # we get to steer again. Prefer an order that puts another
+                # pickup within a lane change (24 TV frames).
+                people = np.flatnonzero((k == _DIVER) & ~missed)
+                if people.size > 1:
+                    i, j = people[:, None], people
+                    dx = x[j] + v[j] * eta[i] - meet[i]
+                    dy = abs(depth[i] - depth[j]) - 2 * (5 + _RADIUS[_DIVER])
+                    delay = _arrival(dx, v[j], np.maximum(0, dy), 20)
+                    at = x[j] + v[j] * (eta[i] + delay)
+                    reachable = (abs(at - meet[i]) <= delay + 20) & (i != j)
+                    both = reachable & (19 <= at) & (at <= 152)
+                    saved = np.where(both, np.maximum(0, 24 - delay), 0)
+                    priority[people] -= 2 * saved.max(1)
             best = np.where(k == _BOMB, np.inf, priority).argmin()
             tx, ty = meet[best], depth[best]
         else:
@@ -253,13 +354,24 @@ class Seaquest(Atari):
         py = np.clip(self._y + self._rise, 53, 148)
         distance = abs(px - np.clip(tx, 29, 142)) + abs(py - ty)
         cost = 0.5 * (distance[:, 0] + distance.min(1))
+        if self.skip > 1:
+            # A fish can enter our row between decisions. Leave
+            # room to move clear on the side we can't shoot at.
+            left, right = px - 8, 159 - px
+            if self._shot:
+                gap = left if self._shot[1] > 0 else right
+            else:
+                gap = np.minimum(left, right)
+            reach = 12 + self._pace * (10 + self.skip)
+            cost += np.maximum(reach - gap, 0).max(1)
         sweep = (patrol + 15 - px - self._drift * t) % 256
         limit = np.where(sweep < 96, 63, 0) if self._surface else 56
         cost += 24 * np.maximum(limit - py, 0).max(1)
 
         face = np.where(_DX, _DX, self._face)
         if k.size:
-            center = y + (k == _BOMB) * 1.5
+            diver = k == _DIVER
+            center = y + (k == _BOMB) * 1.5 - 6 * diver
             height = _RADIUS[k]
             # Even after we release FIRE, a torpedo follows our depth.
             # Meet the first vessel to cross its path.
@@ -270,7 +382,15 @@ class Seaquest(Atari):
                 launch: float | np.ndarray,
                 heading: int | np.ndarray,
             ) -> np.ndarray:
-                flight = (x + v * start - launch) / (5 * heading - v)
+                gap = x + v * start - launch
+                closing = 5 * heading - v
+                # At the same speed, look for an overlap at launch.
+                flight = np.divide(
+                    gap,
+                    closing,
+                    out=np.where(gap == 0, 0.0, -1.0),
+                    where=closing != 0,
+                )
                 eta = start + flight
                 fin = _FIN[(self._phase + np.rint(eta).astype(int)) % 64]
                 level = np.clip(
@@ -282,6 +402,10 @@ class Seaquest(Atari):
             hit = trace(0, origin, side)
             first = hit.min(1)
             struck = np.isfinite(hit) & (hit == first[:, None])
+            if self.raw:
+                # Prefer hitting the only enemy in sight at that depth.
+                alone = (hull & (y[:, None] == y)).sum(1) == 1
+                cost -= struck[:, alone].any(1) * np.maximum(0, 18 - first)
 
             # Reload when the shot hits or clears the screen. By then we
             # can have turned to face something on the other side.
@@ -299,13 +423,32 @@ class Seaquest(Atari):
             bob = _FIN[(self._phase + t[:, None]) % 64] + 3
             rx = x + t[:, None] * v - px[:, :, None]
             ry = center + fish * bob - py[:, :, None] + 2
-            cover = np.minimum(11 + hull - abs(rx), 5 + height - abs(ry))
+            cover = np.minimum(
+                11 + hull - diver - abs(rx), 5 + height - abs(ry)
+            )
+            if not self._surface and diver.any():
+                # Give a course credit for actually reaching a swimmer.
+                pickup = cover[:, :, diver]
+                near = np.clip(1 + pickup / 14, 0, 1)
+                if self.raw:
+                    # With frame-by-frame steering we can aim for a
+                    # boarding. Give a near miss only partial credit.
+                    near[pickup < 0] *= 0.25
+                cost -= 84 * (near.max(2) * self._discount).max(1)
+                if self._load < 5 and pickup.shape[2] > 1:
+                    # With a new view each TV frame we can still steer
+                    # toward a second diver we'll pass close to.
+                    chance = near if self.raw else pickup >= 0
+                    passengers = (chance * self._discount[:, None]).max(1)
+                    slots = 6 - self._load
+                    extra = np.sort(passengers, axis=1)[:, -slots:-1]
+                    cost -= 48 * extra.sum(1)
             # A torpedo can come out of the bow even as we sink a sub.
             # Leave room for one from 4 to 18 pixels ahead of it.
             forward = np.where(v < 0, rx, -rx)
             barrel = np.minimum(18 - abs(forward - 11), 6.5 - abs(ry + 1.5))
             np.maximum(cover, barrel, out=cover, where=k == _SUB)
-            danger = np.where(k == _DIVER, 0, np.maximum(0, 5 + cover))
+            danger = np.where(diver, 0, np.maximum(0, 5 + cover))
             risk = (danger * np.where(sunk, 0.2, 1.0)).max(2) * self._discount
             # With frame skip, favour an immediate hit. We have fewer
             # chances to correct the second shot in flight.

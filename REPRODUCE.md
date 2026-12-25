@@ -32,7 +32,7 @@ The verifier counts comparisons in the [Atari 57](results/atari57.csv) and [MuJo
 
 ## Atari and MuJoCo
 
-The 104 Atari policies come from [EnvPool `6f31905b`](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari) and the 11 MuJoCo policies from [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic). The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.
+The 104 Atari policies come from [EnvPool `9082c3fa`](https://github.com/sail-sg/envpool/tree/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/envpool/atari) and the 11 MuJoCo policies from [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic). The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.
 
 ### Atari
 
@@ -45,9 +45,9 @@ python3 env/atari.py all57
 
 Make the corresponding games available to ALE. The zero-wait Breakout opening scores 864. Double Dunk averages about 23.4 across 31 starts. The discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the [paper supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). The opening and preprocessing protocols differ across sources.
 
-The [57-game table](results/atari57.csv) uses the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/6f31905b4a781fb223c17b8419d888c30effacb5/examples/heuristic/atari_sources.md) during development.
+The [57-game table](results/atari57.csv) uses the discrete joystick means in the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). The PR lists [the revision used for each score](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/examples/heuristic/atari_sources.md) during development.
 
-Run `python3 env/atari.py MontezumaRevenge` for the grayscale policy (mean 401,397). Add `--raw` for the policy that acts on every original RGB frame (mean 424,816).
+Run `python3 env/atari.py MontezumaRevenge` for the grayscale policy (mean 401,397). Add `--raw` for the policy that acts on every original RGB frame (mean 449,429).
 
 ### MuJoCo
 

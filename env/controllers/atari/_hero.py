@@ -386,8 +386,8 @@ class _Passage:
         if shaft in "lrc":
             shaft, bias = turn[-2], shaft
         left, right = _X <= 15, _X >= 151
+        down = shaft.isdigit() and not turn.startswith("^")
         if shaft.isdigit():
-            down = turn[0] != "^"
             lanes = cave.lanes[2 if down else 0]
             number = int(shaft)
             if number >= len(lanes):
@@ -418,8 +418,10 @@ class _Passage:
         border = left | right | (_Y <= -5) | (_Y >= 136)
         air.risk[border & ~goal] = np.inf
         air.free[border & ~goal] = False
-        air.landing = turn[0].isdigit()
-        rotor = (11, 17) if air.landing else (0, 63)
+        air.landing = down
+        rotor = (11, 17) if down else (0, 63)
+        if turn.startswith("v"):
+            rotor = (4, 11)
         return _Passage(
             cave, turn, slow, air, _Stop(air, goal & air.free, rotor), miner
         )
@@ -501,7 +503,8 @@ class _Blast:
             else room.frame(body, action)
         )
         price = room.price(end)
-        if 33 <= age <= 47:
+        # We can turn back toward the wall before its last flash.
+        if 33 <= age <= 37:
             price = price + self.risk[end >> 8]
         return end, price
 
@@ -715,46 +718,49 @@ class _Track(NamedTuple):
 
 # The visible gap is the narrower of the last two frames. For the
 # next action check the narrowest radius during its four frames.
+_FORECAST_STEPS = 55
 _RADIUS = 4 * abs(np.arange(64) // 8 - 4)
 _VISIBLE = np.minimum(_RADIUS, np.roll(_RADIUS, 1))
 _CLEARANCE = np.minimum(_RADIUS, np.roll(_RADIUS, -4))
 
 
 class _Gate:
-    """Infer the time of the next opening from the observed width."""
+    """Fly only through gaps shared by every motion consistent with our view."""
 
     def __init__(self) -> None:
-        self.phases = np.ones(64, bool)
+        self.phases = np.ones(_RADIUS.size, bool)
         self.radius = -1
-        self.moving = False
-        self.steady = 0
+        self.may_be_fixed = True
 
-    def observe(self, f: np.ndarray) -> None:
+    def observe(self, f: np.ndarray) -> bool:
         self.phases = np.roll(self.phases, 4)
         rock = f[24:40, _COL].min(0) > 0
-        if _gate(rock):
-            radius = 2 * int(np.count_nonzero(~rock))
-            possible = _VISIBLE == radius
-            if not possible.any():
-                return
-            changed = self.radius != radius
-            self.steady = 1 if changed else self.steady + 1
-            self.moving = self.steady < 4 and (
-                self.moving or (self.radius >= 0 and changed)
-            )
-            self.radius = radius
-            common = self.phases & possible
-            self.phases = common if common.any() else possible
+        if not _gate(rock):
+            return False
+        radius = 2 * int(np.count_nonzero(~rock))
+        possible = _VISIBLE == radius
+        if not possible.any():
+            return False
+        fixed = self.may_be_fixed and self.radius in (-1, radius)
+        moving = self.phases & possible
+        # Replan if the view rules out a fixed shaft or a moving gate.
+        update = fixed != self.may_be_fixed or not np.array_equal(
+            moving, self.phases
+        )
+        if not fixed and not moving.any():
+            # The scene changed. Start both predictions from this view.
+            moving, fixed = possible, True
+        self.phases, self.may_be_fixed, self.radius = moving, fixed, radius
+        return update
 
     def forecast(self) -> tuple[int, ...]:
-        if not self.moving:
-            return (self.radius if self.radius >= 0 else 16,) * 55
-        then = np.flatnonzero(self.phases)[:, None] + 4 * np.arange(55)
-        return tuple(_CLEARANCE[then % 64].min(0).tolist())
-
-    @property
-    def uncertain(self) -> bool:
-        return not self.moving and self.steady < 4
+        initial = self.radius if self.may_be_fixed and self.radius >= 0 else 16
+        then = np.flatnonzero(self.phases)[:, None] + 4 * np.arange(
+            _FORECAST_STEPS
+        )
+        return tuple(
+            _CLEARANCE[then % _RADIUS.size].min(0, initial=initial).tolist()
+        )
 
 
 class _Watch:
@@ -798,8 +804,7 @@ class _Watch:
             self.now += self.speed
         alarm = hit
         if self.gate:
-            self.gate.observe(image)
-            alarm |= self.gate.uncertain
+            alarm |= self.gate.observe(image)
         if hit:
             self.pause = 4
             for band, track in list(self.tracks.items()):
@@ -891,7 +896,9 @@ class _Encounter:
 
     def __init__(self, query: _Query, air: _Airspace) -> None:
         self.query, self.air = query, air
-        times = query.speed * np.maximum(0, np.arange(55) - query.pause)
+        times = query.speed * np.maximum(
+            0, np.arange(_FORECAST_STEPS) - query.pause
+        )
         self.bugs = {
             band: _trail(phase + times, track)
             for band, track, phase in query.sightings
@@ -952,7 +959,7 @@ class _Encounter:
                 np.minimum(before.top - y, after.top - v),
                 np.minimum(y - before.bottom, v - after.bottom),
             ))
-            graze = alive * np.maximum(0, 3 - gap)
+            graze = alive * np.maximum(0, 4 - gap)
             cost = np.where(
                 alive & (gap < 0), np.inf, cost + (2 * graze**2 - 4 * hit) / 7.5
             )
@@ -1026,7 +1033,7 @@ def _search(goal: _Stop, flight: _Encounter, *, detour: bool) -> _Plan:
     blast = flight.query.blast
     until = 35 - flight.query.age if blast else 0
     static_after = (until + 17) // 4 if blast else 0
-    via = flight.via_shot(goal) if survey else None
+    via = flight.via_shot(goal)
     price_live = 0.0
     if goal.plant and 1 in flight.bugs:
         xs = [v.x for v in flight.bugs[1]]
@@ -1041,7 +1048,7 @@ def _search(goal: _Stop, flight: _Encounter, *, detour: bool) -> _Plan:
             price_live = 112.0
     seen = np.full(16384, -1, np.int32)
     paid = np.zeros_like(seen, np.float32)
-    for t in range(55):
+    for t in range(_FORECAST_STEPS):
         found = np.flatnonzero(goal.reached(states >> 4))
         if 4 * t >= until and found.size:
             due = (
@@ -1055,7 +1062,7 @@ def _search(goal: _Stop, flight: _Encounter, *, detour: bool) -> _Plan:
                 quickest, end = time, (t, choice)
             price[found[due[found] == price[found]]] = np.inf
         elapsed = 4 * (t + 1)
-        if t == 54 or elapsed + price.min() >= quickest:
+        if t + 1 == _FORECAST_STEPS or elapsed + price.min() >= quickest:
             break
         proposals, danger = flight.advance(t, states[:, None])
         cost = (7.5 * danger + 0.10 * (_STEER != 0) + price[:, None]).ravel()
@@ -1087,18 +1094,17 @@ def _search(goal: _Stop, flight: _Encounter, *, detour: bool) -> _Plan:
         else:
             key = step if flight.bugs else body
         ranked = valid[np.argsort(value[valid], kind="stable")]
-        if goal.plant:
-            # It can take several decisions of uninterrupted thrust or
-            # braking before the suit visibly rises or falls.
-            keep_rotor = (body[ranked] >> 4) & 15
-            first = np.unique(keep_rotor, return_index=True)[1]
-            ranked = np.r_[ranked[np.sort(first)], ranked]
-        elif detour:
-            # Keep some routes by time remaining, too. Otherwise
-            # they can all end up hovering before a hot spot.
-            early = valid[np.lexsort((cost[valid], remain[valid]))]
-            heads = np.sort(np.unique(key[early], return_index=True)[1])
-            ranked = np.r_[early[heads[:24]], ranked]
+        if goal.plant or detour:
+            # To land and set a charge, we may need several decisions
+            # of uninterrupted thrust before the suit visibly rises.
+            posture = (body[ranked] >> 4) & 15
+            if detour:
+                # We may need to hover high while a gate is closed.
+                # Keep different heights and rotor speeds in the beam.
+                height = _Y[body[ranked] >> 8] // 16
+                posture = height * 4 + posture // 4
+            picks = np.sort(np.unique(posture, return_index=True)[1])
+            ranked = np.r_[ranked[picks], ranked]
         heads = np.sort(np.unique(key[ranked], return_index=True)[1])
         best = ranked[heads[:48]]
         states, price = step[best], cost[best]
@@ -1115,13 +1121,14 @@ _BADGES = np.arange(98, 50, -8) * 84 // 160
 
 class _Note(NamedTuple):
     exit: str = ""
-    watch: bool | None = None  # Hover a moment to watch the insects.
+    watch: bool | None = None  # Look for a shot at a passing insect.
     rise: bool = False  # Start by lifting off the ledge.
 
 
 # By mine, counting screens as we enter them, including return visits.
-# Shafts below are numbered from the left, starting at zero. A caret
-# means one above. l/r/c mean enter it on the left, right or center.
+# Shafts below are numbered from the left, starting at zero. Prefix ^
+# for one above or v to take one below at the fastest safe descent
+# speed. Add l/r/c to enter it on the left, right or center.
 # With no note, try the rightmost reachable shaft below, then east,
 # west and up. Check the door we came through last.
 #
@@ -1130,44 +1137,25 @@ class _Note(NamedTuple):
 # See the source credits in https://github.com/sail-sg/envpool/pull/462.
 _FORKS = {
     2: {2: _Note("0")},
-    # We only saw the bat under the right shaft after we went down.
-    3: {2: _Note("0c"), 3: _Note("0"), 4: _Note(watch=True)},
+    3: {3: _Note("0")},
     4: {6: _Note("0")},
     5: {5: _Note("0"), 7: _Note("0")},
     # The left shaft puts us on the exit side of the red wall below.
-    6: {2: _Note("0"), 3: _Note("0c"), 4: _Note("1"), 8: _Note("0")},
+    6: {4: _Note("1"), 8: _Note("0")},
     7: {4: _Note("0")},
-    8: {
-        2: _Note("0c"),
-        3: _Note(watch=False),
-        4: _Note("0", watch=False),
-        7: _Note("0"),
-    },
-    9: {2: _Note("0"), 15: _Note(watch=True)},
-    10: {7: _Note("1l")},
+    8: {4: _Note("0"), 7: _Note("0")},
+    9: {2: _Note("0")},
+    10: {7: _Note("1")},
     11: {3: _Note("0"), 6: _Note("^3")},
-    12: {2: _Note("0", watch=False)},
-    13: {6: _Note("0"), 8: _Note("1c"), 11: _Note("0")},
+    12: {2: _Note("0")},
+    13: {6: _Note("0"), 11: _Note("0"), 15: _Note(watch=False)},
     14: {5: _Note("1")},
-    15: {2: _Note("0"), 9: _Note("1"), 14: _Note(watch=False)},
-    16: {5: _Note("0"), 6: _Note(watch=False)},
-    17: {4: _Note("0l")},
-    18: {
-        1: _Note("0c"),
-        2: _Note("3"),
-        3: _Note("1"),
-        4: _Note("0c", watch=False),
-        7: _Note("0l"),
-        11: _Note("^3"),
-    },
-    19: {2: _Note("0"), 16: _Note(rise=True)},
-    20: {
-        3: _Note("0c"),
-        4: _Note("0l"),
-        8: _Note("1l"),
-        9: _Note(watch=False),
-        14: _Note(rise=True),
-    },
+    15: {2: _Note("0"), 3: _Note("v0"), 9: _Note("1")},
+    16: {1: _Note("v2"), 3: _Note(rise=True), 5: _Note("0")},
+    17: {2: _Note("v1c"), 5: _Note("0r")},
+    18: {4: _Note(watch=False), 7: _Note("0"), 11: _Note("^3")},
+    19: {2: _Note("0")},
+    20: {3: _Note("0c"), 9: _Note(watch=False)},
 }
 
 
@@ -1234,7 +1222,7 @@ class Hero(Atari):
                 entry = "<" if last == ">" else ">"
             else:
                 # Going down, we enter through this room's ceiling.
-                descending = not last.startswith("^")
+                descending = self._map.air.landing
                 ceiling, _, floor = cave.lanes
                 x = _pose(self._pose)[0]
                 for i, (left, right) in enumerate(
@@ -1340,7 +1328,7 @@ class Hero(Atari):
     def _cross(self) -> int:
         # Can't see enough of the next chamber yet. Keep flying.
         rotor = self._cross_spin
-        down = self._map.turn[0].isdigit()
+        down = self._map.air.landing
         if self._map.turn.startswith("^"):
             self._button = 4
         elif down:
@@ -1468,24 +1456,6 @@ class Hero(Atari):
                 return DOWN
 
         w = self._watch
-        ledge, look = 17, max(0, 3 - len(w.tracks))
-        if self._mine >= 13:
-            ledge = 21
-            if 1 not in w.tracks and w.gate is not None:
-                look = 9
-        if (
-            self._map.survey
-            and not self._blast
-            and at[1] < ledge
-            and w.now < w.speed * look
-        ):
-            self._path = ()
-            # Stay in this room while watching the gate. Holding UP
-            # continuously would carry us back out through the ceiling.
-            rotor = _pose(self._pose)[2]
-            self._button = 4 if rotor < 32 else 1
-            return _CONTROLS[self._button]
-
         if not self._path:
             self._path = self._plan(tick)
         self._button = self._path[0] if self._path else 1
