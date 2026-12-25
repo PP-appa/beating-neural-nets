@@ -292,7 +292,7 @@ LLM 可能是人类智力稀缺条件下的 workaround。
 
 感谢 [Siping Wang](https://github.com/wangsiping97)，本文的很多灵感都来自我们平时的讨论。
 
-感谢 [Tairan He](https://tairanhe.com/) 的反馈。
+感谢 [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Tairan He](https://tairanhe.com/) 和 [Cheng Lu](https://luchengthu.github.io/) 的反馈。
 
 ## 引用
 

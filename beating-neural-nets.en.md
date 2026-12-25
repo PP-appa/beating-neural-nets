@@ -292,7 +292,7 @@ These are my personal views. They do not represent my employer’s position. Thi
 
 Many of the ideas here grew out of everyday conversations with [Siping Wang](https://github.com/wangsiping97). Thank you, Siping.
 
-Thanks to [Tairan He](https://tairanhe.com/) for the feedback.
+Thanks to [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Tairan He](https://tairanhe.com/), and [Cheng Lu](https://luchengthu.github.io/) for the feedback.
 
 ## Citation
 
