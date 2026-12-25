@@ -295,7 +295,7 @@ Earlier, when I was trying to work out whether Heuristic AGI was feasible, I ima
 
 So why not have the first neural AGI build us a Heuristic AGI from scratch? If that works, we can use code to improve code from then on.
 
-If the best way to build AGI today is with neural networks, could that be because we don’t have AGI yet?
+Neural networks are the best way to build AGI today because we don’t have AGI yet.
 
 ## Reproducing the experiments
 
