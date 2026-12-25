@@ -111,15 +111,15 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 ### Beating AlexNet Without a Neural Net
 
-大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。还记得第二名吗？
-
-我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。当年的分类亚军 ISI 用 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 把一张图变成一串数，再用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练一个线性分类器。
-
-我为啥突然关心起第二名了？
-
 这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。
 
-我没指定算法。结果这俩神经网络居然想到一块儿去了，用当年亚军的办法提特征，换个[分类器](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)，去打当年的冠军。
+我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征。
+
+这招放在 2012 年的 ImageNet 比赛里，能拿第几？
+
+我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。那年 ISI 用 Fisher Vector 提特征，用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练分类器，拿了第二。排在它前面的只有 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。
+
+这俩神经网络居然想到一块儿去了，给当年的亚军换个[分类器](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)，再去打当年的冠军。
 
 我拿 6.3 早先写的代码做了两轮四选一。每轮开 4 个新会话，让它们各改一版，拿开发集里的 16,000 张图比 Top-1。第一轮谁赢，第二轮就都从它那版接着改。
 

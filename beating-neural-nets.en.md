@@ -111,15 +111,15 @@ At least I’d managed to score 400 points on Montezuma’s Revenge six months a
 
 ### Beating AlexNet Without a Neural Net
 
-Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. Who came in second?
-
-I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) to turn each image into a list of numbers and trained a linear classifier with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html).
-
-Why the sudden interest in second place?
-
 I opened a fresh session with each of Astra 6.2 and 6.3. I asked them to start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) and get the highest top-1 accuracy they could. Their programs couldn’t use neural nets, pretrained features or gradient descent, even during training.
 
-I left the choice of algorithm up to them. The two neural nets independently came up with the same idea. Extract features the way the runner-up did, swap in [a different classifier](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf), and see if you can beat the champion.
+I left the choice of algorithm up to them. Both picked [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) to extract features.
+
+How far did that get you in the 2012 ImageNet competition?
+
+I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI paired Fisher vectors with a classifier trained using a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). It came in second, behind only [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html).
+
+Somehow both neural nets had the same idea. Give the runner-up [a different classifier](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) and a rematch with the champion.
 
 I ran two rounds of selection starting from an earlier version of 6.3’s code. In each round I gave the same code to four fresh sessions and compared their revisions by top-1 accuracy on 16,000 development images. All four sessions in round two started from the winner of round one.
 
