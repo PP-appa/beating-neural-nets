@@ -36,6 +36,16 @@ def environment():
             counts[result] += 1
         assert (counts["higher"], counts["equal"], counts["lower"]) == expected
         print(file, dict(counts))
+    replay = list(rows("results/atari_replay.csv"))
+    assert [int(r["opening_noops"]) for r in replay] == list(range(31))
+    for key, expected in [
+        ("Qbert_gray", 81227),
+        ("Seaquest_gray", 566518),
+        ("MontezumaRevenge_raw", 449429),
+    ]:
+        score = mean(int(r[key]) for r in replay)
+        assert round(score) == expected, (key, score)
+        print(key, "31 starts", f"{score:,.2f}")
     hc = list(rows("results/halfcheetah.csv"))
     assert [int(d["seed"]) for d in hc] == list(range(100, 105))
     print(

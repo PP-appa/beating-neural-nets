@@ -49,6 +49,8 @@ The [57-game table](results/atari57.csv) uses the discrete joystick means in the
 
 Run `python3 env/atari.py MontezumaRevenge` for the grayscale policy (mean 401,397). Add `--raw` for the policy that acts on every original RGB frame (mean 449,429).
 
+I replayed all 31 starts for three policies on macOS arm64 with the bundled code and the dependencies above. The [individual returns](results/atari_replay.csv) average 81,227 for grayscale Q*bert and 449,429 for frame-by-frame RGB Montezuma’s Revenge, both matching the PR. Grayscale Seaquest averaged 566,518 here and 632,103 in the PR. I haven’t pinned down why. Run `python3 env/atari.py Seaquest` to compare each opening.
+
 ### MuJoCo
 
 Use the same environment for the [five HalfCheetah starts](results/halfcheetah.csv).

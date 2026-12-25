@@ -70,7 +70,7 @@ In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma)
 
 The first seven games come from the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one.
 
-*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.*
+*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns. Seaquest averaged 632,103 in the PR and 566,518 when I [replayed the same 31 starts](reproduce.html#en-atari).*
 
 On the same 31 starts, a [policy that acts on every raw RGB frame](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores) averaged 449,429 on Montezuma’s Revenge.
 
@@ -121,6 +121,8 @@ I retrained the winner of round two on the full training set. It scored 65.994% 
 
 #### What does Astra 6.3’s ImageNet policy look like?
 
+![Patches from nine scales of a cat photo form a Fisher vector. Ridge scores 1,000 classes. Each of the top 25 gets a second look using 512 related scores, then the top five come from all 1,000 classes.](figures/imagenet-policy.webp)
+
 The inference code 6.3 wrote comes to 237 lines of Python. How does it recognize a Persian cat?
 
 It resizes the photo to nine different scales, works out colors and edge directions from the pixels, then measures how the patches differ from 992 common patterns learned from the training set. That turns a photo into 239,072 numbers, or one Fisher vector.
@@ -159,8 +161,6 @@ Suppose real Persian cats tend to score high on both rabbit and Pomeranian, whil
 The program uses all 512 scores together to decide whether the pattern looks more like a real Persian cat or a past false alarm. After adjusting the top 25, it picks the top five out of all 1,000 classes.
 
 6.3 wrote the code for double-checking a prediction. The program learned from ImageNet that it helps to check for rabbits when you’re trying to spot a Persian cat.
-
-![Patches from nine scales of a cat photo form a Fisher vector. Ridge scores 1,000 classes. Each of the top 25 gets a second look using 512 related scores, then the top five come from all 1,000 classes.](figures/imagenet-policy.webp)
 
 | ImageNet-1K | Top-1 | Top-5 | Weights (MiB) | H200 single-image p95 (ms) |
 | :--- | ---: | ---: | ---: | ---: |

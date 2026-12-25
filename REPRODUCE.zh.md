@@ -49,6 +49,8 @@ python3 env/atari.py all57
 
 运行 `python3 env/atari.py MontezumaRevenge` 可复测灰度版，均分约 401,397。加上 `--raw` 可复测逐帧决策的原始 RGB 版，均分约 449,429。
 
+我在 macOS arm64 上用随文代码和上面的依赖复测了三项，每项 31 局。Q*bert 灰度版均分 81,227，Montezuma’s Revenge 逐帧 RGB 版均分 449,429，都和 PR 一致。Seaquest 灰度版均分 566,518，低于 PR 的 632,103，原因还没查明。运行 `python3 env/atari.py Seaquest` 可以对照[每局的得分](results/atari_replay.csv)。
+
 ### MuJoCo
 
 先在上面的环境里复测 [HalfCheetah 的五个起点](results/halfcheetah.csv)。

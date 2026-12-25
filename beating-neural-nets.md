@@ -70,7 +70,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 前 7 款是 [2013 年那篇 DQN 论文](https://arxiv.org/pdf/1312.5602#page=6)选的。最后一款是我加的。
 
-*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。*
+*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。Seaquest 在 PR 里平均得了 632,103 分，我用同样的 31 种开局[复测](reproduce.html#zh-atari)，平均得了 566,518 分。*
 
 同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 449,429。
 
@@ -121,6 +121,8 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 #### 6.3 写的 ImageNet policy 长啥样？
 
+![同一只猫，缩放到 9 个尺寸。图块的差异汇成 Fisher Vector，ridge 给 1,000 个类别打分。前 25 名各参考 512 个相关类别的分数复查，调分后再从全部 1,000 类里选前 5 名。](figures/imagenet-policy.webp)
+
 整个推理过程一共 237 行 Python。拿波斯猫举个例子。
 
 程序把照片缩放到 9 个尺寸，从像素算出颜色和边缘方向，再统计各个图块跟训练集里学到的 992 种常见图案的差异。这样一张照片就变成了 239,072 个数，也就是 Fisher Vector。
@@ -159,8 +161,6 @@ for c in range(1000):
 实际程序把 512 个分数放在一起，算这次更像真波斯猫还是更像以前的误报。给前 25 名调完分，再从全部 1,000 类里取 Top-5。
 
 6.3 写的是怎么复查。至于认波斯猫得看它像不像兔子，这事是程序自己从 ImageNet 里学出来的。
-
-![同一只猫，缩放到 9 个尺寸。图块的差异汇成 Fisher Vector，ridge 给 1,000 个类别打分。前 25 名各参考 512 个相关类别的分数复查，调分后再从全部 1,000 类里选前 5 名。](figures/imagenet-policy.webp)
 
 | ImageNet-1K | Top-1 | Top-5 | 权重文件（MiB） | H200 单图 P95（ms） |
 | :--- | ---: | ---: | ---: | ---: |
