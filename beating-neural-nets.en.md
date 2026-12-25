@@ -188,7 +188,7 @@ Replace Astra 6.3 with the next generation and start from scratch again. My bet 
 
 [AlphaGo](https://www.nature.com/articles/nature16961) was a landmark in AI.
 
-I had Astra 6.3 play 32 games of 19×19 Go against a decent Go engine, [Pachi 500](https://pachi.or.cz/). Every turn I sent it the board and asked for a coordinate. Six wins, 26 losses.
+I had Astra 6.3 (max) play 32 games of 19×19 Go against a decent Go engine, [Pachi 500](https://pachi.or.cz/). Every turn I sent it the board and asked for a coordinate. Two days later, it had six wins and 26 losses.
 
 What if I had it write a program from scratch to play in its place? Even worse. The first version won just one game in 512 against the same Pachi.
 
@@ -196,13 +196,11 @@ In [AlphaGo Zero](https://www.nature.com/articles/nature24270), the neural net h
 
 What if we kept MCTS and self-play, took out just the neural net, and tried HL?
 
-The player 6.3 wrote scores moves with tables of local patterns and decision trees. To judge the position, it quickly plays out continuations for both sides and counts the area each controls. It remembers what it took all that searching to figure out. The next time, it’s a reflex.
-
-Say the program keeps giving a move a low score in a certain shape. Every time it actually reads out the position, though, it likes the move. So it uses its self-play records to bump up the score. The move it had to think so hard to find last time is now the first one it considers.
+The player 6.3 wrote scores moves with tables of local patterns and decision trees. To judge the position, it quickly plays out continuations for both sides and counts the area each controls. It remembers what it took all that searching to figure out. The next time, it’s a reflex. Say the program keeps giving a move a low score in a certain shape. Every time it actually reads out the position, though, it likes the move. So it uses its self-play records to bump up the score. The move it had to think so hard to find last time is now the first one it considers.
 
 The player trains exclusively on its own games, without a neural net or gradient descent. What does 6.3, the author of the player, get to see?
 
-After each iteration I have the program play 32 games apiece against three opponents. All 6.3 gets back from the outside world is three numbers, one win rate per opponent. It never sees the moves from any of those 96 games. It takes those three numbers, goes back to its self-play records, and edits the code.
+After each iteration I have the program play 32 games apiece against three opponents. The only external feedback 6.3 gets is its win rate against each opponent. It never sees the moves from any of those 96 games. With those three numbers, it goes back to its self-play records and edits the code.
 
 I gave Astra 6.2 the same prompt. Both ran for [300 iterations](results/go.csv). The blue and orange lines show how often the programs written by 6.3 and 6.2 beat Pachi. The dashed purple line is Astra 6.3 playing directly.
 
