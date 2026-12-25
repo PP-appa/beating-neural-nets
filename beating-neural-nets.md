@@ -70,7 +70,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 前 7 款是 [2013 年那篇 DQN 论文](https://arxiv.org/pdf/1312.5602#page=6)选的。最后一款是我加的。
 
-*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。Seaquest 在 PR 里平均得了 632,103 分，我用同样的 31 种开局[复测](reproduce.html#zh-atari)，平均得了 566,518 分。*
+*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。*
 
 同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 449,429。
 

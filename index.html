@@ -378,7 +378,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 </tbody>
 </table></div>
 <p>The first seven games come from the <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 DQN paper</a>. I added the last one.</p>
-<p><em>LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns. Seaquest averaged 632,103 in the PR and 566,518 when I <a href="reproduce.html#en-atari">replayed the same 31 starts</a>.</em></p>
+<p><em>LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.</em></p>
 <p>On the same 31 starts, a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">policy that acts on every raw RGB frame</a> averaged 449,429 on Montezuma’s Revenge.</p>
 </details>
 <p>For each MuJoCo task, I ran the strongest neural net I had and the heuristic from the same 256 starting states. Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.</p>
@@ -804,7 +804,7 @@ for c in range(1000):
 </tbody>
 </table></div>
 <p>前 7 款是 <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 年那篇 DQN 论文</a>选的。最后一款是我加的。</p>
-<p><em>LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。Seaquest 在 PR 里平均得了 632,103 分，我用同样的 31 种开局<a href="reproduce.html#zh-atari">复测</a>，平均得了 566,518 分。</em></p>
+<p><em>LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。</em></p>
 <p>同样是这 31 种开局，如果让 policy <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">看原始 RGB 画面，每帧做一次决策</a>，Montezuma’s Revenge 的均分能到 449,429。</p>
 </details>
 <p>到了 MuJoCo，我让最强的 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。</p>

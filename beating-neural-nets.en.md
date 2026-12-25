@@ -70,7 +70,7 @@ In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma)
 
 The first seven games come from the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one.
 
-*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns. Seaquest averaged 632,103 in the PR and 566,518 when I [replayed the same 31 starts](reproduce.html#en-atari).*
+*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.*
 
 On the same 31 starts, a [policy that acts on every raw RGB frame](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores) averaged 449,429 on Montezuma’s Revenge.
 

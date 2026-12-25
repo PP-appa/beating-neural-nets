@@ -59,7 +59,6 @@ FIGURES = {
 PUBLIC = (
     *FIGURES,
     "results/atari57.csv",
-    "results/atari_replay.csv",
     "results/mujoco11.csv",
     "results/halfcheetah.csv",
     "results/go.csv",
