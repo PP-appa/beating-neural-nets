@@ -287,17 +287,13 @@ Suppose we’ve built the first generation of AGI and we ask it to do the resear
 
 One big problem I have with neural nets is how long it takes to try something. You find a problem, collect data, run experiments, see if your idea works, then scale it up to a frontier model. Some ideas take a whole new pretraining run just to test.
 
-With a Heuristic AGI, in principle I could look at the code that handles the problem, fix the part that’s wrong, and run a regression test. Sometimes that whole iteration might take a few seconds. That process itself could be a form of continual learning.
+With a Heuristic AGI, in principle I could look at the code that handles the problem, fix the part that’s wrong, and run a regression test. Sometimes that whole iteration might take a few seconds. It could also support continual learning without catastrophic forgetting. I’d change just the behavior I wanted to fix and use tests to check that everything else still worked as before.
 
-Of course, we might stick with neural nets all the way. Start with a simple [Transformer](https://arxiv.org/abs/1706.03762) and keep doing architecture search. The architecture gets more complex and more efficient at extracting rules from data. Maybe the architecture itself eventually encodes so many rules that the thing works at random initialization, with no training at all. Haven’t we just built one enormous heuristic by hand?
-
-Back to Go. Astra 6.3 used HL to write a Go policy from scratch. While it was at it, it also wrote the algorithm that lets the policy learn from its own games.
-
-The way 6.3 looks at the results of an experiment, figures out what went wrong, and decides how to change the code for the next iteration is itself a policy. Could we use HL to write that policy too? Could we then have it improve itself?
+Of course, we might stick with neural nets all the way. Start with a simple [Transformer](https://arxiv.org/abs/1706.03762) and keep doing architecture search. The architecture gets more complex and more efficient at extracting rules from data. Maybe the architecture itself eventually encodes so many rules that the thing works at random initialization, with no training at all. Haven’t we just built one enormous heuristic policy by hand?
 
 ![A coding agent waters a tree that grows code. Can the code pick up a watering can and grow the next tree?](figures/code-grows-code.webp)
 
-Earlier, when I was trying to work out whether Heuristic AGI was feasible, I imagined a parallel universe with an unlimited supply of human intelligence. It occurred to me later that if we actually train a neural net to the point of AGI, the number of copies I can put to work on research at the same time will pretty much depend on how much compute I have. With enough compute, I’d have a pretty good approximation of that parallel universe.
+Earlier, when I was trying to work out whether Heuristic AGI was feasible, I imagined a parallel universe with an unlimited supply of human intelligence. But if we actually train a neural net to the point of AGI, the number of copies I can put to work on research at the same time will pretty much depend on how much compute I have. With enough compute, I’d have a pretty good approximation of that parallel universe.
 
 So why not have the first neural AGI build us a Heuristic AGI from scratch? If that works, we can use code to improve code from then on.
 
