@@ -255,13 +255,11 @@ For starters, what’s a model?
 
 Take the Go player. I put its model size at 34.9 MiB. Suppose I take the score for a particular shape out of that file and hardcode it in C++. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?
 
-By that reasoning, the code is part of the model too.
+So the code is part of the model too.
 
-Take a CNN. It learns the weights of its filters. But who decided to look at one small patch at a time and use the same set of filters everywhere in the image?
+A CNN learns the weights. We hardcode weight sharing. If I’ve learned to spot a cat’s ear in the top left corner, why should I have to learn it all over again in the bottom right?
 
-We did. If I’ve learned to spot a cat’s ear in the top left corner of a photo, why should I have to learn it all over again in the bottom right? So we built that assumption right into the architecture.
-
-Turns out we’ve been handcrafting heuristics all along. We just call it inductive bias.
+We usually call this kind of heuristic an inductive bias.
 
 If we think of an AGI as a program that knows all the rules, we can take another look at what we’re doing in machine learning today.
 
@@ -271,11 +269,7 @@ If we think of an AGI as a program that knows all the rules, we can take another
 - RL finds useful rules by trial and error and writes them into the policy.
 - Distillation teaches a smaller model the rules a larger model learned. If the smaller model’s architecture can’t express some of those rules, there’s an error you can’t train away.
 
-We can take this a step further and look at prompts, skills, and model weights the same way.
-
-Say I catch Codex doing something wrong during a rollout. I tell it what to do the next time it runs into the same situation. Next time it gets it right.
-
-I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.
+We can take this a step further and look at prompts, skills, and model weights the same way. Say I catch Codex doing something wrong during a rollout. I tell it what to do the next time it runs into the same situation. Next time it gets it right. I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.
 
 If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 

@@ -788,10 +788,9 @@ for c in range(1000):
 <p>Suppose we could implement an AGI entirely in code. Looking back from there, how would we explain why neural networks and LLMs work?</p>
 <p>For starters, what’s a model?</p>
 <p>Take the Go player. I put its model size at 34.9 MiB. Suppose I take the score for a particular shape out of that file and hardcode it in C++. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?</p>
-<p>By that reasoning, the code is part of the model too.</p>
-<p>Take a CNN. It learns the weights of its filters. But who decided to look at one small patch at a time and use the same set of filters everywhere in the image?</p>
-<p>We did. If I’ve learned to spot a cat’s ear in the top left corner of a photo, why should I have to learn it all over again in the bottom right? So we built that assumption right into the architecture.</p>
-<p>Turns out we’ve been handcrafting heuristics all along. We just call it inductive bias.</p>
+<p>So the code is part of the model too.</p>
+<p>A CNN learns the weights. We hardcode weight sharing. If I’ve learned to spot a cat’s ear in the top left corner, why should I have to learn it all over again in the bottom right?</p>
+<p>We usually call this kind of heuristic an inductive bias.</p>
 <p>If we think of an AGI as a program that knows all the rules, we can take another look at what we’re doing in machine learning today.</p>
 <ul>
 <li>Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.</li>
@@ -800,9 +799,7 @@ for c in range(1000):
 <li>RL finds useful rules by trial and error and writes them into the policy.</li>
 <li>Distillation teaches a smaller model the rules a larger model learned. If the smaller model’s architecture can’t express some of those rules, there’s an error you can’t train away.</li>
 </ul>
-<p>We can take this a step further and look at prompts, skills, and model weights the same way.</p>
-<p>Say I catch Codex doing something wrong during a rollout. I tell it what to do the next time it runs into the same situation. Next time it gets it right.</p>
-<p>I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.</p>
+<p>We can take this a step further and look at prompts, skills, and model weights the same way. Say I catch Codex doing something wrong during a rollout. I tell it what to do the next time it runs into the same situation. Next time it gets it right. I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.</p>
 <p>If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.</p>
 <h3 id="en-robotics"><a aria-label="Robotics" class="section-link" href="#en-robotics">#</a>Robotics</h3>
 <p>Six months ago, I suggested in <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6">LBG</a> that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.</p>
@@ -1242,10 +1239,9 @@ for c in range(1000):
 <p>假设 AGI 可以用纯代码实现，我们再回过头来看，NN 和 LLM 为什么能 work？</p>
 <p>首先一个问题，什么是 model？</p>
 <p>比如前面的围棋实验里，我说这个棋手的 model size 是 34.9 MiB。假如我把里面某个棋形对应的分数拿出来，直接 hardcode 到 C++ 里面，那么这个 model 就变小了吗？假如我把所有的决策树都展开成 if-else 写到代码里呢？</p>
-<p>从这个角度来看，code 也是 model。</p>
-<p>比如 CNN 里，卷积核的参数是学出来的。那每次只看一小块，在整张图上共用同一组卷积核，这两件事情是谁学出来的？</p>
-<p>是人手搓的。我在图片左上角学会了怎么认猫耳朵，没道理到了右下角还要重新学一遍。于是我们把这个先验直接写进了网络结构里。</p>
-<p>这么看来，我们一直都在手搓 heuristic，只不过管它叫 inductive bias。</p>
+<p>所以 code 也是 model。</p>
+<p>比如 CNN 里面，weight 是学出来的，weight sharing 是人手搓的。我在图片左上角学会了认猫耳朵，为啥到了右下角还要再学一遍？</p>
+<p>这种 heuristic 大家一般管它叫 inductive bias。</p>
 <p>假如我们把一个 AGI 理解为一个掌握了所有 rule 的程序，那么可以尝试用这个视角重新理解一下目前大家在做的事情。</p>
 <ul>
 <li>Pretraining 相当于从海量数据中抽取 rule，往 NN 里面塞，看看能塞进去多少。</li>
@@ -1254,9 +1250,7 @@ for c in range(1000):
 <li>RL 相当于在不断试错的过程中发现一些很有用的 rule，再把它们写进 policy 里面。</li>
 <li>Distillation 相当于把大模型学到的 rule 教给小模型。如果有些 rule 小模型的结构本身就表达不出来，那么这部分误差怎么训也消不掉。</li>
 </ul>
-<p>更进一步，prompt、skills 和模型权重也可以统一起来看。</p>
-<p>比如我发现 Codex 在某个 rollout 里面做错了一件事情，于是我告诉它以后遇到这种情况应该怎么做。下一次它做对了。</p>
-<p>我可以每次都在 prompt 里面告诉它这件事情，也可以让它自己写到 AGENTS.md 里面，或者把这部分数据拿去做一次 RL fine-tuning。本质上我都给这个系统加了一条 rule，区别在于这条 rule 存在哪里，以及它是如何被执行的。</p>
+<p>更进一步，prompt、skills 和模型权重也可以统一起来看：比如我发现 Codex 在某个 rollout 里面做错了一件事情，于是我告诉它以后遇到这种情况应该怎么做。下一次它做对了。我可以每次都在 prompt 里面告诉它这件事情，也可以让它自己写到 AGENTS.md 里面，或者把这部分数据拿去做一次 RL fine-tuning。本质上我都给这个系统加了一条 rule，区别在于这条 rule 存在哪里，以及它是如何被执行的。</p>
 <p>按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。</p>
 <h3 id="zh-robotics"><a aria-label="Robotics" class="section-link" href="#zh-robotics">#</a>Robotics</h3>
 <p>半年前我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6">LBG</a> 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。</p>
