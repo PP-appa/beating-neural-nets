@@ -249,8 +249,6 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 ### Rethinking Neural Networks and LLMs
 
-假设 AGI 可以用纯代码实现，我们再回过头来看，NN 和 LLM 为什么能 work？
-
 首先一个问题，什么是 model？
 
 比如前面的围棋实验里，我说这个棋手的 model size 是 34.9 MiB。假如我把里面某个棋形对应的分数拿出来，直接 hardcode 到 C++ 里面，那么这个 model 就变小了吗？假如我把所有的决策树都展开成 if-else 写到代码里呢？
@@ -261,7 +259,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 这种 heuristic 大家一般管它叫 inductive bias。
 
-假如我们把一个 AGI 理解为一个掌握了所有 rule 的程序，那么可以尝试用这个视角重新理解一下目前大家在做的事情。
+假如我们能用纯代码写出一个掌握了所有 rule 的 AGI，再回过头来看，NN 和 LLM 为什么能 work？
 
 - Pretraining 相当于从海量数据中抽取 rule，往 NN 里面塞，看看能塞进去多少。
 - Architecture search 相当于给这些 rule 找一个合适的表示方式，让同一个规模的 NN 能容纳更多的 rule，并且更容易从数据里面提取这些 rule。

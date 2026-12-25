@@ -249,8 +249,6 @@ I think there’s a good chance people in that universe would build an enormous 
 
 ### Rethinking Neural Networks and LLMs
 
-Suppose we could implement an AGI entirely in code. Looking back from there, how would we explain why neural networks and LLMs work?
-
 For starters, what’s a model?
 
 Take the Go player. I put its model size at 34.9 MiB. Suppose I take the score for a particular shape out of that file and hardcode it in C++. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?
@@ -261,7 +259,7 @@ A CNN learns the weights. We hardcode weight sharing. If I’ve learned to spot 
 
 We usually call this kind of heuristic an inductive bias.
 
-If we think of an AGI as a program that knows all the rules, we can take another look at what we’re doing in machine learning today.
+Suppose we could write an AGI entirely in code, a program that knows all the rules. How would we then explain why neural networks and LLMs work?
 
 - Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.
 - Architecture search looks for a way to represent those rules that makes them easier to learn from data and lets us fit more of them into a network of the same size.
