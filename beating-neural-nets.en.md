@@ -22,7 +22,7 @@ My guess is that neural networks may just be a stepping stone to AGI.
 
 Once we’ve built our first AGI with neural nets, I think we can have it use Heuristic Learning to build a second AGI that doesn’t rely on neural nets at all.
 
-Sounds a bit far-fetched. But replace the first AGI with Astra 6.3 and the second with an ImageNet classifier. Isn’t that exactly what I just did?
+Sounds a bit far-fetched. But replace the first AGI with Astra 6.3 and the second with an ImageNet classifier, and you’ve got the setup for Experiment 2.
 
 Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for both.
 

@@ -22,7 +22,7 @@ ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 Res
 
 假如我们有了第一代 NN AGI，那么我们完全可以让它通过 Heuristic Learning，手搓一个不依赖任何神经网络的 AGI 出来。
 
-听起来有点天方夜谭。但是把第一个 AGI 换成 Astra 6.3，第二个 AGI 换成 ImageNet 分类器，这不就是我刚刚做的事情吗？
+听起来有点天方夜谭。不过，把第一个 AGI 换成 Astra 6.3，第二个 AGI 换成 ImageNet 分类器，就是下面要讲的第二个实验。
 
 本文的实验代码均由 Astra 6.2 和 Astra 6.3 生成，两个模型都用的是 max 档。
 
