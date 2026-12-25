@@ -800,8 +800,7 @@ for c in range(1000):
 <p>We can take this a step further and look at prompts, skills, and model weights the same way. Say I want Codex to run the tests after every code change. I can put that rule in the prompt, write it into a skill, or use RL to train it into the model’s weights. I’d expect the same behavior in all three cases.</p>
 <p>If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.</p>
 <h3 id="en-robotics"><a aria-label="Robotics" class="section-link" href="#en-robotics">#</a>Robotics</h3>
-<p>Six months ago, I suggested in <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6">LBG</a> that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network.</p>
-<p>Thinking about it now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it?</p>
+<p>Six months ago, I suggested in <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6">LBG</a> that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network. Now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it?</p>
 <p>The robot could use HL to write a policy on the fly. If it runs into the same problem again, it can reuse the solution. It’s a cache that saves intelligence.</p>
 <p>We could write code with HL to solve all 11 MuJoCo tasks above. As frontier models get smarter, a controller that takes an hour to write today might take a minute. A generation later, it might take a second to write a better one.</p>
 <p>Suppose that works. A robot sees a flight of stairs with uneven steps. In the ten seconds it takes to walk over, it writes a policy and tries it a few times in a simulator. When it first saw the stairs, it didn’t know how to climb them. By the time it gets there, it does. Next time it sees a similar staircase, it can just reuse the policy.</p>
@@ -1249,8 +1248,7 @@ for c in range(1000):
 <p>更进一步，prompt、skills 和模型权重也可以统一起来看：比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里，他们的执行效果应该是一样的。</p>
 <p>按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。</p>
 <h3 id="zh-robotics"><a aria-label="Robotics" class="section-link" href="#zh-robotics">#</a>Robotics</h3>
-<p>半年前我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6">LBG</a> 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。</p>
-<p>现在想想，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？</p>
+<p>半年前我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6">LBG</a> 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。现在，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？</p>
 <p>机器人可以用 HL 动态生成代码策略来解决问题。如果下次遇到相同的问题，就复用之前的解法，相当于有了一个 cache，可以节约智能。</p>
 <p>前面 11 个 MuJoCo 任务，都可以用 HL 生成代码直接解决。我相信，随着前沿模型的智能水平提升，今天要花一个小时才能写出来的控制策略，以后可能只需要一分钟。再下一代，可能只需要一秒钟就能生成一个更好的控制策略。</p>
 <p>如果上述情况可以实现，那么遇到一个新的场景，比如一段台阶高低不一的楼梯，机器人可以在走过去的十秒钟里写好一个 policy，再在模拟器里试几遍。刚看见这段楼梯的时候还不会上，走到跟前就会了。下次遇到类似的楼梯，直接复用这个 policy 就行了。</p>
