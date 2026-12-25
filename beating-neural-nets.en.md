@@ -12,11 +12,17 @@ Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/le
 
 Six months later, Astra 6.3 wrote it.
 
-**It got 65.994% top-1 accuracy on ImageNet, ahead of TorchVision’s AlexNet at 56.522% and less than four percentage points shy of ResNet-18 at 69.758%.** The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
+It got 65.994% top-1 accuracy on ImageNet, ahead of TorchVision’s AlexNet at 56.522% and less than four percentage points shy of ResNet-18 at 69.758%. The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
 
 What had I measured six months ago? The limits of Heuristic Learning (HL), or the limits of the coding agents I had at the time?
 
 For that matter, do we need neural networks to build artificial general intelligence (AGI)?
+
+My guess is that neural networks may just be a stepping stone to AGI.
+
+Once we’ve built our first AGI with neural nets, I think we can have it use Heuristic Learning to build a second AGI that doesn’t rely on neural nets at all.
+
+Sounds a bit far-fetched. But replace the first AGI with Astra 6.3 and the second with an ImageNet classifier. Isn’t that exactly what I just did?
 
 Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for both.
 

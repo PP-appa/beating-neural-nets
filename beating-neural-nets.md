@@ -12,11 +12,17 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 半年后，Astra 6.3 写出来了。
 
-**ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。** 这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
+ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
 
 这让我开始怀疑，半年前我测到的究竟是 Heuristic Learning 的上限，还是当时 coding agent 的上限？
 
 更进一步，神经网络真的是构成通用人工智能（AGI）的必要条件吗？
+
+我觉得神经网络可能只是实现通用人工智能的一个中间态。
+
+假如我们有了第一代 NN AGI，那么我们完全可以让它通过 Heuristic Learning，手搓一个不依赖任何神经网络的 AGI 出来。
+
+听起来有点天方夜谭。但是把第一个 AGI 换成 Astra 6.3，第二个 AGI 换成 ImageNet 分类器，这不就是我刚刚做的事情吗？
 
 本文的实验代码均由 Astra 6.2 和 Astra 6.3 生成，两个模型都用的是 max 档。
 
