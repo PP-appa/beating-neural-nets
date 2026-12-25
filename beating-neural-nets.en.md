@@ -220,6 +220,12 @@ Take the Go player. I put its model size at 34.9 MiB. Suppose I take the score f
 
 By that reasoning, the code is part of the model too.
 
+Take a CNN. It learns the weights of its filters. But who decided to look at one small patch at a time and use the same set of filters everywhere in the image?
+
+We did. If I’ve learned to spot a cat’s ear in the top left corner of a photo, why should I have to learn it all over again in the bottom right? So we built that assumption right into the architecture.
+
+Turns out we’ve been handcrafting heuristics all along. We just call it inductive bias.
+
 If we think of an AGI as a program that knows all the rules, we can take another look at what we’re doing in machine learning today.
 
 - Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.

@@ -8,11 +8,11 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 半年前，我在 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（LBG）里专门[提过 ImageNet](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6)。
 
-> 比如在我目前认知范围内，我想不出有个 agent 能搓出一个纯 Python code、不用神经网络去解决 ImageNet。
+> 在我目前认知范围内，我想不出有个 agent 能搓出一个纯 Python code、不用神经网络去解决 ImageNet。
 
 半年后，Astra 6.3 写出来了。
 
-**ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。** 这个分类器从训练到推理都没用神经网络（NN），也没用梯度下降。
+**ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。** 这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
 
 这让我开始怀疑，半年前我测到的究竟是 Heuristic Learning 的上限，还是当时 coding agent 的上限？
 
@@ -219,6 +219,12 @@ LLM 可能是人类智力稀缺条件下的 workaround。
 比如前面的围棋实验里，我说这个棋手的 model size 是 34.9 MiB。假如我把里面某个棋形对应的分数拿出来，直接 hardcode 到 C++ 里面，那么这个 model 就变小了吗？假如我把所有的决策树都展开成 if-else 写到代码里呢？
 
 从这个角度来看，code 也是 model。
+
+比如 CNN 里，卷积核的参数是学出来的。那每次只看一小块，在整张图上共用同一组卷积核，这两件事情是谁学出来的？
+
+是人手搓的。我在图片左上角学会了怎么认猫耳朵，没道理到了右下角还要重新学一遍。于是我们把这个先验直接写进了网络结构里。
+
+这么看来，我们一直都在手搓 heuristic，只不过管它叫 inductive bias。
 
 假如我们把一个 AGI 理解为一个掌握了所有 rule 的程序，那么可以尝试用这个视角重新理解一下目前大家在做的事情。
 
