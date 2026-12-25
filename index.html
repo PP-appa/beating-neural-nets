@@ -470,14 +470,13 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
 <p>The policy sees the public observation and the step count. It can keep its own history. It can’t peek inside <code>env</code>, never calls a neural network and doesn’t use a single token at runtime.</p>
 <p>At least I’d managed to score 400 points on Montezuma’s Revenge six months ago. With ImageNet, I didn’t even know where to start.</p>
 <h3 id="en-imagenet"><a aria-label="Beating AlexNet Without a Neural Net" class="section-link" href="#en-imagenet">#</a>Beating AlexNet Without a Neural Net</h3>
-<p>So where did that 65.994% come from?</p>
-<p>If you had to do ImageNet classification without neural nets, you could put a whole team to work figuring out how to extract features, how to represent an image, how to recognize the same object at different scales, and how to tell two very similar species apart.</p>
-<p>I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on <a href="https://arxiv.org/abs/1409.0575">ImageNet-1K</a> classification. Get top-1 accuracy as high as possible. No neural networks, pretrained features, or gradient descent anywhere in the submitted program, from training through inference.</p>
-<p>I hadn’t suggested an algorithm. To my surprise, both agents independently came back with Fisher vectors.</p>
-<p>Everybody remembers that <a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">AlexNet</a> won ImageNet in 2012. What did the runner-up use?</p>
-<p>I <a href="https://arxiv.org/pdf/1409.0575#page=18">looked it up</a>. ISI, the runner-up in classification, used <a href="https://link.springer.com/article/10.1007/s11263-013-0636-x">Fisher vectors</a> too.</p>
-<p>ISI trained its linear classifiers with a <a href="https://www.jmlr.org/papers/v7/crammer06a.html">passive-aggressive algorithm</a>. Both versions of Astra went with <a href="https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf">ridge regression</a>.</p>
-<p>The 65.994% I mentioned at the start came from a separate experiment. I took an earlier program Astra 6.3 had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.</p>
+<p>Everybody remembers that <a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">AlexNet</a> won ImageNet in 2012. Who came in second?</p>
+<p>I <a href="https://arxiv.org/pdf/1409.0575#page=18">looked it up</a>. ISI, the runner-up in classification, used <a href="https://link.springer.com/article/10.1007/s11263-013-0636-x">Fisher vectors</a> to turn each image into a list of numbers and trained a linear classifier with a <a href="https://www.jmlr.org/papers/v7/crammer06a.html">passive-aggressive algorithm</a>.</p>
+<p>Why the sudden interest in second place?</p>
+<p>I opened a fresh session with each of Astra 6.2 and 6.3. I asked them to start from scratch on <a href="https://arxiv.org/abs/1409.0575">ImageNet-1K</a> and get the highest top-1 accuracy they could. Their programs couldn’t use neural nets, pretrained features or gradient descent, even during training.</p>
+<p>I left the choice of algorithm up to them. The two neural nets independently came up with the same idea. Extract features the way the runner-up did, swap in <a href="https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf">a different classifier</a>, and see if you can beat the champion.</p>
+<p>I ran two rounds of selection starting from an earlier version of 6.3’s code. In each round I gave the same code to four fresh sessions and compared their revisions by top-1 accuracy on 16,000 development images. All four sessions in round two started from the winner of round one.</p>
+<p>I retrained the winner of round two on the full training set. It scored 65.994% top-1 on the official validation set.</p>
 <h4 id="en-imagenet-policy"><a aria-label="What does Astra 6.3’s ImageNet policy look like?" class="section-link" href="#en-imagenet-policy">#</a>What does Astra 6.3’s ImageNet policy look like?</h4>
 <p>The inference code 6.3 wrote comes to 237 lines of Python. How does it recognize a Persian cat?</p>
 <p>It resizes the photo to nine different scales, works out colors and edge directions from the pixels, then measures how the patches differ from 992 common patterns learned from the training set. That turns a photo into 239,072 numbers, or one Fisher vector.</p>
@@ -901,14 +900,13 @@ for c in range(1000):
 <p>policy 只看公开的观测和当前步数，可以自己记历史。它读不到 <code>env</code> 的内部状态，不调用 NN，运行时连一个 token 都不用。</p>
 <p>不过，Montezuma’s Revenge 我半年前好歹还打了 400 分。ImageNet 我当时连怎么下手都想不出来。</p>
 <h3 id="zh-imagenet"><a aria-label="Beating AlexNet Without a Neural Net" class="section-link" href="#zh-imagenet">#</a>Beating AlexNet Without a Neural Net</h3>
-<p>那么，开头的 65.994% 是怎么来的？</p>
-<p>假如不用 NN 做 ImageNet 分类，可能有一堆人需要去研究怎么提取特征，怎么表示一张图片，怎么处理不同尺度下的同一个物体，怎么区分长得很像的两个物种。</p>
-<p>这次我给 Astra 6.2 和 Astra 6.3 各开了个新会话，让它们从零做 <a href="https://arxiv.org/abs/1409.0575">ImageNet-1K</a> 分类，Top-1 越高越好。交出来的程序从训练到推理都不用 NN、预训练特征或梯度下降。</p>
-<p>我没指定算法。两边各自做了一遍，居然都选了 Fisher Vector。</p>
-<p>大家都记得 2012 年 ImageNet 的冠军是 <a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">AlexNet</a>。那年的第二名用的是什么？</p>
-<p>我翻了下<a href="https://arxiv.org/pdf/1409.0575#page=18">比赛记录</a>，分类亚军 ISI 用的也是 <a href="https://link.springer.com/article/10.1007/s11263-013-0636-x">Fisher Vector</a>。</p>
-<p>当年 ISI 用 <a href="https://www.jmlr.org/papers/v7/crammer06a.html">Passive-Aggressive 算法</a>训练线性分类器，两版 Astra 都用了 <a href="https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf">ridge regression</a>。</p>
-<p>开头的 65.994% 来自另一组实验。我拿 6.3 早先写的代码做了两轮四选一，每轮开 4 个新会话，各改一版。哪版在 16,000 张开发图上的 Top-1 最高，下一轮就接着改哪版。最后用全部训练图重新训练，再测官方验证集。</p>
+<p>大家都记得 2012 年 ImageNet 的冠军是 <a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">AlexNet</a>。还记得第二名吗？</p>
+<p>我翻了下<a href="https://arxiv.org/pdf/1409.0575#page=18">比赛记录</a>。当年的分类亚军 ISI 用 <a href="https://link.springer.com/article/10.1007/s11263-013-0636-x">Fisher Vector</a> 把一张图变成一串数，再用 <a href="https://www.jmlr.org/papers/v7/crammer06a.html">Passive-Aggressive 算法</a> 训练一个线性分类器。</p>
+<p>我为啥突然关心起第二名了？</p>
+<p>这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 <a href="https://arxiv.org/abs/1409.0575">ImageNet-1K</a> 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。</p>
+<p>我没指定算法。结果这俩神经网络居然想到一块儿去了，用当年亚军的办法提特征，换个<a href="https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf">分类器</a>，去打当年的冠军。</p>
+<p>我拿 6.3 早先写的代码做了两轮四选一。每轮开 4 个新会话，让它们各改一版，拿开发集里的 16,000 张图比 Top-1。第一轮谁赢，第二轮就都从它那版接着改。</p>
+<p>最后用完整训练集把第二轮胜出的那版重新训了一遍，在官方验证集上跑出了开头的 65.994%。</p>
 <h4 id="zh-imagenet-policy"><a aria-label="6.3 写的 ImageNet policy 长啥样？" class="section-link" href="#zh-imagenet-policy">#</a>6.3 写的 ImageNet policy 长啥样？</h4>
 <p>整个推理过程一共 237 行 Python。拿波斯猫举个例子。</p>
 <p>程序把照片缩放到 9 个尺寸，从像素算出颜色和边缘方向，再统计各个图块跟训练集里学到的 992 种常见图案的差异。这样一张照片就变成了 239,072 个数，也就是 Fisher Vector。</p>

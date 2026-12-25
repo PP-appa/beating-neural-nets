@@ -111,21 +111,19 @@ At least I’d managed to score 400 points on Montezuma’s Revenge six months a
 
 ### Beating AlexNet Without a Neural Net
 
-So where did that 65.994% come from?
+Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. Who came in second?
 
-If you had to do ImageNet classification without neural nets, you could put a whole team to work figuring out how to extract features, how to represent an image, how to recognize the same object at different scales, and how to tell two very similar species apart.
+I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) to turn each image into a list of numbers and trained a linear classifier with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html).
 
-I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) classification. Get top-1 accuracy as high as possible. No neural networks, pretrained features, or gradient descent anywhere in the submitted program, from training through inference.
+Why the sudden interest in second place?
 
-I hadn’t suggested an algorithm. To my surprise, both agents independently came back with Fisher vectors.
+I opened a fresh session with each of Astra 6.2 and 6.3. I asked them to start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) and get the highest top-1 accuracy they could. Their programs couldn’t use neural nets, pretrained features or gradient descent, even during training.
 
-Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. What did the runner-up use?
+I left the choice of algorithm up to them. The two neural nets independently came up with the same idea. Extract features the way the runner-up did, swap in [a different classifier](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf), and see if you can beat the champion.
 
-I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) too.
+I ran two rounds of selection starting from an earlier version of 6.3’s code. In each round I gave the same code to four fresh sessions and compared their revisions by top-1 accuracy on 16,000 development images. All four sessions in round two started from the winner of round one.
 
-ISI trained its linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra went with [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf).
-
-The 65.994% I mentioned at the start came from a separate experiment. I took an earlier program Astra 6.3 had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
+I retrained the winner of round two on the full training set. It scored 65.994% top-1 on the official validation set.
 
 #### What does Astra 6.3’s ImageNet policy look like?
 

@@ -111,21 +111,19 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 ### Beating AlexNet Without a Neural Net
 
-那么，开头的 65.994% 是怎么来的？
+大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。还记得第二名吗？
 
-假如不用 NN 做 ImageNet 分类，可能有一堆人需要去研究怎么提取特征，怎么表示一张图片，怎么处理不同尺度下的同一个物体，怎么区分长得很像的两个物种。
+我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。当年的分类亚军 ISI 用 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 把一张图变成一串数，再用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练一个线性分类器。
 
-这次我给 Astra 6.2 和 Astra 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不用 NN、预训练特征或梯度下降。
+我为啥突然关心起第二名了？
 
-我没指定算法。两边各自做了一遍，居然都选了 Fisher Vector。
+这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。
 
-大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。那年的第二名用的是什么？
+我没指定算法。结果这俩神经网络居然想到一块儿去了，用当年亚军的办法提特征，换个[分类器](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)，去打当年的冠军。
 
-我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 用的也是 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x)。
+我拿 6.3 早先写的代码做了两轮四选一。每轮开 4 个新会话，让它们各改一版，拿开发集里的 16,000 张图比 Top-1。第一轮谁赢，第二轮就都从它那版接着改。
 
-当年 ISI 用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，两版 Astra 都用了 [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)。
-
-开头的 65.994% 来自另一组实验。我拿 6.3 早先写的代码做了两轮四选一，每轮开 4 个新会话，各改一版。哪版在 16,000 张开发图上的 Top-1 最高，下一轮就接着改哪版。最后用全部训练图重新训练，再测官方验证集。
+最后用完整训练集把第二轮胜出的那版重新训了一遍，在官方验证集上跑出了开头的 65.994%。
 
 #### 6.3 写的 ImageNet policy 长啥样？
 
