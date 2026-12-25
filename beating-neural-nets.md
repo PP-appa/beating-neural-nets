@@ -255,11 +255,13 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 所以 code 也是 model。比如 CNN 里面，weight 是学出来的，有些 rule 在我手搓网络结构的时候就已经写进去了。这种 heuristic 大家一般管它叫 inductive bias。
 
-假如我知道怎么把所有的 rule 都写进 code 里面，那我就直接手搓一个 Heuristic AGI 了。问题是我只会写其中很小的一部分，剩下的怎么让 NN 自己学出来？
+假如我知道怎么把所有的 rule 都写进 code 里面，那我就可以直接手搓一个 Heuristic AGI 了。
+
+反过来，假如我们把一个 AGI 理解为一个掌握了所有 rule 的程序，那么可以尝试用这个视角重新理解一下目前大家在做的事情：
 
 - Pretraining 相当于从海量数据中抽取 rule，往 NN 里面塞，看看能塞进去多少。
 - Architecture search 相当于给这些 rule 找一个合适的表示方式，让同一个规模的 NN 能容纳更多的 rule，并且更容易从数据里面提取这些 rule。
-- Scaling laws 描述的是模型规模、数据量、计算量和 loss 之间的关系。我的直觉是，NN 越大，能容纳的 rule 就越多。
+- Scaling law 里面，除了算力，还有什么在 scale？我猜是 NN 学会的 rule 的个数。把这个数画出来，放大了看应该是一级一级的台阶。只不过 rule 实在太多了，反映在 loss 上就像一条连续的曲线。
 - RL 相当于在不断试错的过程中发现一些很有用的 rule，再把它们写进 policy 里面。
 - Distillation 相当于把大模型学到的 rule 教给小模型。如果有些 rule 小模型的结构本身就表达不出来，那么这部分误差怎么训也消不掉。
 

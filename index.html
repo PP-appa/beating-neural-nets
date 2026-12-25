@@ -788,11 +788,12 @@ for c in range(1000):
 <p>For starters, what’s a model?</p>
 <p>I reported a model size of 62.2 MiB for the ImageNet classifier and 34.9 MiB for the Go player. Suppose I hardcode one of the classifier’s weights or the score for a particular Go shape. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?</p>
 <p>So the code is part of the model too. A CNN learns its weights, but I’ve already written some of the rules into the architecture before training even starts. We usually call this kind of heuristic an inductive bias.</p>
-<p>If I knew how to write all the rules in code, I’d just build a Heuristic AGI. Trouble is, I only know how to write a tiny fraction of them. How do I get a neural net to learn the rest?</p>
+<p>If I knew how to write all the rules in code, I could just build a Heuristic AGI.</p>
+<p>Now flip that around. If we think of an AGI as a program that knows all the rules, how does that change the way we look at what we’re doing in machine learning today?</p>
 <ul>
 <li>Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.</li>
 <li>Architecture search looks for a way to represent those rules that makes them easier to learn from data and lets us fit more of them into a network of the same size.</li>
-<li>Scaling laws describe how loss varies with model size, data, and compute. My intuition is that a bigger network can hold more rules.</li>
+<li>Scaling laws make me wonder what else scales with compute. My guess is the number of rules a network learns. If we plotted that count against compute and zoomed in, I’d expect to see a staircase. There are just so many rules that the loss curve looks continuous.</li>
 <li>RL finds useful rules by trial and error and writes them into the policy.</li>
 <li>Distillation teaches a smaller model the rules a larger model learned. If the smaller model’s architecture can’t express some of those rules, there’s an error you can’t train away.</li>
 </ul>
@@ -1236,11 +1237,12 @@ for c in range(1000):
 <p>首先一个问题，什么是 model？</p>
 <p>比如前面实验里，ImageNet 分类器有 62.2 MiB，Heuristic 棋手的 model size 是 34.9 MiB。假如我把里面某个权重和棋形对应的分数拿出来，直接 hardcode 到代码里面，那么这个 model 就变小了吗？假如我把所有的决策树都展开成 if-else 写到代码里呢？</p>
 <p>所以 code 也是 model。比如 CNN 里面，weight 是学出来的，有些 rule 在我手搓网络结构的时候就已经写进去了。这种 heuristic 大家一般管它叫 inductive bias。</p>
-<p>假如我知道怎么把所有的 rule 都写进 code 里面，那我就直接手搓一个 Heuristic AGI 了。问题是我只会写其中很小的一部分，剩下的怎么让 NN 自己学出来？</p>
+<p>假如我知道怎么把所有的 rule 都写进 code 里面，那我就可以直接手搓一个 Heuristic AGI 了。</p>
+<p>反过来，假如我们把一个 AGI 理解为一个掌握了所有 rule 的程序，那么可以尝试用这个视角重新理解一下目前大家在做的事情：</p>
 <ul>
 <li>Pretraining 相当于从海量数据中抽取 rule，往 NN 里面塞，看看能塞进去多少。</li>
 <li>Architecture search 相当于给这些 rule 找一个合适的表示方式，让同一个规模的 NN 能容纳更多的 rule，并且更容易从数据里面提取这些 rule。</li>
-<li>Scaling laws 描述的是模型规模、数据量、计算量和 loss 之间的关系。我的直觉是，NN 越大，能容纳的 rule 就越多。</li>
+<li>Scaling law 里面，除了算力，还有什么在 scale？我猜是 NN 学会的 rule 的个数。把这个数画出来，放大了看应该是一级一级的台阶。只不过 rule 实在太多了，反映在 loss 上就像一条连续的曲线。</li>
 <li>RL 相当于在不断试错的过程中发现一些很有用的 rule，再把它们写进 policy 里面。</li>
 <li>Distillation 相当于把大模型学到的 rule 教给小模型。如果有些 rule 小模型的结构本身就表达不出来，那么这部分误差怎么训也消不掉。</li>
 </ul>

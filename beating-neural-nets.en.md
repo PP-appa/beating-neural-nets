@@ -255,11 +255,13 @@ I reported a model size of 62.2 MiB for the ImageNet classifier and 34.9 MiB for
 
 So the code is part of the model too. A CNN learns its weights, but I’ve already written some of the rules into the architecture before training even starts. We usually call this kind of heuristic an inductive bias.
 
-If I knew how to write all the rules in code, I’d just build a Heuristic AGI. Trouble is, I only know how to write a tiny fraction of them. How do I get a neural net to learn the rest?
+If I knew how to write all the rules in code, I could just build a Heuristic AGI.
+
+Now flip that around. If we think of an AGI as a program that knows all the rules, how does that change the way we look at what we’re doing in machine learning today?
 
 - Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.
 - Architecture search looks for a way to represent those rules that makes them easier to learn from data and lets us fit more of them into a network of the same size.
-- Scaling laws describe how loss varies with model size, data, and compute. My intuition is that a bigger network can hold more rules.
+- Scaling laws make me wonder what else scales with compute. My guess is the number of rules a network learns. If we plotted that count against compute and zoomed in, I’d expect to see a staircase. There are just so many rules that the loss curve looks continuous.
 - RL finds useful rules by trial and error and writes them into the policy.
 - Distillation teaches a smaller model the rules a larger model learned. If the smaller model’s architecture can’t express some of those rules, there’s an error you can’t train away.
 
