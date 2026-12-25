@@ -251,15 +251,11 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 首先一个问题，什么是 model？
 
-比如前面的围棋实验里，我说这个棋手的 model size 是 34.9 MiB。假如我把里面某个棋形对应的分数拿出来，直接 hardcode 到 C++ 里面，那么这个 model 就变小了吗？假如我把所有的决策树都展开成 if-else 写到代码里呢？
+比如前面实验里，ImageNet 分类器有 62.2 MiB，Heuristic 棋手的 model size 是 34.9 MiB。假如我把里面某个权重和棋形对应的分数拿出来，直接 hardcode 到代码里面，那么这个 model 就变小了吗？假如我把所有的决策树都展开成 if-else 写到代码里呢？
 
-所以 code 也是 model。
+所以 code 也是 model。比如 CNN 里面，weight 是学出来的，有些 rule 在我手搓网络结构的时候就已经写进去了。这种 heuristic 大家一般管它叫 inductive bias。
 
-比如 CNN 里面，weight 是学出来的，weight sharing 是人手搓的。我在图片左上角学会了认猫耳朵，为啥到了右下角还要再学一遍？
-
-这种 heuristic 大家一般管它叫 inductive bias。
-
-假如我们能用纯代码写出一个掌握了所有 rule 的 AGI，再回过头来看，NN 和 LLM 为什么能 work？
+假如我知道怎么把所有的 rule 都写进 code 里面，那我就直接手搓一个 Heuristic AGI 了。问题是我只会写其中很小的一部分，剩下的怎么让 NN 自己学出来？
 
 - Pretraining 相当于从海量数据中抽取 rule，往 NN 里面塞，看看能塞进去多少。
 - Architecture search 相当于给这些 rule 找一个合适的表示方式，让同一个规模的 NN 能容纳更多的 rule，并且更容易从数据里面提取这些 rule。

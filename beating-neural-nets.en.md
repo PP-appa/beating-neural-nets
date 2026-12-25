@@ -251,15 +251,11 @@ I think there’s a good chance people in that universe would build an enormous 
 
 For starters, what’s a model?
 
-Take the Go player. I put its model size at 34.9 MiB. Suppose I take the score for a particular shape out of that file and hardcode it in C++. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?
+I reported a model size of 62.2 MiB for the ImageNet classifier and 34.9 MiB for the Go player. Suppose I hardcode one of the classifier’s weights or the score for a particular Go shape. Did I just make the model smaller? What if I turn all the decision trees into if-else statements?
 
-So the code is part of the model too.
+So the code is part of the model too. A CNN learns its weights, but I’ve already written some of the rules into the architecture before training even starts. We usually call this kind of heuristic an inductive bias.
 
-A CNN learns the weights. We hardcode weight sharing. If I’ve learned to spot a cat’s ear in the top left corner, why should I have to learn it all over again in the bottom right?
-
-We usually call this kind of heuristic an inductive bias.
-
-Suppose we could write an AGI entirely in code, a program that knows all the rules. How would we then explain why neural networks and LLMs work?
+If I knew how to write all the rules in code, I’d just build a Heuristic AGI. Trouble is, I only know how to write a tiny fraction of them. How do I get a neural net to learn the rest?
 
 - Pretraining extracts rules from a mountain of data and sees how many we can cram into a neural net.
 - Architecture search looks for a way to represent those rules that makes them easier to learn from data and lets us fit more of them into a network of the same size.
