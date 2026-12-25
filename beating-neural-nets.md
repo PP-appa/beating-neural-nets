@@ -20,7 +20,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 听起来有点天方夜谭。虽然今天还不能用这么做，但是现在其实已经可以用 Astra 6.3 手搓一个 ImageNet 分类器，不用任何神经网络和梯度下降就可以暴打 AlexNet。
 
-以下实验代码均由 Astra 6.2 和 Astra 6.3 生成，均用 max 档。
+以下实验代码均由 Astra 6.2 和 Astra 6.3 生成，均用 max 档，意味着大家现在就可以复现。
 
 ## Heuristic Learning
 

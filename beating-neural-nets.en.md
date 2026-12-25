@@ -20,7 +20,7 @@ My guess is that neural networks may just be a stepping stone to AGI. Once we’
 
 Sounds a bit far-fetched. We can’t do that yet, but we can already get Astra 6.3 to write an ImageNet classifier that handily beats AlexNet without using neural nets or gradient descent.
 
-Astra 6.2 and Astra 6.3 wrote all the code for the experiments below. I used the max setting for both.
+Astra 6.2 and Astra 6.3 wrote all the code for the experiments below. I used the max setting for both, so you can reproduce these experiments yourself today.
 
 ## Heuristic Learning
 
