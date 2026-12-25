@@ -281,15 +281,13 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 ### 当前的 RSI 路线是正确的吗？
 
-我理解的 [recursive self-improvement（RSI）](https://www.sciencedirect.com/science/article/pii/S0065245808604180)，就是让 AI 自己发现更合适的结构和算法来改进自己。
+我理解的 [recursive self-improvement（RSI）](https://www.sciencedirect.com/science/article/pii/S0065245808604180)，就是让 AI 自己发现更合适的结构和算法来改进自己。假如我们已经有了第一代 AGI，让它去做 research，研究怎么造第二代 AGI，那么第二代 AGI 还会是 NN 吗？
 
-假如我们已经有了第一代 AGI，让它去做 research，研究怎么造第二代 AGI，那么第二代 AGI 还会是 NN 吗？
-
-我觉得 NN 有一个很大的问题，迭代一次实在是太慢了。发现一个问题，收集数据，做实验，验证想法，再把这个想法 scale up 到 frontier model 上面。有些想法甚至需要重新跑一遍 pretraining 才能验证。
+我觉得用 NN 做 RSI 有一个很大的问题，迭代一次实在是太慢了。发现一个问题，收集数据，做实验，验证想法，再把这个想法 scale up 到 frontier model 上面。有些想法甚至需要重新跑一遍 pretraining 才能验证。
 
 如果是一个 Heuristic AGI，理论上我可以直接去看解决这个问题的代码是怎么写的，哪里写得不对就改哪里，跑一下 regression test，可能几秒钟就完成了一次迭代。并且它还支持 continual learning，因为只需要修改特定的行为，其他无关行为可以使用 test 来确保依然保持不变，不会发生灾难性遗忘。
 
-当然也有可能我们一直沿着 NN 这条路做下去。从一个很简单的 [Transformer](https://arxiv.org/abs/1706.03762) 开始，不断做 architecture search，结构越来越复杂，从数据里提取 rule 的效率越来越高。说不定到最后，光是结构本身就包含了足够多的 rule，连训练都省了，随机初始化就能 work。这不也相当于手搓了一个巨大的 heuristic policy 吗？
+当然也有可能我们一直沿着 NN 这条路做下去。从一个很简单的 [Transformer](https://arxiv.org/abs/1706.03762) 开始，不断做 architecture search，结构越来越复杂，从数据里提取 rule 的效率越来越高。说不定到最后，光是结构本身就包含了足够多的 rule，连训练都省了，随机初始化就能 work。这不也相当于手搓了一个巨大的 Heuristic AGI 吗？
 
 ![coding agent 浇出一棵长代码的树。树上长出来的 code，能不能也拿起水壶，浇出下一棵树？](figures/code-grows-code.webp)
 
