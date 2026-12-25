@@ -22,13 +22,13 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 以下实验代码均由 Astra 6.2 和 Astra 6.3 生成，均用 max 档。
 
-## [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)
+## Heuristic Learning
 
 比如让你写个程序玩[打砖块游戏](https://trinkle23897.github.io/learning-beyond-gradients/#zh-breakout)，你会怎么写？
 
 一个简单的策略是先让挡板追着球跑。然后玩两把发现不对：球都撞墙弹回来了，为啥还追它？不如算算它会落在哪儿，提前过去等着。于是改了几行代码，又玩了两把。
 
-接球的办法就是 policy，整个过程就叫 Heuristic Learning（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新就是由任何形式的智能提供反馈，直接把 policy 本身的代码改了。
+接球的办法就是 policy，整个过程就叫 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新就是由任何形式的智能提供反馈，直接把 policy 本身的代码改了。
 
 ## Why Neural Networks?
 
@@ -50,7 +50,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 用 [DQN](https://arxiv.org/abs/1312.5602) 玩 Atari 游戏是一项划时代的工作。
 
-之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
+之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
 我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 401,397 分。只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。
 

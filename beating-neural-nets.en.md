@@ -22,13 +22,13 @@ Sounds a bit far-fetched. We can’t do that yet, but we can already get Astra 6
 
 Astra 6.2 and Astra 6.3 wrote all the code for the experiments below. I used the max setting for both.
 
-## [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en)
+## Heuristic Learning
 
 Say I asked you to write a program to play [Breakout](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout). Where would you start?
 
 You might have the paddle chase the ball. A couple of games in, you’d notice something. The ball’s about to bounce off the wall. Why am I still chasing it? I could just work out where it’ll land and be there waiting. So you change a few lines of code and play a couple more games.
 
-The way you decide where to move the paddle is your policy. That whole process is Heuristic Learning. With gradient descent, each update changes the weights of a neural network. With HL, someone or something intelligent looks at the feedback and edits the policy’s code directly.
+The way you decide where to move the paddle is your policy. That whole process is [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en). With gradient descent, each update changes the weights of a neural network. With HL, someone or something intelligent looks at the feedback and edits the policy’s code directly.
 
 ## Why Neural Networks?
 
@@ -50,7 +50,7 @@ Six months ago in LBG, I picked two examples to illustrate the limits of Heurist
 
 Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in AI.
 
-Back then, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
+Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask Astra 6.3 to tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
 In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 401,397. On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.
 
