@@ -127,7 +127,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 程序把照片缩放到 9 个尺寸，从像素算出颜色和边缘方向，再统计各个图块跟训练集里学到的 992 种常见图案的差异。这样一张照片就变成了 239,072 个数，也就是 Fisher Vector。
 
-把这些数加权求和，就有了波斯猫的分数。权重哪来的？训练集里波斯猫标 1，其他标 0。用 ridge regression 可以把 1,000 个类别的权重一起直接解出来。伪代码如下：
+把这些数加权求和，就有了波斯猫的分数。权重哪来的？训练集里波斯猫标 1，其他标 0。用 ridge regression 可以把 1,000 个类别的权重一起直接解出来，而不是用梯度下降。伪代码如下：
 
 ```python
 # X 是训练图的特征，Y 是标签
@@ -180,7 +180,7 @@ for c in range(1000):
 | [CamVid](https://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/) · 街景分割（未见视频） | mIoU ↑ | 45.1 | 55.2 |
 | [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) · 单目深度估计 | 逐图 RMSE 均值（米）↓ | 0.83 | 0.71 |
 
-半年前我在 LBG 里留了句「我想不出」。这次干脆留个可以被打脸的预测。
+半年前我在 LBG 里留了句「我想不出」，这次干脆留个可以被打脸的预测：
 
 把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%，并且在其他 CV 任务上能超过 CNN。
 
