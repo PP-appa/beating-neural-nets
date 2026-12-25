@@ -127,7 +127,7 @@ The inference code 6.3 wrote comes to 237 lines of Python. How does it recognize
 
 It resizes the photo to nine different scales, works out colors and edge directions from the pixels, then measures how the patches differ from 992 common patterns learned from the training set. That turns a photo into 239,072 numbers, or one Fisher vector.
 
-A weighted sum of those numbers gives us the Persian cat score. Where do the weights come from? Give every Persian cat in the training set a 1 and everything else a 0. With ridge regression we can solve for the weights of all 1,000 classes at once. Here’s the pseudocode.
+A weighted sum of those numbers gives us the Persian cat score. Where do the weights come from? Give every Persian cat in the training set a 1 and everything else a 0. With ridge regression we can solve directly for the weights of all 1,000 classes at once. Here’s the pseudocode.
 
 ```python
 # X holds features, Y labels
@@ -171,8 +171,6 @@ The program uses all 512 scores together to decide whether the pattern looks mor
 
 Both HL policies beat AlexNet on both top-1 and top-5.
 
-*AlexNet and ResNet-18 accuracies are from TorchVision. I measured latency one image at a time over all 50,000 validation images, from a decoded RGB image to the top five predictions back on the CPU.*
-
 Could Fisher + ridge be a trick that only works on ImageNet? I tried another version of 6.3’s code against convolutional neural networks (CNNs) on four more vision tasks. Both sides trained from scratch on the same data.
 
 | Task | Metric | Fisher + ridge | CNN |
@@ -184,7 +182,7 @@ Could Fisher + ridge be a trick that only works on ImageNet? I tried another ver
 
 Six months ago, I put “I cannot imagine” in writing. This time I’ll make a prediction you can hold me to.
 
-Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat neural nets on other vision tasks too.
+Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat CNNs on other vision tasks too.
 
 ### Beating the Teacher at Go in 2,000 Lines
 

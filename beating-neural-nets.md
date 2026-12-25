@@ -127,7 +127,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 程序把照片缩放到 9 个尺寸，从像素算出颜色和边缘方向，再统计各个图块跟训练集里学到的 992 种常见图案的差异。这样一张照片就变成了 239,072 个数，也就是 Fisher Vector。
 
-把这些数加权求和，就有了波斯猫的分数。权重哪来的？训练集里波斯猫标 1，其他标 0。用 ridge regression 可以直接把 1,000 个类别的权重一起解出来。伪代码如下：
+把这些数加权求和，就有了波斯猫的分数。权重哪来的？训练集里波斯猫标 1，其他标 0。用 ridge regression 可以把 1,000 个类别的权重一起直接解出来。伪代码如下：
 
 ```python
 # X 是训练图的特征，Y 是标签
@@ -171,8 +171,6 @@ for c in range(1000):
 
 表里两版 HL policy 的 Top-1 和 Top-5 都超过了 AlexNet。
 
-*AlexNet 和 ResNet-18 的准确率取自 TorchVision。单图延迟在 5 万张验证图上逐张实测，从输入已解码的 RGB 图像算到 CPU 拿到前 5 个预测结果。*
-
 这套 Fisher + ridge 会不会只在 ImageNet 上 work？我拿 6.3 写的另一版代码和卷积神经网络（CNN）比了 4 个 CV 任务。两边用同一批数据，都从零开始训。
 
 | 任务 | 指标 | Fisher + ridge | CNN |
@@ -184,7 +182,7 @@ for c in range(1000):
 
 半年前我在 LBG 里留了句「我想不出」。这次干脆留个可以被打脸的预测。
 
-把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%，并且在其他 CV 任务上能超过 NN。
+把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%，并且在其他 CV 任务上能超过 CNN。
 
 ### Beating the Teacher at Go in 2,000 Lines
 
