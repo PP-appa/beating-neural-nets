@@ -1,4 +1,4 @@
-# Beating Neural Networks with Code
+# Beating Neural Nets with Code
 
 [English](https://trinkle23897.github.io/beating-neural-nets/#en) · [中文](https://trinkle23897.github.io/beating-neural-nets/#zh) · [Reproduction guide](REPRODUCE.md) · [实验复现](REPRODUCE.zh.md)
 

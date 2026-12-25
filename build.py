@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "_site"
 URL = "https://trinkle23897.github.io/beating-neural-nets/"
-POST = "Beating Neural Networks with Code"
+POST = "Beating Neural Nets with Code"
 ARTICLE = (
     "hl",
     "evidence",

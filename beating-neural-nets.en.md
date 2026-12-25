@@ -1,4 +1,4 @@
-# Beating Neural Networks with Code
+# Beating Neural Nets with Code
 
 > [Jiayi Weng](https://trinkle23897.github.io/cv/)
 
@@ -306,7 +306,7 @@ To cite this post in LaTeX, you can use the following BibTeX entry.
 
 ```bibtex
 @misc{weng2026beating_neural_networks_with_code,
-  title = {{Beating Neural Networks with Code}},
+  title = {{Beating Neural Nets with Code}},
   author = {Weng, Jiayi},
   year = {2026},
   month = dec,
