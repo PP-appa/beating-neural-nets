@@ -38,9 +38,9 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。整个过程是以最小化人类操作数为目的，达成目标。
 
-但是假如我们生活在一个拥有无限人类智力的平行宇宙呢？我既可以找 100 万个人，每人花一秒钟，帮我标注 100 万张图片；也可以让这 100 万个人每人花一辈子，从不同的角度研究怎么把这个程序写出来。前者是 NN 的路径，后者是 HL 的路径。
+但假如我们生活在一个拥有无限人类智力的平行宇宙呢？我既可以找 100 万个人，每人花一秒钟，帮我标注 100 万张图片；也可以让这 100 万个人每人花一辈子，从不同的角度研究怎么把这个程序写出来。前者是 NN 的路径，后者是 HL 的路径。
 
-我现在还没有 100 万个 research scientist 可以用。不过多开几个 Codex 会话倒是挺容易的，并且随着时间的推移，Codex提供的智能水平会不断指数上升，也就意味着 HL 的成本会指数下降，直到有一天 HL 可以彻底替代 NN 写出来一个 Heuristic AGI。
+虽然现在还没有 100 万个 research scientist 可以用，但是多开几个 Codex 会话倒是挺容易的，并且随着时间的推移，Codex提供的智能水平会不断指数上升，也就意味着 HL 的成本会指数下降，直到有一天 HL 可以彻底替代 NN 写出来一个 Heuristic AGI。
 
 ## Some Evidence
 
@@ -52,9 +52,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
-我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分。**这次换了 31 种开局，平均打了 401,397 分。**
-
-只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，**53 胜，2 平，2 负。**
+我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 401,397 分。只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。
 
 <details markdown="1">
 <summary>Atari 实验结果</summary>
@@ -78,7 +76,7 @@ ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.75
 
 </details>
 
-到了 MuJoCo，我把[公开的 NN checkpoint](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) 下载下来，让 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic **7 胜，1 平，3 负。**
+到了 MuJoCo，我让最强的 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。
 
 <details markdown="1">
 <summary>MuJoCo 实验结果</summary>
@@ -117,21 +115,58 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 假如不用 NN 做 ImageNet 分类，可能有一堆人需要去研究怎么提取特征，怎么表示一张图片，怎么处理不同尺度下的同一个物体，怎么区分长得很像的两个物种。
 
-这次我给 Astra 6.2 和 Astra 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都**不用 NN、预训练特征或梯度下降**。
+这次我给 Astra 6.2 和 Astra 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不用 NN、预训练特征或梯度下降。
 
-我没指定算法。两边各自做了一遍，居然都选了 **Fisher Vector**。
+我没指定算法。两边各自做了一遍，居然都选了 Fisher Vector。
 
 大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。那年的第二名用的是什么？
 
 我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 用的也是 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x)。
 
-当年 ISI 用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，两版 Astra 都用了 **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**。
+当年 ISI 用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，两版 Astra 都用了 [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)。
 
 开头的 65.994% 来自另一组实验。我拿 6.3 早先写的代码做了两轮四选一，每轮开 4 个新会话，各改一版。哪版在 16,000 张开发图上的 Top-1 最高，下一轮就接着改哪版。最后用全部训练图重新训练，再测官方验证集。
 
-6.3 最后写出来的 policy 是怎么认图的？它把一张照片缩放到 9 个尺寸，统计各个图块和常见图案的差异，合成一个 Fisher Vector。训练时，ridge 用这些向量和类别标签，直接解线性方程，学出给 1,000 个类别打分的权重。
+#### 6.3 写的 ImageNet policy 长啥样？
 
-认图时，程序先给 1,000 个类别打分，再把前 25 名拎出来复查。对每个候选，它会看另外 512 个相关类别的分数。这组分数更像过去猜对的时候，还是把别的东西错认成它的时候？根据这个判断调完分，再从全部类别里选出前 5 名。
+整个推理过程一共 237 行 Python。拿波斯猫举个例子。
+
+程序把照片缩放到 9 个尺寸，从像素算出颜色和边缘方向，再统计各个图块跟训练集里学到的 992 种常见图案的差异。这样一张照片就变成了 239,072 个数，也就是 Fisher Vector。
+
+把这些数加权求和，就有了波斯猫的分数。权重哪来的？训练集里波斯猫标 1，其他标 0。用 ridge regression 可以直接把 1,000 个类别的权重一起解出来。下面两段代码都简化过。
+
+```python
+# X 是训练图的特征，Y 是标签
+# D 是正则项，x 是新图的特征
+W = solve(X.T @ X + D, X.T @ Y)
+scores = x @ W
+```
+
+到这里就可以取 Top-5 了。但 6.3 还写了个挺有意思的 heuristic。
+
+假如波斯猫进了前 25，盖住它自己的分数，光看另外 512 个类别的分数，还能认出波斯猫吗？
+
+哪 512 个？拿训练集里所有波斯猫的照片，挑出除它自己以外平均分最高的 512 类。
+
+```python
+# S 是训练图在各个类别上的分数
+other = {}
+for c in range(1000):
+    mask = Y[:, c] == 1
+    avg = S[mask].mean(0)
+    avg[c] = -float("inf")
+    _, other[c] = avg.topk(512)
+```
+
+我把波斯猫这一行 dump 出来看了一眼，前四名居然是安哥拉兔、博美、京巴和仓鼠。第五名才是猫。
+
+那越像兔子，波斯猫应该加分还是扣分？
+
+打个比方。假如程序看到真波斯猫时，往往觉得既像兔子又像博美，认错时却只觉得像兔子，那下次两项一起高就给波斯猫加分，只有兔子高就扣分。
+
+实际程序把 512 个分数放在一起，算这次更像真波斯猫还是更像以前的误报。给前 25 名调完分，再从全部 1,000 类里取 Top-5。
+
+6.3 写的是怎么复查。至于认波斯猫得看它像不像兔子，这事是程序自己从 ImageNet 里学出来的。
 
 ![同一只猫，缩放到 9 个尺寸。图块的差异汇成 Fisher Vector，ridge 给 1,000 个类别打分。前 25 名各参考 512 个相关类别的分数复查，调分后再从全部 1,000 类里选前 5 名。](figures/imagenet-policy.webp)
 
@@ -157,7 +192,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 半年前我在 LBG 里留了句「我想不出」。这次干脆留个可以被打脸的预测。
 
-把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%。
+把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.758%，并且在其他 CV 任务上能超过 NN。
 
 ### Beating the Teacher at Go in 2,000 Lines
 
@@ -177,13 +212,13 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降。那写棋手的 6.3 能看到什么？
 
-每轮结束，我让棋手跟三个对手各下 32 盘。**6.3 能拿到的外部反馈只有三个数，分别是对这三个对手的胜率。** 这 96 盘棋的棋谱，它一盘都看不到。它拿着这三个数，回去看自弈棋谱、改代码。
+每轮结束，我让棋手跟三个对手各下 32 盘。6.3 能拿到的外部反馈只有三个数，分别是对这三个对手的胜率。这 96 盘棋的棋谱，它一盘都看不到。它拿着这三个数，回去看自弈棋谱、改代码。
 
 我给 Astra 6.2 也发了同一份 prompt。两边各跑 [300 轮](results/go.csv)。蓝线和橙线分别是 6.3 和 6.2 写的棋手对 Pachi 的胜率，紫红色虚线是 Astra 6.3 裸下的胜率。
 
 ![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. Astra 6.3 playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 
-6.3 这边一共下了 36,000 盘自弈。选好版本，关掉 6.3，再跟 Pachi 下 512 盘。**这次赢了 384 盘，胜率 75%。**
+6.3 这边一共下了 36,000 盘自弈。选好版本，关掉 6.3，再跟 Pachi 下 512 盘。这次赢了 384 盘，胜率 75%。
 
 连 MCTS 算在内，棋手的代码一共约 2,000 行 C++。自弈学到的东西存在一份 34.9 MiB 的文件里，包括不同棋形下各个落点的分数、怎么应对上一手的统计，以及用来判断每块地最后归谁的决策树和统计表。
 
@@ -296,7 +331,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 既然如此，那为啥不直接让第一代 NN AGI 帮我们手搓一个 Heuristic AGI 出来？如果这件事情可以 work 的话，那么接下来就可以直接用 code 迭代 code 了。
 
-**假如用神经网络造 AGI 是今天的最优解，有没有可能是因为我们手上还没有 AGI？**
+假如用神经网络造 AGI 是今天的最优解，有没有可能是因为我们手上还没有 AGI？
 
 ## 实验复现
 

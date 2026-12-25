@@ -182,7 +182,8 @@ li { margin: 8px 0; }
 .toc li { margin: 5px 0; line-height: 1.35; }
 .toc a { color: var(--ink); text-decoration: none; }
 .toc a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.toc-level-3 { padding-left: 1.25rem; font-size: 0.93em; }
+.toc-level-3, .toc-level-4 { padding-left: 1.25rem; font-size: 0.93em; }
+.toc-level-4 { padding-left: 2.5rem; }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   font-size: 0.88em;
@@ -264,7 +265,7 @@ article .back { font-family: system-ui, sans-serif; font-size: .85em; margin: 0 
   .page { box-shadow: none; padding: 0; }
   details::details-content { content-visibility: visible; }
   .table-scroll { overflow: visible; font-size: 11px; }
-  h2,h3 { break-after: avoid; }
+  h2,h3,h4 { break-after: avoid; }
   figure, tr, pre { break-inside: avoid; }
   pre { white-space: pre-wrap; }
 }
@@ -575,7 +576,7 @@ function followHash() {
 
 langs.forEach(lang => document.getElementById('lang-' + lang).addEventListener('click', () => {
   if (current === lang) return;
-  const offsets = key => [...document.querySelectorAll('#article-' + key + ' :is(h2,h3)')]
+  const offsets = key => [...document.querySelectorAll('#article-' + key + ' :is(h2,h3,h4)')]
     .map(h => ({top: h.getBoundingClientRect().top + scrollY - 80, id: h.id}));
   const sections = offsets(current);
   const i = sections.findLastIndex(s => s.top <= scrollY + 1);

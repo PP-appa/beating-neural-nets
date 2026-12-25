@@ -20,6 +20,7 @@ ARTICLE = (
     "evidence",
     "control",
     "imagenet",
+    "imagenet-policy",
     "go",
     "thoughts",
     "agi",
@@ -86,7 +87,7 @@ def render(md, language, guide):
     toc = doc.new_tag("ol")
     nav.append(toc)
     doc.h2.insert_before(nav)
-    sections = doc.find_all(["h2", "h3"])
+    sections = doc.find_all(["h2", "h3", "h4"])
     for slug, heading in zip(GUIDE if guide else ARTICLE, sections, strict=True):
         name = heading.get_text()
         ident = language + "-" + slug

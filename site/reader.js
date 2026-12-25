@@ -46,7 +46,7 @@ function followHash() {
 
 langs.forEach(lang => document.getElementById('lang-' + lang).addEventListener('click', () => {
   if (current === lang) return;
-  const offsets = key => [...document.querySelectorAll('#article-' + key + ' :is(h2,h3)')]
+  const offsets = key => [...document.querySelectorAll('#article-' + key + ' :is(h2,h3,h4)')]
     .map(h => ({top: h.getBoundingClientRect().top + scrollY - 80, id: h.id}));
   const sections = offsets(current);
   const i = sections.findLastIndex(s => s.top <= scrollY + 1);

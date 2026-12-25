@@ -52,9 +52,7 @@ Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in A
 
 Back then, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
-In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. **This time the average across 31 starts was 401,397.**
-
-On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. **53 wins, 2 ties, 2 losses.**
+In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 401,397. On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.
 
 <details markdown="1">
 <summary>Atari results</summary>
@@ -78,7 +76,7 @@ On the same 31 starts, a [policy that acts on every raw RGB frame](https://githu
 
 </details>
 
-For MuJoCo, I downloaded the [public NN checkpoints](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic/README.md#L137-L165) and ran both policies from the same 256 starting states on each task. Going by mean return across the 11 tasks, the heuristics had **7 wins, 1 tie and 3 losses.**
+For each MuJoCo task, I ran the strongest neural net I had and the heuristic from the same 256 starting states. Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.
 
 <details markdown="1">
 <summary>MuJoCo results</summary>
@@ -117,21 +115,58 @@ So where did that 65.994% come from?
 
 If you had to do ImageNet classification without neural nets, you could put a whole team to work figuring out how to extract features, how to represent an image, how to recognize the same object at different scales, and how to tell two very similar species apart.
 
-I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) classification. Get top-1 accuracy as high as possible. **No neural networks, pretrained features, or gradient descent** anywhere in the submitted program, from training through inference.
+I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) classification. Get top-1 accuracy as high as possible. No neural networks, pretrained features, or gradient descent anywhere in the submitted program, from training through inference.
 
-I hadn’t suggested an algorithm. To my surprise, both agents independently came back with **Fisher vectors**.
+I hadn’t suggested an algorithm. To my surprise, both agents independently came back with Fisher vectors.
 
 Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. What did the runner-up use?
 
 I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) too.
 
-ISI trained its linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra went with **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**.
+ISI trained its linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra went with [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf).
 
 The 65.994% I mentioned at the start came from a separate experiment. I took an earlier program Astra 6.3 had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
 
-How does the final 6.3 program recognize a picture? It resizes the photo to nine scales, measures how local patches differ from familiar patterns, and pools those differences into a Fisher vector. Given those vectors and the labels, ridge regression solves a linear system to get the weights for scoring 1,000 classes.
+#### What does Astra 6.3’s ImageNet policy look like?
 
-At inference time the program scores all 1,000 classes, then takes a second look at the top 25. For each candidate, it checks the scores of 512 related classes. Does that pattern look more like the times it got this class right, or the times it mistook something else for it? It adjusts the scores, then picks the top five from all 1,000.
+The inference code 6.3 wrote comes to 237 lines of Python. How does it recognize a Persian cat?
+
+It resizes the photo to nine different scales, works out colors and edge directions from the pixels, then measures how the patches differ from 992 common patterns learned from the training set. That turns a photo into 239,072 numbers, or one Fisher vector.
+
+A weighted sum of those numbers gives us the Persian cat score. Where do the weights come from? Give every Persian cat in the training set a 1 and everything else a 0. With ridge regression we can solve for the weights of all 1,000 classes at once. I’ve simplified both snippets below.
+
+```python
+# X holds features, Y labels
+# D sets the penalty
+W = solve(X.T @ X + D, X.T @ Y)
+scores = x @ W  # new photo x
+```
+
+We could take the top five and call it a day. But 6.3 came up with a neat heuristic for double-checking the top 25.
+
+Say Persian cat makes the top 25. If I cover up its score, can you still tell it’s a Persian cat just by looking at the scores of 512 other classes?
+
+Which 512? Take all the Persian cats in the training set and see which other classes score highest on average.
+
+```python
+# S holds training image scores
+other = {}
+for c in range(1000):
+    mask = Y[:, c] == 1
+    avg = S[mask].mean(0)
+    avg[c] = -float("inf")
+    _, other[c] = avg.topk(512)
+```
+
+I dumped the row for Persian cat. The first four entries were Angora rabbit, Pomeranian, Pekingese and hamster. I had to get to number five to find a cat.
+
+So if the picture looks a lot like a rabbit, should the Persian cat score go up or down?
+
+Suppose real Persian cats tend to score high on both rabbit and Pomeranian, while false alarms tend to score high on rabbit alone. Next time both scores are high, give Persian cat a boost. If only rabbit scores high, lower the Persian cat score.
+
+The program uses all 512 scores together to decide whether the pattern looks more like a real Persian cat or a past false alarm. After adjusting the top 25, it picks the top five out of all 1,000 classes.
+
+6.3 wrote the code for double-checking a prediction. The program learned from ImageNet that it helps to check for rabbits when you’re trying to spot a Persian cat.
 
 ![Patches from nine scales of a cat photo form a Fisher vector. Ridge scores 1,000 classes. Each of the top 25 gets a second look using 512 related scores, then the top five come from all 1,000 classes.](figures/imagenet-policy.webp)
 
@@ -157,7 +192,7 @@ Could Fisher + ridge be a trick that only works on ImageNet? I tried another ver
 
 Six months ago, I put “I cannot imagine” in writing. This time I’ll make a prediction you can hold me to.
 
-Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent.
+Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.758% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat neural nets on other vision tasks too.
 
 ### Beating the Teacher at Go in 2,000 Lines
 
@@ -177,13 +212,13 @@ Say the program keeps giving a move a low score in a certain shape. Every time i
 
 The player trains exclusively on its own games, without a neural net or gradient descent. What does 6.3, the author of the player, get to see?
 
-After each iteration I have the program play 32 games apiece against three opponents. **All 6.3 gets back from the outside world is three numbers, one win rate per opponent.** It never sees the moves from any of those 96 games. It takes those three numbers, goes back to its self-play records, and edits the code.
+After each iteration I have the program play 32 games apiece against three opponents. All 6.3 gets back from the outside world is three numbers, one win rate per opponent. It never sees the moves from any of those 96 games. It takes those three numbers, goes back to its self-play records, and edits the code.
 
 I gave Astra 6.2 the same prompt. Both ran for [300 iterations](results/go.csv). The blue and orange lines show how often the programs written by 6.3 and 6.2 beat Pachi. The dashed purple line is Astra 6.3 playing directly.
 
 ![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. Astra 6.3 playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 
-The 6.3 program played 36,000 games against itself. I picked the version to keep, switched 6.3 off, and played another 512 games against Pachi. **This time the program won 384. That’s 75%.**
+The 6.3 program played 36,000 games against itself. I picked the version to keep, switched 6.3 off, and played another 512 games against Pachi. This time the program won 384. That’s 75%.
 
 Including MCTS, the player is about 2,000 lines of C++. What it learned from self-play fits in a 34.9 MiB file. It stores move scores for different shapes, how to answer the previous move, and trees and tables for estimating who will own each point.
 
@@ -296,7 +331,7 @@ Earlier, when I was trying to work out whether Heuristic AGI was feasible, I ima
 
 So why not have the first neural AGI build us a Heuristic AGI from scratch? If that works, we can use code to improve code from then on.
 
-**If the best way to build AGI today is with neural networks, could that be because we don’t have AGI yet?**
+If the best way to build AGI today is with neural networks, could that be because we don’t have AGI yet?
 
 ## Reproducing the experiments
 
