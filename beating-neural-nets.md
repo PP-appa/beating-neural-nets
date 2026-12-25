@@ -265,7 +265,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 - RL 相当于在不断试错的过程中发现一些很有用的 rule，再把它们写进 policy 里面。
 - Distillation 相当于把大模型学到的 rule 教给小模型。如果有些 rule 小模型的结构本身就表达不出来，那么这部分误差怎么训也消不掉。
 
-更进一步，prompt、skills 和模型权重也可以统一起来看：比如我发现 Codex 在某个 rollout 里面做错了一件事情，于是我告诉它以后遇到这种情况应该怎么做。下一次它做对了。我可以每次都在 prompt 里面告诉它这件事情，也可以让它自己写到 AGENTS.md 里面，或者把这部分数据拿去做一次 RL fine-tuning。本质上我都给这个系统加了一条 rule，区别在于这条 rule 存在哪里，以及它是如何被执行的。
+比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里。
 
 按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
 

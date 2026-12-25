@@ -265,7 +265,7 @@ Now flip that around. If we think of an AGI as a program that knows all the rule
 - RL finds useful rules by trial and error and writes them into the policy.
 - Distillation teaches a smaller model the rules a larger model learned. If the smaller model’s architecture can’t express some of those rules, there’s an error you can’t train away.
 
-We can take this a step further and look at prompts, skills, and model weights the same way. Say I catch Codex doing something wrong during a rollout. I tell it what to do the next time it runs into the same situation. Next time it gets it right. I could put that instruction in every prompt, have Codex write it into AGENTS.md, or use the data from that interaction for a round of RL fine-tuning. In all three cases I’ve added a rule to the system. What changes is where the rule lives and how it gets executed.
+Say I want Codex to run the tests after every code change. I can put that rule in the prompt, write it into a skill, or use RL to train it into the model’s weights.
 
 If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 
