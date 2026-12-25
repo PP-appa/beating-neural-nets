@@ -28,25 +28,29 @@ Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for bo
 
 ## Heuristic Learning
 
-You show a computer a picture of a cat. It says “dog.” Now what?
+Suppose I’ve written a program that tells me whether there’s a cat in a photo.
 
-Gradient descent updates the weights. Heuristic Learning (HL) edits the code.
+I give it a picture of a cat. It misses the cat. I double the size of the photo and try again. This time it spots the cat.
 
-Who edits it? You or your coding agent. Next time the program gets one wrong, you do it again.
+Why don’t I have the program resize the photo and try a few different scales on its own?
+
+So I change a few lines of code and run it on a batch of photos to see if accuracy goes up. Then I look through the ones it still gets wrong and keep tinkering.
+
+The program that spots cats is the policy. Repeatedly editing its code based on feedback is what I call Heuristic Learning (HL). A human or a coding agent can do the editing.
 
 ## Why Neural Networks?
 
-“That’s a cat.”
+Now forget I told you that doubling the size of the photo did the trick.
 
-That photo and those three words are enough for one step of gradient descent.
+I show you the photo and tell you, “There’s a cat here. Your program missed it.”
 
-With HL, do you know which lines of code to change?
+Do you know which lines of code to change?
 
-It might take someone a second to recognize a cat and a lifetime to write a program that can do it.
+With a neural net, once we’ve picked an architecture and a loss function, that photo and the label “cat” are enough to compute a gradient for every weight.
 
-The beauty of training a neural net is that I only need to borrow that one second.
+Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write a program that can do the same thing, and they might spend a lifetime on it.
 
-That’s why I sometimes think neural nets are a workaround for the scarcity of human intelligence.
+Seen this way, neural networks are an extraordinarily economical way to use human intelligence. I sometimes think they’re a workaround for how scarce it is.
 
 But what if we lived in a parallel universe with an unlimited supply of human intelligence?
 
@@ -141,7 +145,7 @@ ISI trained its linear classifiers with a [passive-aggressive algorithm](https:/
 
 The 65.994% I mentioned at the start came from a separate experiment. I took an earlier program Astra 6.3 had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
 
-How does the final 6.3 program recognize a picture? It resizes the photo to nine scales, measures how local patches differ from familiar patterns, and pools those differences into a Fisher vector. Given those vectors and the labels, ridge regression solves a linear system to get the weights for scoring 1,000 classes.
+Remember that cat? The program 6.3 wrote really does look at the same photo at nine different scales. It measures how local patches at each scale differ from familiar patterns and pools those differences into a single Fisher vector. Given those vectors and the labels, ridge regression solves a linear system to get the weights for scoring 1,000 classes.
 
 At inference time the program scores all 1,000 classes, then takes a second look at the top 25. For each candidate, it checks the scores of 512 related classes. Does that pattern look more like the times it got this class right, or the times it mistook something else for it? It adjusts the scores, then picks the top five from all 1,000.
 
