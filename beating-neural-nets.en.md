@@ -196,11 +196,11 @@ In [AlphaGo Zero](https://www.nature.com/articles/nature24270), the neural net h
 
 What if we kept MCTS and self-play, took out just the neural net, and tried HL?
 
-The player 6.3 wrote scores moves with tables of local patterns and decision trees. To judge the position, it quickly plays out continuations for both sides and counts the area each controls. It remembers what it took all that searching to figure out. The next time, it’s a reflex. Say the program keeps giving a move a low score in a certain shape. Every time it actually reads out the position, though, it likes the move. So it uses its self-play records to bump up the score. The move it had to think so hard to find last time is now the first one it considers.
+The heuristic player 6.3 wrote scores moves with tables of local patterns and decision trees. To judge the position, it quickly plays out continuations for both sides and counts the area each controls. It remembers what it took all that searching to figure out. The next time, it’s a reflex. Say the program keeps giving a move a low score in a certain shape. Every time it actually reads out the position, though, it likes the move. So it uses its self-play records to bump up the score. The move it had to think so hard to find last time is now the first one it considers.
 
-The player trains exclusively on its own games, without a neural net or gradient descent. After each iteration I have the program play 32 games apiece against three opponents. The only external feedback 6.3 gets is its win rate against each opponent. It never sees the moves from any of those 96 games. With those three numbers, it goes back to its self-play records and edits the code.
+The heuristic player trains only on its own games, without a neural net or gradient descent. At the end of each round it plays 32 games apiece against Pachi 500, GNU Go 10 and KataGo S65M. All 6.3 gets back is one win rate per opponent. It never sees the moves from any of those 96 games. With those three numbers and the self-play records, 6.3 edits the code and decides which version to keep.
 
-I gave Astra 6.2 the same prompt. Both ran for [300 iterations](results/go.csv). The blue and orange lines show how often the programs written by 6.3 and 6.2 beat Pachi. The dashed purple line is Astra 6.3 playing directly.
+I gave Astra 6.2 the same prompt. Both ran for 300 iterations. Blue and orange show the win rates of the programs written by 6.3 and 6.2. The dashed purple line shows 6.3 playing directly.
 
 ![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. Astra 6.3 playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 
@@ -225,9 +225,7 @@ I went back to [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#e
 
 > It is bounded by what code can express, especially in complex perception and long-horizon generalization.
 
-Come to think of it, how did I get from “I can’t imagine a coding agent writing this” to “code can’t express this”?
-
-As far as I can tell, Python hasn’t gotten any more expressive in the last six months.
+Come to think of it, how did I get from “I can’t imagine a coding agent writing this” to “code can’t express this”? As far as I can tell, Python hasn’t gotten any more expressive in the last six months.
 
 On Atari and MuJoCo, when the environment was simple enough and the agent writing the policy made good use of the feedback, we could sometimes get to a perfect score in an hour just by iterating on the code.
 

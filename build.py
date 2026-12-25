@@ -62,6 +62,7 @@ PUBLIC = (
     "results/mujoco11.csv",
     "results/halfcheetah.csv",
     "results/go.csv",
+    "results/go-direct.csv",
     "cv/scores.csv",
     "results/torchvision.csv.gz",
     "vision/6.3/evaluation/classes.csv",
@@ -138,28 +139,44 @@ def render(md, language, guide):
             if path == DIAGRAM:
                 img.parent["class"] = "diagram"
             continue
-        slider = BeautifulSoup(
-            """
-        <figure class="go-figure"><div class="inspect" tabindex="0" role="slider"
-        aria-valuemin="0" aria-valuemax="300" aria-valuenow="100">
-        <output hidden><div><b></b><span>Astra 6.3 <strong></strong></span>
-        <span>Astra 6.2 <strong></strong></span></div><i></i><i></i></output></div></figure>
-        """,
-            "html.parser",
+        figure = BeautifulSoup(
+            (ROOT / "site/go-chart.html").read_text(), "html.parser"
         ).figure
-        slider.div["aria-label"] = (
-            "逐轮查看对 Pachi 的胜局数" if zh else "Pachi wins by iteration"
-        )
-        img.parent.replace_with(slider)
-        slider.insert(0, img)
-        note = doc.new_tag("p", attrs={"class": "go-chart-note"})
+        img.parent.replace_with(figure)
+        figure.insert(0, img)
+        note = figure.figcaption
         note.string = (
-            "在图上移动、轻触，或用方向键查看每轮 32 盘里赢了几盘。"
+            "浅色线是每轮 32 盘的胜率，粗线是最近 10 轮的均值。点对手名切换，点曲线看胜局数。"
             if zh
-            else "Hover, tap or use the arrow keys to see wins out of 32 games per iteration."
+            else "Faint lines show 32-game rounds. Bold lines average the last 10 rounds. Pick an opponent, then tap or hover for wins."
         )
-        slider.insert_after(note)
     return str(doc)
+
+
+def go_results():
+    with (ROOT / "results/go.csv").open() as f:
+        wins = {
+            (r["opponent"], r["author"], r["evaluation"], int(r["round"])): int(
+                r["wins"]
+            )
+            for r in csv.DictReader(f)
+        }
+    results = {}
+    with (ROOT / "results/go-direct.csv").open() as f:
+        for r in csv.DictReader(f):
+            opponent = r["opponent"]
+            series = []
+            for author in ("Astra 6.3", "Astra 6.2"):
+                series.append(
+                    {
+                        "wins": [
+                            wins[opponent, author, "development", n] for n in range(301)
+                        ],
+                        "test": wins[opponent, author, "held_out", 300],
+                    }
+                )
+            results[opponent] = {"direct": int(r["wins"]), "series": series}
+    return results
 
 
 def generate(dest, guide):
@@ -168,19 +185,6 @@ def generate(dest, guide):
     image = GO_CHART if guide else SHARE_CARD
     width, height = FIGURES[image]
     template = (folder / "template.html").read_text()
-    counts = []
-    if not guide:
-        with (ROOT / "results/go.csv").open() as f:
-            rows = list(csv.DictReader(f))
-        for v in ("6.3", "6.2"):
-            data = {
-                int(r["round"]): int(r["wins"])
-                for r in rows
-                if r["author"] == "Astra " + v
-                and r["evaluation"] == "development"
-                and r["opponent"] == "Pachi 500"
-            }
-            counts.append([data[n] for n in range(301)])
     values = {
         "TITLE": ("Reproducing the experiments · " if guide else "") + POST,
         "DESCRIPTION": (
@@ -198,7 +202,7 @@ def generate(dest, guide):
             else "A smiling piece of code punches AlexNet and kicks Deep RL in one move."
         ),
         "STYLE": (folder / "style.css").read_text(),
-        "ROUNDS": json.dumps(counts, separators=(",", ":")),
+        "ROUNDS": json.dumps({} if guide else go_results(), separators=(",", ":")),
         "SCRIPT": (folder / "reader.js").read_text()
         + ("" if guide else (folder / "chart.js").read_text()),
     }

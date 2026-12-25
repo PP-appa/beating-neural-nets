@@ -147,7 +147,7 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 | Astra 6.2 | [1,536 盘](go/6.2/cold.csv.gz) | [1,536 盘](go/6.2/endpoint.csv.gz) |
 | Astra 6.3 | [1,536 盘](go/6.3/cold.csv.gz) | [1,536 盘](go/6.3/endpoint.csv.gz) |
 
-开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。右侧菱形来自另外 512 盘测试。裸下的 6/32 是独立对照，保留的是汇总数字。
+开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。[Astra 6.3 裸下](results/go-direct.csv)对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。
 
 把 [Pachi](https://pachi.or.cz/) 12.90 无 DCNN 版及其数据文件、[GNU Go](https://www.gnu.org/software/gnugo/) 3.8 或 [KataGo](https://github.com/lightvector/KataGo) 1.18.1 安装好，确保相应命令在 PATH 中。KataGo 用 [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) 和 `go/kata.cfg`。原文件校验值见 `go/opponents.sha256`。默认下两盘，交换黑白。
 

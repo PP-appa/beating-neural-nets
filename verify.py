@@ -102,6 +102,12 @@ def vision():
 def go():
     summary = {}
     peers = {"Pachi 500": "pachi", "GNU Go 10": "gnu", "KataGo S65M": "kata"}
+    direct = list(rows("results/go-direct.csv"))
+    assert Counter(r["opponent"] for r in direct) == Counter(peers.keys())
+    for r in direct:
+        assert (
+            r["author"] == "Astra 6.3" and 0 <= int(r["wins"]) <= int(r["games"]) == 32
+        )
     for r in rows("results/go.csv"):
         key = (
             r["author"].split()[-1],

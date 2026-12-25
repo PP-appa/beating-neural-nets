@@ -147,7 +147,7 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 | Astra 6.2 | [1,536 games](go/6.2/cold.csv.gz) | [1,536 games](go/6.2/endpoint.csv.gz) |
 | Astra 6.3 | [1,536 games](go/6.3/cold.csv.gz) | [1,536 games](go/6.3/endpoint.csv.gz) |
 
-Each development round used 32 games against each opponent. The coding agent received only the three win rates. Faint lines show individual rounds. Solid lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. The separate 6/32 direct-play result is available as an aggregate.
+Each development round used 32 games against each opponent. The coding agent received only the three win rates. Faint lines show individual rounds. Solid lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. [Astra 6.3 playing directly](results/go-direct.csv) won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.
 
 Install the desired engine on PATH. Use [Pachi](https://pachi.or.cz/) 12.90 without DCNN and with its data files, [GNU Go](https://www.gnu.org/software/gnugo/) 3.8, or [KataGo](https://github.com/lightvector/KataGo) 1.18.1 with [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) and `go/kata.cfg`. Reference hashes are in `go/opponents.sha256`. Each pair swaps colors.
 
