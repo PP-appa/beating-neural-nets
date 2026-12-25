@@ -265,15 +265,13 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 - RL 相当于在不断试错的过程中发现一些很有用的 rule，再把它们写进 policy 里面。
 - Distillation 相当于把大模型学到的 rule 教给小模型。如果有些 rule 小模型的结构本身就表达不出来，那么这部分误差怎么训也消不掉。
 
-更进一步，prompt、skills 和模型权重也可以统一起来看：比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里。
+更进一步，prompt、skills 和模型权重也可以统一起来看：比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里，他们的执行效果应该是一样的。
 
 按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
 
 ### Robotics
 
-半年前我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6) 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。
-
-现在想想，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？
+半年前我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6) 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。现在想想，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？
 
 机器人可以用 HL 动态生成代码策略来解决问题。如果下次遇到相同的问题，就复用之前的解法，相当于有了一个 cache，可以节约智能。
 
