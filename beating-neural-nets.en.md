@@ -12,21 +12,17 @@ Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/le
 
 Six months later, Astra 6.3 wrote it.
 
-It got 65.994% top-1 accuracy on ImageNet, ahead of TorchVision’s AlexNet at 56.522% and less than four percentage points shy of ResNet-18 at 69.758%. The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
+It got 65.994% top-1 accuracy on ImageNet, ahead of AlexNet at 56.522% and less than four percentage points shy of ResNet-18 at 69.758%. The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
 
-What had I measured six months ago? The limits of Heuristic Learning (HL), or the limits of the coding agents I had at the time?
+What had I measured six months ago? The limits of Heuristic Learning (HL), or the limits of the coding agents I had at the time? For that matter, do we need neural networks to build artificial general intelligence (AGI)?
 
-For that matter, do we need neural networks to build artificial general intelligence (AGI)?
+My guess is that neural networks may just be a stepping stone to AGI. Once we’ve built our first AGI with neural nets, I think we can have it use Heuristic Learning to build a Heuristic AGI that doesn’t rely on neural nets at all.
 
-My guess is that neural networks may just be a stepping stone to AGI.
+Sounds a bit far-fetched. We can’t do that yet, but we can already get Astra 6.3 to write an ImageNet classifier that handily beats AlexNet without using neural nets or gradient descent.
 
-Once we’ve built our first AGI with neural nets, I think we can have it use Heuristic Learning to build a second AGI that doesn’t rely on neural nets at all.
+Astra 6.2 and Astra 6.3 wrote all the code for the experiments below. I used the max setting for both.
 
-Sounds a bit far-fetched. But replace the first AGI with Astra 6.3 and the second with an ImageNet classifier, and you’ve got the setup for Experiment 2.
-
-Astra 6.2 and Astra 6.3 wrote the experiment code. I used the max setting for both.
-
-## Heuristic Learning
+## [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en)
 
 Say I asked you to write a program to play [Breakout](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout). Where would you start?
 
@@ -40,21 +36,21 @@ I sometimes think neural networks are a workaround for the scarcity of human int
 
 Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write a program that can do the same thing, and they might spend a lifetime on it.
 
-Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent.
+Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent. The idea is to get the job done with as little human intervention as possible.
 
-But what if we lived in a parallel universe with an unlimited supply of human intelligence?
+But what if we lived in a parallel universe with an unlimited supply of human intelligence? I could get a million photos labeled by asking a million people for a second apiece. Or I could ask each of those million people to spend a lifetime figuring out how to write that program, each from a different angle. The first is how we train neural nets. The second is HL.
 
-I could ask a million people to spend a second each labeling a photo. That gets me a million labeled photos. Or I could ask those same million people to spend their lives figuring out how to write that program. They could try a million different approaches.
-
-I don’t have a million research scientists at my disposal yet. But it’s pretty easy to open a few more Codex sessions.
+I don’t have a million research scientists at my disposal yet. But it’s pretty easy to open a few more Codex sessions. I expect the intelligence I get from Codex to grow exponentially and the cost of HL to fall just as fast. Eventually, I think we’ll be able to use HL to write a Heuristic AGI that dispenses with neural nets altogether.
 
 ## Some Evidence
+
+Six months ago in LBG, I picked two examples to illustrate the limits of Heuristic Learning. I spent ages on Montezuma’s Revenge and topped out at 400. On ImageNet, I didn’t even know where to start. Six months later, I decided to try again.
 
 ### Beating Deep RL on Atari and MuJoCo
 
 Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in AI.
 
-Six months ago, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all [104 Atari games](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
+Back then, I was grinding through these tasks one at a time with GPT-5.4. This time I had Astra 6.3 tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
 In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. **This time the average across 31 starts was 401,397.**
 

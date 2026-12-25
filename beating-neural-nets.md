@@ -12,27 +12,23 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 半年后，Astra 6.3 写出来了。
 
-ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
+ImageNet Top-1 65.994%，超过了 AlexNet 的 56.522%，离 ResNet-18 的 69.758% 还差不到 4 个百分点。这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
 
-这让我开始怀疑，半年前我测到的究竟是 Heuristic Learning 的上限，还是当时 coding agent 的上限？
+这让我开始怀疑，半年前我测到的究竟是 Heuristic Learning 的上限，还是当时 coding agent 的上限？更进一步，神经网络真的是构成通用人工智能（AGI）的必要条件吗？
 
-更进一步，神经网络真的是构成通用人工智能（AGI）的必要条件吗？
+我觉得神经网络可能只是实现通用人工智能的一个中间态。假如我们有了第一代 NN AGI，那么我们完全可以让它通过 Heuristic Learning，手搓一个不依赖任何神经网络的 Heuristic AGI 出来。
 
-我觉得神经网络可能只是实现通用人工智能的一个中间态。
+听起来有点天方夜谭。虽然今天还不能用这么做，但是现在其实已经可以用 Astra 6.3 手搓一个 ImageNet 分类器，不用任何神经网络和梯度下降就可以暴打 AlexNet。
 
-假如我们有了第一代 NN AGI，那么我们完全可以让它通过 Heuristic Learning，手搓一个不依赖任何神经网络的 AGI 出来。
+以下实验代码均由 Astra 6.2 和 Astra 6.3 生成，均用 max 档。
 
-听起来有点天方夜谭。不过，把第一个 AGI 换成 Astra 6.3，第二个 AGI 换成 ImageNet 分类器，就是下面要讲的第二个实验。
+## [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)
 
-本文的实验代码均由 Astra 6.2 和 Astra 6.3 生成，两个模型都用的是 max 档。
-
-## Heuristic Learning
-
-比如让你写个程序玩[打砖块](https://trinkle23897.github.io/learning-beyond-gradients/#zh-breakout)，你会怎么写？
+比如让你写个程序玩[打砖块游戏](https://trinkle23897.github.io/learning-beyond-gradients/#zh-breakout)，你会怎么写？
 
 一个简单的策略是先让挡板追着球跑。然后玩两把发现不对：球都撞墙弹回来了，为啥还追它？不如算算它会落在哪儿，提前过去等着。于是改了几行代码，又玩了两把。
 
-接球的办法就是 policy，整个过程就叫 Heuristic Learning（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新就是由任何形式的智能提供反馈，把 policy 本身的代码直接改了。
+接球的办法就是 policy，整个过程就叫 Heuristic Learning（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新就是由任何形式的智能提供反馈，直接把 policy 本身的代码改了。
 
 ## Why Neural Networks?
 
@@ -40,21 +36,21 @@ ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 Res
 
 让一个人判断一张照片里有没有猫，可能只需要一秒钟。让他写一个能认猫的程序，可能够他研究一辈子。
 
-神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。
+神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。整个过程是以最小化人类操作数为目的，达成目标。
 
-但是假如我们生活在一个拥有无限人类智力的平行宇宙呢？
+但是假如我们生活在一个拥有无限人类智力的平行宇宙呢？我既可以找 100 万个人，每人花一秒钟，帮我标注 100 万张图片；也可以让这 100 万个人每人花一辈子，从不同的角度研究怎么把这个程序写出来。前者是 NN 的路径，后者是 HL 的路径。
 
-我可以找 100 万个人，每人花一秒钟，帮我标注 100 万张图片。我也可以让这 100 万个人每人花一辈子，从不同的角度研究怎么把这个程序写出来。
-
-我现在还没有 100 万个 research scientist 可以用。不过多开几个 Codex 会话倒是挺容易的。
+我现在还没有 100 万个 research scientist 可以用。不过多开几个 Codex 会话倒是挺容易的，并且随着时间的推移，Codex提供的智能水平会不断指数上升，也就意味着 HL 的成本会指数下降，直到有一天 HL 可以彻底替代 NN 写出来一个 Heuristic AGI。
 
 ## Some Evidence
+
+半年前我在 LBG 里专门举了两个例子来说明 Heuristic Learning 的局限性：一个是 Montezuma’s Revenge，折腾了半天，最高打了 400 分；另一个是 ImageNet，我连怎么下手都没想出来。半年过去了，我决定再试一次。
 
 ### Beating Deep RL on Atari and MuJoCo
 
 用 [DQN](https://arxiv.org/abs/1312.5602) 玩 Atari 游戏是一项划时代的工作。
 
-半年前，我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/tree/6f31905b4a781fb223c17b8419d888c30effacb5/envpool/atari)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
+之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
 我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分。**这次换了 31 种开局，平均打了 401,397 分。**
 
