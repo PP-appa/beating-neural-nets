@@ -34,6 +34,20 @@ You might have the paddle chase the ball. A couple of games in, you’d notice s
 
 The way you decide where to move the paddle is your policy. That whole process is Heuristic Learning. With gradient descent, each update changes the weights of a neural network. With HL, someone or something intelligent looks at the feedback and edits the policy’s code directly.
 
+## Why Neural Networks?
+
+I sometimes think neural networks are a workaround for the scarcity of human intelligence.
+
+Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write a program that can do the same thing, and they might spend a lifetime on it.
+
+Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent.
+
+But what if we lived in a parallel universe with an unlimited supply of human intelligence?
+
+I could ask a million people to spend a second each labeling a photo. That gets me a million labeled photos. Or I could ask those same million people to spend their lives figuring out how to write that program. They could try a million different approaches.
+
+I don’t have a million research scientists at my disposal yet. But it’s pretty easy to open a few more Codex sessions.
+
 ## Some Evidence
 
 ### Beating Deep RL on Atari and MuJoCo
@@ -105,13 +119,17 @@ At least I’d managed to score 400 points on Montezuma’s Revenge six months a
 
 So where did that 65.994% come from?
 
-Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. What did the runner-up use?
-
-I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x).
+If you had to do ImageNet classification without neural nets, you could put a whole team to work figuring out how to extract features, how to represent an image, how to recognize the same object at different scales, and how to tell two very similar species apart.
 
 I opened a fresh session with each of Astra 6.2 and Astra 6.3. Start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) classification. Get top-1 accuracy as high as possible. **No neural networks, pretrained features, or gradient descent** anywhere in the submitted program, from training through inference.
 
-I hadn’t suggested an algorithm. Both agents independently came back with **Fisher vectors** too. ISI trained its linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra went with **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**.
+I hadn’t suggested an algorithm. To my surprise, both agents independently came back with **Fisher vectors**.
+
+Everybody remembers that [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) won ImageNet in 2012. What did the runner-up use?
+
+I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI, the runner-up in classification, used [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) too.
+
+ISI trained its linear classifiers with a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). Both versions of Astra went with **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**.
 
 The 65.994% I mentioned at the start came from a separate experiment. I took an earlier program Astra 6.3 had written and ran two rounds of selection. Each round, I opened four fresh sessions and had each one revise the same code. Whichever version got the highest top-1 on 16,000 development images went into the next round. I retrained the winner on the full training set and scored it on the official validation set.
 
@@ -190,7 +208,9 @@ I went back to [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#e
 
 > It is bounded by what code can express, especially in complex perception and long-horizon generalization.
 
-In retrospect, ImageNet was a pretty bad example to use for that argument. As far as I can tell, Python hasn’t gotten any more expressive in the last six months. We had Fisher vectors and ridge regression six months ago, too.
+Come to think of it, how did I get from “I can’t imagine a coding agent writing this” to “code can’t express this”?
+
+As far as I can tell, Python hasn’t gotten any more expressive in the last six months.
 
 On Atari and MuJoCo, when the environment was simple enough and the agent writing the policy made good use of the feedback, we could sometimes get to a perfect score in an hour just by iterating on the code.
 
@@ -202,17 +222,13 @@ So how far can Heuristic Learning go?
 
 ### Heuristic AGI
 
-LLMs might be a workaround for the scarcity of human intelligence.
+Back to that parallel universe.
 
-Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write down how they recognized the cat, in code. That could keep them busy for the rest of their life.
+If I really had a million research scientists at my disposal, why would I stop at getting a computer to recognize cats?
 
-Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent.
+Could I just ask them to figure out how to build AGI?
 
-Take ImageNet classification. Without neural nets, you could have a whole bunch of people working on how to extract features, how to represent an image, how to recognize the same object at different scales, or how to tell two very similar species apart. These days, more data and compute go a long way toward solving those problems.
-
-But what if we lived in a parallel universe with an unlimited supply of human intelligence?
-
-People in that universe could spend as much intelligence as they wanted searching the discrete space of programs, testing, modifying, and combining different ways to solve a problem. Take a problem someone could spend a lifetime on without figuring it out. You could have hundreds of millions of people trying different approaches to it at the same time.
+People in that universe could spend as much intelligence as they wanted searching the discrete space of programs, testing, modifying, and combining different ways to solve a problem.
 
 I think there’s a good chance people in that universe would build an enormous expert system from scratch and get to AGI without using a single neural network. Let’s call it Heuristic AGI.
 

@@ -16,6 +16,7 @@ URL = "https://trinkle23897.github.io/beating-neural-nets/"
 POST = "Beating Neural Nets with Code"
 ARTICLE = (
     "hl",
+    "why-nn",
     "evidence",
     "control",
     "imagenet",

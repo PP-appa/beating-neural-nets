@@ -34,6 +34,20 @@ ImageNet Top-1 65.994%，超过了 TorchVision 版 AlexNet 的 56.522%，离 Res
 
 接球的办法就是 policy，整个过程就叫 Heuristic Learning（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新就是由任何形式的智能提供反馈，把 policy 本身的代码直接改了。
 
+## Why Neural Networks?
+
+我觉得 NN 可能是人类智力稀缺条件下的一个 workaround。
+
+让一个人判断一张照片里有没有猫，可能只需要一秒钟。让他写一个能认猫的程序，可能够他研究一辈子。
+
+神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。
+
+但是假如我们生活在一个拥有无限人类智力的平行宇宙呢？
+
+我可以找 100 万个人，每人花一秒钟，帮我标注 100 万张图片。我也可以让这 100 万个人每人花一辈子，从不同的角度研究怎么把这个程序写出来。
+
+我现在还没有 100 万个 research scientist 可以用。不过多开几个 Codex 会话倒是挺容易的。
+
 ## Some Evidence
 
 ### Beating Deep RL on Atari and MuJoCo
@@ -105,13 +119,17 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 那么，开头的 65.994% 是怎么来的？
 
-大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。那年的第二名用的是什么？
-
-我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 用的是 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x)。
+假如不用 NN 做 ImageNet 分类，可能有一堆人需要去研究怎么提取特征，怎么表示一张图片，怎么处理不同尺度下的同一个物体，怎么区分长得很像的两个物种。
 
 这次我给 Astra 6.2 和 Astra 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都**不用 NN、预训练特征或梯度下降**。
 
-我没指定算法。两边各自做了一遍，居然也都选了 **Fisher Vector**。当年 ISI 用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，两版 Astra 都用了 **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**。
+我没指定算法。两边各自做了一遍，居然都选了 **Fisher Vector**。
+
+大家都记得 2012 年 ImageNet 的冠军是 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。那年的第二名用的是什么？
+
+我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)，分类亚军 ISI 用的也是 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x)。
+
+当年 ISI 用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html)训练线性分类器，两版 Astra 都用了 **[ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf)**。
 
 开头的 65.994% 来自另一组实验。我拿 6.3 早先写的代码做了两轮四选一，每轮开 4 个新会话，各改一版。哪版在 16,000 张开发图上的 Top-1 最高，下一轮就接着改哪版。最后用全部训练图重新训练，再测官方验证集。
 
@@ -190,7 +208,9 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 > 它受制于代码的表达能力，比如复杂感知和长程泛化。
 
-现在看来，至少拿 ImageNet 来论证这件事情是有问题的。这半年 Python 的表达能力好像并没有什么变化，Fisher Vector 和 ridge regression 半年前也都有了。
+仔细想想，我当时怎么拿一个 coding agent 写不出来的例子，去论证 code 的表达能力有问题呢？
+
+这半年 Python 的表达能力好像并没有什么变化。
 
 Atari 和 MuJoCo 的实验告诉我们，如果 env 足够简单，外部智能提供的反馈足够有效，我们甚至可以在一个小时内用代码迭代出一个拿满分的 policy。
 
@@ -202,17 +222,13 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 ### Heuristic AGI
 
-LLM 可能是人类智力稀缺条件下的 workaround。
+回到前面那个平行宇宙。
 
-让一个人判断一张照片里有没有猫，可能只需要一秒钟。让他把自己怎么认出猫的写成程序，可能够他研究一辈子。
+假如我真的有 100 万个 research scientist 可以用，我为啥只让他们研究怎么认猫？
 
-神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。
+我能不能直接让他们研究怎么造 AGI？
 
-比如要做 ImageNet 分类，假如没有 NN，可能有一堆人需要去研究怎么提取特征，怎么表示一张图片，怎么处理不同尺度下的同一个物体，怎么区分长得很像的两个物种。现在这些问题很大程度上都可以通过增加数据量和计算量来解决。
-
-但是假如我们生活在一个拥有无限人类智力的平行宇宙呢？
-
-这个宇宙里的人可以投入任意多的智能，直接在程序构成的离散空间里搜索、验证、修改、组合各种解决问题的方法。一个人研究一辈子也没研究明白的问题，可以同时有几亿个人从不同的角度去尝试解决。
+这个宇宙里的人可以投入任意多的智能，直接在程序构成的离散空间里搜索、验证、修改、组合各种解决问题的方法。
 
 我觉得在这样的一个平行宇宙里，他们很有可能真的会从 0 开始手搓一个巨大无比的专家系统，实现一个完全不依赖 NN 的 AGI。姑且把它叫做 Heuristic AGI。
 
