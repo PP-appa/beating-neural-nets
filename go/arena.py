@@ -15,6 +15,8 @@ IDS = dict(
     pachi=["Pachi", "12.90 (no dcnn)"],
     kata=["KataGo", "1.18.1+b6c96-s65M"],
     gnu=["GNU Go", "3.8"],
+    lz43=["Leela Zero", "0.17"],
+    lz57=["Leela Zero", "0.17"],
     own=["Skill19", "1"],
 )
 RULES = dict(
@@ -132,12 +134,15 @@ def play(peer, seed, side, slot, cmds, cap):
                 tick = time.perf_counter()
                 v = es[i].ask("genmove " + color)
                 row["seconds"][i] += time.perf_counter() - tick
+                if i and peer in ("lz43", "lz57") and v.lower() == "resign":
+                    row.update(agreement="resign", result="win")
+                    break
                 a = action(v)
                 b.play(a)
                 row["moves"].append(a)
                 stage = "own" if i else peer
                 es[1 - i].ask(f"play {color} {v}")
-            if b.passes < 2:
+            if b.passes < 2 and row["agreement"] != "resign":
                 raise ValueError("move limit")
             stage = "score"
             n, t, c, m = es[0].ask("stats").split()
@@ -145,6 +150,8 @@ def play(peer, seed, side, slot, cmds, cap):
                 int(n) == (b.ply + (side == "B")) // 2 and 0 <= int(t) <= int(n) * cap
             )
             row.update(trials=int(t), cpu=float(c), max_cpu=float(m))
+            if row["agreement"] == "resign":
+                return row
             row["scores"] = [e.ask("final_score") for e in es]
             row.update(judge(row, b))
             if row["agreement"] != "exact":

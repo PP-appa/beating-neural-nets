@@ -223,6 +223,10 @@ How about the other opponents? Once the selections were final, I tested the firs
 | 6.3 Astra · Initial | 0.2% (1/512) | 0.6% (3/512) | 0.2% (1/512) |
 | 6.3 Astra · Selected | **75.0%** (384/512) | **54.5%** (279/512) | **12.5%** (64/512) |
 
+What does that work out to in Elo? I used two versions of [Leela Zero](https://github.com/leela-zero/leela-zero) to [rate the three opponents](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-elo), then worked backward from the win rates. Across all three, 6.3 Astra scored about 920 Elo playing directly. The program it wrote scored about 1,290 on the held-out test.
+
+![Estimated Elo over 300 iterations of 19×19 Go. The blue and orange lines show the programs written by 6.3 and 6.2 Astra. The dashed purple line is 6.3 Astra playing directly. Gray dashed lines mark the five opponents’ ratings.](figures/go19-elo.png)
+
 I bet that with the next model running HL from scratch, we’ll get a player with much higher win rates against all three opponents in fewer than 300 iterations, maybe even a 5000 Elo player.
 
 ## Some Thoughts
@@ -298,6 +302,8 @@ My biggest problem with using neural nets for RSI is how long each iteration tak
 
 With a Heuristic AGI, in principle I could look at the code that handles the problem, fix the part that’s wrong, and run a regression test. Sometimes that whole iteration might take a few seconds. It could also support continual learning without catastrophic forgetting. I’d change just the behavior I wanted to fix and use tests to check that everything else still worked as before.
 
+If I could formalize how a Heuristic AGI behaves, I could explain why it did something and check whether it followed the rules I gave it, which should make it easier to align.
+
 Of course, we might stick with neural nets all the way. Start with a simple [Transformer](https://arxiv.org/abs/1706.03762) and keep doing architecture search. The architecture gets more complex and more efficient at extracting rules from data. Maybe the architecture itself eventually encodes so many rules that the thing works at random initialization, with no training at all. Haven’t we just built one enormous Heuristic AGI by hand?
 
 ![A coding agent waters a tree that grows code. Can the code pick up a watering can and grow the next tree?](figures/code-grows-code.webp)
@@ -320,7 +326,7 @@ These are my personal views. They do not represent my employer’s position. Thi
 
 Many of the ideas here grew out of everyday conversations with [Siping Wang](https://github.com/wangsiping97). Thank you, Siping.
 
-Thanks to [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Tairan He](https://tairanhe.com/), [Cheng Lu](https://luchengthu.github.io/), and [Jiashuo Liu](https://ljsthu.github.io/) for the feedback.
+Thanks to [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Tairan He](https://tairanhe.com/), [Cheng Lu](https://luchengthu.github.io/), [Jiashuo Liu](https://ljsthu.github.io/), and [Zhezheng Luo](https://www.linkedin.com/in/zhezheng-luo-707394231) for the feedback.
 
 ## Citation
 

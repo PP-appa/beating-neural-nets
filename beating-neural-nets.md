@@ -223,6 +223,10 @@ Heuristic 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降，只
 | 6.3 Astra · 首版 | 0.2%（1/512） | 0.6%（3/512） | 0.2%（1/512） |
 | 6.3 Astra · 终版 | **75.0%**（384/512） | **54.5%**（279/512） | **12.5%**（64/512） |
 
+这大概是多少 Elo？我拿两档 [Leela Zero](https://github.com/leela-zero/leela-zero) 给这三个对手[估了个分](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-elo)，再用胜率倒推。按这三个对手的战绩算，6.3 Astra 裸下大概 920 分，它写的棋手大概 1,290 分。
+
+![十九路围棋 300 轮的 Elo 曲线。蓝线和橙线分别是 6.3 和 6.2 Astra 写的棋手，紫红虚线是 6.3 Astra 裸下，灰色虚线是五个对手的 Elo。](figures/go19-elo.png)
+
 我猜换成下一代模型，用 HL 从 0 开始训，应该用不了 300 轮就能把对这三个对手的胜率再往上提一大截，搞不好 Elo 能直接上 5000。
 
 ## Some Thoughts
@@ -298,6 +302,8 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 如果是一个 Heuristic AGI，理论上我可以直接去看解决这个问题的代码是怎么写的，哪里写得不对就改哪里，跑一下 regression test，可能几秒钟就完成了一次迭代。并且它还支持 continual learning，因为只需要修改特定的行为，其他无关行为可以使用 test 来确保依然保持不变，不会发生灾难性遗忘。
 
+假如能把 Heuristic AGI 的行为 formalize，我既能解释它为啥这么做，也能验证它有没有遵守我定的 rule，align 起来应该也容易不少。
+
 当然也有可能我们一直沿着 NN 这条路做下去。从一个很简单的 [Transformer](https://arxiv.org/abs/1706.03762) 开始，不断做 architecture search，结构越来越复杂，从数据里提取 rule 的效率越来越高。说不定到最后，光是结构本身就包含了足够多的 rule，连训练都省了，随机初始化就能 work。这不也相当于手搓了一个巨大的 Heuristic AGI 吗？
 
 ![coding agent 浇出一棵长代码的树。树上长出来的 code，能不能也拿起水壶，浇出下一棵树？](figures/code-grows-code.webp)
@@ -320,7 +326,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 感谢 [Siping Wang](https://github.com/wangsiping97)，本文的很多灵感都来自我们平时的讨论。
 
-感谢 [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Tairan He](https://tairanhe.com/)、[Cheng Lu](https://luchengthu.github.io/) 和 [Jiashuo Liu](https://ljsthu.github.io/) 的反馈。
+感谢 [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Tairan He](https://tairanhe.com/)、[Cheng Lu](https://luchengthu.github.io/)、[Jiashuo Liu](https://ljsthu.github.io/) 和 [Zhezheng Luo](https://www.linkedin.com/in/zhezheng-luo-707394231) 的反馈。
 
 ## 引用
 

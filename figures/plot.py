@@ -280,3 +280,101 @@ def plot(name, all_ops=False):
 
 plot("go19-pachi")
 plot("all-opponents", all_ops=True)
+
+
+def plot_elo():
+    with (D.parent / "results/go-elo.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    ratings = {
+        (r["opponent"], r["author"], r["evaluation"], r["round"]): float(
+            r["elo"] or "nan"
+        )
+        for r in rows
+    }
+    opponents = {
+        row["opponent"]: int(row["opponent_elo"])
+        for row in rows
+        if row["evaluation"] in ("calibration", "direct") and row["opponent_elo"]
+    }
+    fig = plt.figure(figsize=(10, 6.35), facecolor="white")
+    ax = fig.add_axes([0.104, 0.225, 0.672, 0.548])
+    ax.set(
+        xlim=(0, 300),
+        ylim=(0, 2000),
+        xticks=range(0, 301, 50),
+        yticks=range(0, 2001, 400),
+    )
+    ax.tick_params(labelsize=11.7, length=0, pad=6)
+    ax.set_ylabel("Estimated Elo", fontsize=12.8, labelpad=7)
+    ax.set_xlabel("Iteration", fontsize=12.8)
+    ax.grid(color=light, linewidth=0.7)
+    for name, score in opponents.items():
+        ax.axhline(score, color=muted, alpha=0.75, lw=1, ls=(0, (3, 3)))
+        # Stagger the two closest labels without moving the reference lines.
+        y = score + {"Pachi 500": 44, "GNU Go 10": -44}.get(name, 0)
+        ax.text(
+            306,
+            y,
+            name.replace("Leela Zero", "Leela"),
+            va="center",
+            color=muted,
+            size=11.3,
+        )
+        ax.text(
+            386,
+            y,
+            f"{score:,}",
+            ha="right",
+            va="center",
+            weight="bold",
+            color=muted,
+            size=11.3,
+        )
+    fig.text(
+        0.043,
+        0.927,
+        "19×19 Go against Pachi, GNU Go and KataGo",
+        size=18.5,
+        weight="bold",
+    )
+    for player, c in zip(("6.3 Astra", "6.2 Astra"), tints):
+        y = [ratings["All three", player, "trailing_10", str(t)] for t in range(301)]
+        ax.plot(range(301), y, c=c, lw=2.4, label=f"{player} policy", zorder=3)
+    direct = ratings["All three", "6.3 Astra", "direct", ""]
+    ax.axhline(
+        direct,
+        color=base,
+        lw=1.8,
+        ls=(0, (4, 2.65)),
+        label=f"6.3 Astra direct ({direct:.0f})",
+    )
+    fig.legend(
+        loc="center left",
+        bbox_to_anchor=(0.04, 0.85),
+        ncol=3,
+        fontsize=12.5,
+        borderaxespad=0,
+    )
+    fig.text(
+        0.043,
+        0.083,
+        "Lines use the last 10 iterations. Gray dashed lines mark opponents’ ratings.",
+        color=muted,
+        size=11.6,
+    )
+    lz = [
+        ratings["Leela Zero", player, "supplemental", ""]
+        for player in ("6.3 Astra", "6.2 Astra")
+    ]
+    fig.text(
+        0.043,
+        0.038,
+        f"Separate test against Leela Zero (128 games each)     6.3 Astra   {lz[0]:,.0f}     ·     6.2 Astra   {lz[1]:,.0f}",
+        color=muted,
+        size=11.6,
+    )
+    fig.savefig(D / "go19-elo.png", dpi=220, facecolor="white")
+    plt.close(fig)
+
+
+plot_elo()

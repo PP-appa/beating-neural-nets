@@ -391,7 +391,7 @@ button.switch-language {
 }
 .inspect:focus-visible { outline-offset: 4px; }
 .inspect svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.inspect :is(polyline,line) {
+.inspect :is(path,line) {
   stroke: currentColor;
   vector-effect: non-scaling-stroke;
   stroke-width: 3;
@@ -405,7 +405,7 @@ button.switch-language {
 .go-y { position: absolute; inset: 0 100% 0 0; }
 .go-y span { right: 10px; transform: translateY(50%); }
 .go-x span { top: calc(100% + 5px); transform: translateX(-50%); }
-.go-figure output { position: absolute; pointer-events: none; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+.go-figure output { position: absolute; left: var(--progress); pointer-events: none; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
 .go-figure output > div {
   position: absolute;
   left: 10px;
@@ -428,8 +428,27 @@ button.switch-language {
 .go-test span::before { content: "◆"; margin-right: 6px; }
 .go-test strong { color: inherit; font-size: 18px; margin: 0 5px; }
 .go-test small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.go-figure[data-metric="elo"] .go-plot { margin-right: 125px; }
+.go-figure[data-metric="elo"] .inspect { min-height: 280px; }
+.go-figure[data-metric="elo"] svg { position: relative; }
+.go-ref { position: absolute; width: 100%; color: var(--muted); pointer-events: none; }
+.go-ref::before { content: ""; display: block; border-top: 1px dashed; opacity: .65; }
+.go-ref span { position: absolute; top: 0; left: calc(100% + 10px); width: 117px; transform: translateY(-50%); display: flex; justify-content: space-between; white-space: nowrap; font-size: 13px; }
+.go-ref b { font-weight: 600; }
+.go-ref.active { color: var(--ink); font-weight: 600; }
+.go-ref.active::before { opacity: 1; }
+/* Pachi and GNU Go differ by only 53 Elo. Leave each line at the measured level. */
+.go-ref[title="Pachi 500"] span { margin-top: -6px; }
+.go-ref[title="GNU Go 10"] span { margin-top: 6px; }
+.go-figure[data-metric="elo"] .go-test { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; text-align: center; padding-block: 8px; }
+.go-test:has(+ .go-test) { border-radius: 0; }
+.go-figure[data-metric="elo"] .opponents label { padding-inline: 9px; }
 .go-figure figcaption { font-size: 13px; color: var(--muted); text-align: center; margin: 10px auto 0; }
-@container chart (max-width: 644px) {
+@container chart (max-width: 660px) {
+  .go-figure[data-metric="elo"] .go-plot { margin-right: 96px; }
+  .go-ref span { left: calc(100% + 5px); width: 94px; font-size: 11px; }
+  .go-figure[data-metric="elo"] .opponents label { padding-inline: 3px; }
+
   .go-chart { padding: 14px 12px 0; }
   .go-header { flex-direction: column; align-items: stretch; }
   .go-header b { font-size: 17px; text-align: center; }
@@ -450,6 +469,11 @@ button.switch-language {
 }
 @container chart (max-width: 500px) {
   .go-key .direct { width: 100%; text-align: center; }
+}
+@container chart (max-width: 455px) {
+  .go-figure[data-metric="elo"] .opponents { display: grid; grid-template-columns: 1fr 1fr; }
+  .go-figure[data-metric="elo"] .go-x span:nth-child(even) { display: none; }
+  .go-figure[data-metric="elo"] output > div { left: 0; right: auto; top: 3px; transform: translateX(calc(-1 * var(--progress))); }
 }
 @container chart (max-width: 330px) {
   .opponents label { font-size: 12px; padding-inline: 1px; }
@@ -509,7 +533,7 @@ button.switch-language {
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>10 min read</span>
+      <span>11 min read</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="views"></span></span>
     </div>
   </header>
@@ -532,6 +556,7 @@ button.switch-language {
 <li class="toc-level-3"><a href="#en-cv">Four more vision tasks</a></li>
 <li class="toc-level-2"><a href="#en-go">19×19 Go</a></li>
 <li class="toc-level-3"><a href="#en-matches">Play against the external engines</a></li>
+<li class="toc-level-3"><a href="#en-elo">Estimating Elo</a></li>
 <li class="toc-level-3"><a href="#en-refit">Repeat the last fitted update</a></li>
     </ul>
   </nav>
@@ -605,7 +630,7 @@ python3 go/replay.py
 python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 </code></pre>
-<p>The verifier counts comparisons in the <a download="" href="results/atari57.csv">Atari 57</a> and <a download="" href="results/mujoco11.csv">MuJoCo 11</a> tables, recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the <a download="" href="results/go.csv">Go results</a>. Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes two figures to <code>runs/</code>.</p>
+<p>The verifier counts comparisons in the <a download="" href="results/atari57.csv">Atari 57</a> and <a download="" href="results/mujoco11.csv">MuJoCo 11</a> tables, recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the <a download="" href="results/go.csv">Go results</a>. Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to <code>runs/</code>.</p>
 <h2 id="en-control"><a aria-label="Atari and MuJoCo" class="section-link" href="#en-control">#</a>Atari and MuJoCo</h2>
 <p>The 104 Atari policies come from <a href="https://github.com/sail-sg/envpool/tree/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/envpool/atari">EnvPool <code>9082c3fa</code></a> and the 11 MuJoCo policies from <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic"><code>a78dbefd</code></a>. The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.</p>
 <h3 id="en-atari"><a aria-label="Atari" class="section-link" href="#en-atari">#</a>Atari</h3>
@@ -718,7 +743,7 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 </tr>
 </tbody>
 </table></div>
-<p>Each development round used 32 games against each opponent. The coding agent received only the three win rates. Faint lines show individual rounds. Solid lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. <a download="" href="results/go-direct.csv">6.3 Astra playing directly</a> won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.</p>
+<p>Each development round used 32 games against each opponent. The coding agent received only the three win rates. On the win-rate chart, faint lines show individual rounds. The heavier lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. <a download="" href="results/go-direct.csv">6.3 Astra playing directly</a> won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.</p>
 <p>Install the desired engine on PATH. Use <a href="https://pachi.or.cz/">Pachi</a> 12.90 without DCNN and with its data files, <a href="https://www.gnu.org/software/gnugo/">GNU Go</a> 3.8, or <a href="https://github.com/lightvector/KataGo">KataGo</a> 1.18.1 with <a href="https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz">S65M</a> and <code>go/kata.cfg</code>. Reference hashes are in <code>go/opponents.sha256</code>. Each pair swaps colors.</p>
 <pre><code class="language-sh">python3 go/match.py 6.3 selected pachi
 python3 go/match.py 6.2 start gnu
@@ -726,6 +751,44 @@ python3 go/match.py 6.3 selected kata --network kata1-b6c96-s65341184-d9428755.t
 python3 go/match.py 6.3 selected pachi --pairs 256 &gt; matches.jsonl
 </code></pre>
 <p>The board is 19×19 with 7.5 komi, area scoring, positional superko and no suicide. Two consecutive passes end a game, with a limit of 1,536 plies. Each player has at most 3,072 visits per move against Pachi 500, GNU Go level 10 or KataGo at one visit. Each matchup uses 256 seeds, once per color. Unfinished games and disagreements about the winner stay in the denominator and count as zero wins. Engine builds and floating-point differences can change fresh games.</p>
+<h3 id="en-elo"><a aria-label="Estimating Elo" class="section-link" href="#en-elo">#</a>Estimating Elo</h3>
+<p><a download="" href="results/go-elo.csv">Curve data and test results</a> · <a download="" href="go/leela.csv.gz">Leela Zero calibration and test games</a> · <a href="go/elo.py">Rating script</a></p>
+<p>I used two Leela Zero 0.17 networks from Go AI Ratings as references, <a href="https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20043%200.1k.md">#43</a> (1,418) and <a href="https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20057%200.1k.md">#57</a> (1,837). Pachi and GNU Go played 256 games each against each reference, and KataGo played 64 against each. Their estimated ratings were 1,216 for Pachi 500, 1,163 for GNU Go 10 and 1,612 for KataGo S65M. The GNU Go calibration also required capturing dead stones and disabled resignation, but omitted the final test’s <code>--play-out-aftermath</code>. All 14 unfinished games stayed in the denominator.</p>
+<p>A player rated R is expected to win a fraction <code>1 / (1 + 10^((A − R) / 400))</code> against an opponent rated A. For multiple opponents, find the R that makes the average of those probabilities match the observed win rate. These are performance ratings against a particular set of opponents. Changing the opponents can change the estimate.</p>
+<p>Each point pools wins and games over the last ten iterations, using fewer at the start and keeping iteration 0 separate. A sweep in either direction has no finite estimate and leaves a gap. The separate final test uses 1,536 games across the three opponents. Direct play by 6.3 Astra uses just 96.</p>
+<pre><code class="language-sh">mkdir -p runs
+python3 go/elo.py &gt; runs/go-elo.csv
+diff -u results/go-elo.csv runs/go-elo.csv
+</code></pre>
+<p>After selection, each program played 64 games against each Leela Zero network. The last column uses only those 128 games.</p>
+<div aria-label="Selected player" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Selected player</th>
+<th scope="col" style="text-align: right;">Leela Zero #43</th>
+<th scope="col" style="text-align: right;">Leela Zero #57</th>
+<th scope="col" style="text-align: right;">Combined Elo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">6.3 Astra</td>
+<td style="text-align: right;">21/64</td>
+<td style="text-align: right;">10/64</td>
+<td style="text-align: right;">1,364</td>
+</tr>
+<tr>
+<td style="text-align: left;">6.2 Astra</td>
+<td style="text-align: right;">2/64</td>
+<td style="text-align: right;">3/64</td>
+<td style="text-align: right;">972</td>
+</tr>
+</tbody>
+</table></div>
+<p>Install <code>leelaz</code> from <a href="https://github.com/leela-zero/leela-zero/releases/tag/v0.17">Leela Zero 0.17</a> and save the weights as <a href="https://zero.sjeng.org/networks/7fcf3c160712c9b83837688171d623a269b0485702a04d821afb5ed31ac09a98.gz">L43.gz</a> and <a href="https://zero.sjeng.org/networks/c83e1b6e0ffbf8e684f2d8f6261853f14c553b29ee0e70ff6c34e87d28009c43.gz">L57.gz</a>. Use 100 playouts per move, one CPU thread and default resignation for Leela Zero. The programs share the same seeds and switch colors. Substitute <code>6.2</code> for <code>6.3</code> to test the other program.</p>
+<pre><code class="language-sh">python3 go/match.py 6.3 selected lz43 --network L43.gz --pairs 32
+python3 go/match.py 6.3 selected lz57 --network L57.gz --pairs 32
+</code></pre>
 <h3 id="en-refit"><a aria-label="Repeat the last fitted update" class="section-link" href="#en-refit">#</a>Repeat the last fitted update</h3>
 <p>Install xz and compile the Go code first. These commands refit from 4,290 and 13,312 self-play games respectively and compare the output bytes with the selected weights. Use a 64-bit little-endian system, preferably Linux x86-64 and GCC.</p>
 <pre><code class="language-sh">bash go/refit.sh 6.3 policy63.bin
@@ -745,7 +808,7 @@ bash go/refit.sh 6.2 policy62.bin
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>约 8 分钟</span>
+      <span>约 9 分钟</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="次阅读"></span></span>
     </div>
   </header>
@@ -768,6 +831,7 @@ bash go/refit.sh 6.2 policy62.bin
 <li class="toc-level-3"><a href="#zh-cv">四项视觉任务</a></li>
 <li class="toc-level-2"><a href="#zh-go">十九路围棋</a></li>
 <li class="toc-level-3"><a href="#zh-matches">换对手测一遍</a></li>
+<li class="toc-level-3"><a href="#zh-elo">Elo 是怎么算的？</a></li>
 <li class="toc-level-3"><a href="#zh-refit">重做最后一次拟合</a></li>
     </ul>
   </nav>
@@ -841,7 +905,7 @@ python3 go/replay.py
 python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 </code></pre>
-<p><code>verify.py</code> 从 <a download="" href="results/atari57.csv">Atari 57 款</a>和 <a download="" href="results/mujoco11.csv">MuJoCo 11 项</a>的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 <a download="" href="results/go.csv">完整曲线</a>的每个点和表里每个分母。重画的两张图在 <code>runs/</code> 下。</p>
+<p><code>verify.py</code> 从 <a download="" href="results/atari57.csv">Atari 57 款</a>和 <a download="" href="results/mujoco11.csv">MuJoCo 11 项</a>的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 <a download="" href="results/go.csv">完整曲线</a>的每个点和表里每个分母。重画的三张图在 <code>runs/</code> 下。</p>
 <h2 id="zh-control"><a aria-label="Atari 和 MuJoCo" class="section-link" href="#zh-control">#</a>Atari 和 MuJoCo</h2>
 <p>Atari 采用 <a href="https://github.com/sail-sg/envpool/tree/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/envpool/atari">EnvPool <code>9082c3fa</code></a> 的 104 个策略，MuJoCo 沿用 <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic"><code>a78dbefd</code></a> 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。</p>
 <h3 id="zh-atari"><a aria-label="Atari" class="section-link" href="#zh-atari">#</a>Atari</h3>
@@ -954,7 +1018,7 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 </tr>
 </tbody>
 </table></div>
-<p>开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。<a download="" href="results/go-direct.csv">6.3 Astra 裸下</a>对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。</p>
+<p>开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。胜率图上的细线是逐轮成绩，粗线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。<a download="" href="results/go-direct.csv">6.3 Astra 裸下</a>对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。</p>
 <p>把 <a href="https://pachi.or.cz/">Pachi</a> 12.90 无 DCNN 版及其数据文件、<a href="https://www.gnu.org/software/gnugo/">GNU Go</a> 3.8 或 <a href="https://github.com/lightvector/KataGo">KataGo</a> 1.18.1 安装好，确保相应命令在 PATH 中。KataGo 用 <a href="https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz">S65M</a> 和 <code>go/kata.cfg</code>。原文件校验值见 <code>go/opponents.sha256</code>。默认下两盘，交换黑白。</p>
 <pre><code class="language-sh">python3 go/match.py 6.3 selected pachi
 python3 go/match.py 6.2 start gnu
@@ -962,6 +1026,44 @@ python3 go/match.py 6.3 selected kata --network kata1-b6c96-s65341184-d9428755.t
 python3 go/match.py 6.3 selected pachi --pairs 256 &gt; matches.jsonl
 </code></pre>
 <p>十九路，贴 7.5 子，数子法，全局同形禁着，禁止自杀。双方连续停一手结束，上限 1,536 手。每手最多 3,072 次搜索，对手分别为 Pachi 500、GNU Go 10、KataGo 1 visit。每组 256 个种子，每个种子各执黑白一次。胜负判断不一致或未完成的棋计入分母，不计胜。程序版本和浮点实现会影响新对局。</p>
+<h3 id="zh-elo"><a aria-label="Elo 是怎么算的？" class="section-link" href="#zh-elo">#</a>Elo 是怎么算的？</h3>
+<p><a download="" href="results/go-elo.csv">逐轮 Elo 和独立测试</a> · <a download="" href="go/leela.csv.gz">Leela Zero 标定赛和补测棋谱</a> · <a href="go/elo.py">估分脚本</a></p>
+<p>我用 Go AI Ratings 上的两档 Leela Zero 0.17 当参照，<a href="https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20043%200.1k.md">#43</a>（1,418 分）和 <a href="https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20057%200.1k.md">#57</a>（1,837 分）。Pachi 和 GNU Go 对这两档各下 256 盘，KataGo 各下 64 盘。用实战胜率反推，Pachi 500 约 1,216 分，GNU Go 10 约 1,163 分，KataGo S65M 约 1,612 分。给 GNU Go 估分时，和终测一样要求提净死子、禁止认输，但没开 <code>--play-out-aftermath</code>。14 盘未完成的对局也计入分母。</p>
+<p>棋手的分数为 R，对手为 A，预期胜率为 <code>1 / (1 + 10^((A − R) / 400))</code>。同时对几家估分时，找一个 R，让对各家的预期胜率取平均后等于实际总胜率。图里的 Elo 是对这组对手的表现分，换一组对手可能会变。</p>
+<p>每个点合并最近 10 轮的胜局和盘数再估分。前 9 轮有几轮算几轮，第 0 轮单列。全胜或全负无法得到有限的估计，留空。终测单独算，三家合计 1,536 盘。6.3 Astra 裸下只有 96 盘。</p>
+<pre><code class="language-sh">mkdir -p runs
+python3 go/elo.py &gt; runs/go-elo.csv
+diff -u results/go-elo.csv runs/go-elo.csv
+</code></pre>
+<p>两版棋手定稿后，分别跟两档 Leela Zero 各下了 64 盘。最后一列只用这 128 盘估分。</p>
+<div aria-label="终版" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">终版</th>
+<th scope="col" style="text-align: right;">Leela Zero #43</th>
+<th scope="col" style="text-align: right;">Leela Zero #57</th>
+<th scope="col" style="text-align: right;">合计 Elo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">6.3 Astra</td>
+<td style="text-align: right;">21/64</td>
+<td style="text-align: right;">10/64</td>
+<td style="text-align: right;">1,364</td>
+</tr>
+<tr>
+<td style="text-align: left;">6.2 Astra</td>
+<td style="text-align: right;">2/64</td>
+<td style="text-align: right;">3/64</td>
+<td style="text-align: right;">972</td>
+</tr>
+</tbody>
+</table></div>
+<p>用 <a href="https://github.com/leela-zero/leela-zero/releases/tag/v0.17">Leela Zero 0.17</a> 的 <code>leelaz</code>，把权重保存为 <a href="https://zero.sjeng.org/networks/7fcf3c160712c9b83837688171d623a269b0485702a04d821afb5ed31ac09a98.gz">L43.gz</a> 和 <a href="https://zero.sjeng.org/networks/c83e1b6e0ffbf8e684f2d8f6261853f14c553b29ee0e70ff6c34e87d28009c43.gz">L57.gz</a>。每手 100 次模拟，单线程，CPU，允许 Leela Zero 按默认设置认输。两版用相同种子交换黑白。测另一版，把下面的 <code>6.3</code> 改成 <code>6.2</code>。</p>
+<pre><code class="language-sh">python3 go/match.py 6.3 selected lz43 --network L43.gz --pairs 32
+python3 go/match.py 6.3 selected lz57 --network L57.gz --pairs 32
+</code></pre>
 <h3 id="zh-refit"><a aria-label="重做最后一次拟合" class="section-link" href="#zh-refit">#</a>重做最后一次拟合</h3>
 <p>安装 xz 并按上面的方法编译。两条命令分别回放入选版本最后一次更新用到的 4,290 和 13,312 盘自弈数据，比较新旧权重的字节。用 64 位小端系统，建议 Linux x86-64 配 GCC。</p>
 <pre><code class="language-sh">bash go/refit.sh 6.3 policy63.bin

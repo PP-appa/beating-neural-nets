@@ -8,6 +8,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean, quantiles
 
+from go.elo import ENGINES, LEELA, PLAYERS, report
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -173,9 +175,29 @@ def go():
                 assert hashlib.sha256(content).hexdigest() == expected
 
 
+def go_elo():
+    pairs = defaultdict(set)
+    for row in rows("go/leela.csv.gz"):
+        name = row["player"], row["opponent"]
+        seed = int(row["seed"]), row["side"]
+        assert seed not in pairs[name]
+        pairs[name].add(seed)
+        assert row["result"] in ("win", "loss", "unresolved")
+    assert set(pairs) == {(p, n) for p in (*ENGINES, *PLAYERS) for n in LEELA}
+    for (player, net), games in pairs.items():
+        assert all((seed, side) in games for seed, _ in games for side in "BW")
+        assert len(games) == (256 if player in ("Pachi 500", "GNU Go 10") else 64)
+        if player == "6.3 Astra":
+            assert games == pairs["6.2 Astra", net]
+    with (ROOT / "results/go-elo.csv").open() as f:
+        for row, expected in zip(csv.reader(f), report(), strict=True):
+            assert row == list(map(str, expected)), row
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so checks are enabled")
     environment()
     vision()
     go()
+    go_elo()

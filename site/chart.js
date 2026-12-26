@@ -12,22 +12,28 @@ document.querySelectorAll('.diagram img').forEach(image => {
   });
 });
 
-const opponents = JSON.parse(document.getElementById('rounds').textContent);
-const goCharts = [...document.querySelectorAll('.go-figure')].map(setupChart);
-function selectOpponent(name) {
-  goCharts.forEach(draw => draw(name));
+const charts = JSON.parse(document.getElementById('rounds').textContent);
+for (const metric of ['wins', 'elo']) {
+  const figures = document.querySelectorAll('.go-figure[data-metric="' + metric + '"]');
+  const draw = [...figures].map(figure => setupChart(figure, charts[metric], select));
+  function select(name) { draw.forEach(update => update(name)); }
+  select(Object.keys(charts[metric])[0]);
 }
-selectOpponent('Pachi 500');
 
-function setupChart(figure) {
+function setupChart(figure, opponents, selectOpponent) {
+  const metric = figure.dataset.metric;
+  const elo = metric === 'elo';
+  const top = elo ? 2000 : 32;
+  const position = v => 100 * v / top;
+  const rating = x => x === null ? '—' : x.toLocaleString('en-US');
   const lang = figure.closest('article').lang;
   const zh = lang === 'zh-CN';
   const panel = figure.querySelector('.go-chart');
   const choices = panel.querySelector('.opponents');
   const box = panel.querySelector('.inspect');
   const tag = box.querySelector('output');
-  const tests = panel.querySelectorAll('.go-test span');
-  const lines = panel.querySelectorAll('polyline');
+  const testRow = panel.querySelector('.go-test');
+  const lines = panel.querySelectorAll('path');
   const baseline = panel.querySelector('line');
   let n = 100;
   let series;
@@ -36,7 +42,7 @@ function setupChart(figure) {
     const label = document.createElement('label');
     const radio = document.createElement('input');
     radio.type = 'radio';
-    radio.name = 'opponent-' + lang;
+    radio.name = metric + '-opponent-' + lang;
     radio.value = name;
     radio.addEventListener('change', () => selectOpponent(name));
     label.append(radio, name);
@@ -47,26 +53,58 @@ function setupChart(figure) {
     for (let i = 0; i <= end; i += step) {
       const tick = document.createElement('span');
       tick.textContent = i + unit;
-      tick.style[unit ? 'bottom' : 'left'] = (100 * i / end) + '%';
+      tick.style[axis === '.go-y' ? 'bottom' : 'left'] = (100 * i / end) + '%';
       row.append(tick);
     }
   }
-  ticks('.go-y', 20, 100, '%');
+  if (elo) ticks('.go-y', 400, top, '');
+  else ticks('.go-y', 20, 100, '%');
   ticks('.go-x', 50, 300, '');
+
+  function showTest(row, title, results) {
+    row.querySelector('b').textContent = title;
+    row.querySelectorAll('span').forEach((el, i) => {
+      const test = results[i];
+      el.querySelector('strong').textContent = elo ? rating(test.elo) : (100 * test.wins / test.games).toFixed(1) + '%';
+      el.querySelector('small').textContent = test.wins + '/' + test.games;
+    });
+  }
+
+  if (elo) {
+    for (const [name, score] of Object.entries(charts.opponentElo)) {
+      const line = document.createElement('div');
+      line.className = 'go-ref';
+      line.style.bottom = position(score) + '%';
+      line.title = name;
+      const label = document.createElement('span');
+      label.textContent = name.replace('Leela Zero', 'Leela').replace(/ (500|10|S65M)$/, '');
+      const value = document.createElement('b');
+      value.textContent = rating(score);
+      label.append(value);
+      line.append(label);
+      box.prepend(line);
+    }
+    const extra = testRow.cloneNode(true);
+    showTest(extra, 'vs Leela Zero', charts.leela);
+    testRow.after(extra);
+  }
 
   function inspect(index, show = true) {
     n = Math.round(Math.max(0, Math.min(300, index)));
-    const [a, b] = series.map(s => s.wins[n]);
+    const values = series.map(s => s.values[n]);
+    const labels = values.map(v => elo ? rating(v) : v + '/32');
+    const iteration = zh ? '第 ' + n + ' 轮' : 'Iteration ' + n;
     box.setAttribute('aria-valuenow', n);
-    box.setAttribute('aria-valuetext', zh
-      ? '第 ' + n + ' 轮，32 盘中 6.3 赢了 ' + a + ' 盘，6.2 赢了 ' + b + ' 盘'
-      : 'Iteration ' + n + ', 6.3 Astra won ' + a + ' of 32, 6.2 Astra won ' + b + ' of 32');
+    box.setAttribute('aria-valuetext', iteration + ', 6.3 Astra ' + labels[0] + ', 6.2 Astra ' + labels[1]);
     tag.hidden = !show;
-    tag.style.left = (100 * n / 300) + '%';
+    tag.style.setProperty('--progress', (100 * n / 300) + '%');
     tag.classList.toggle('flip', n > 150);
-    tag.querySelector('b').textContent = zh ? '第 ' + n + ' 轮' : 'Iteration ' + n;
-    tag.querySelectorAll('strong').forEach((el, i) => { el.textContent = series[i].wins[n] + '/32'; });
-    tag.querySelectorAll('i').forEach((dot, i) => { dot.style.bottom = 100 * series[i].wins[n] / 32 + '%'; });
+    tag.querySelector('b').textContent = iteration;
+    tag.querySelectorAll('strong').forEach((el, i) => { el.textContent = labels[i]; });
+    tag.querySelectorAll('i').forEach((dot, i) => {
+      dot.hidden = values[i] === null;
+      dot.style.bottom = position(values[i]) + '%';
+    });
   }
   const locate = e => {
     const r = box.getBoundingClientRect();
@@ -89,25 +127,39 @@ function setupChart(figure) {
     const data = opponents[name];
     series = data.series;
     choices.querySelectorAll('input').forEach(radio => { radio.checked = radio.value === name; });
-    box.setAttribute('aria-label', zh ? '逐轮查看对 ' + name + ' 的胜局数' : 'Wins against ' + name + ' by iteration');
-    series.forEach(({wins, test}, i) => {
-      const points = values => values.map((v, x) => x + ',' + (100 - 100 * v / 32).toFixed(3)).join(' ');
-      // Round zero is the untrained player. Average only self-play rounds after it.
-      let sum = 0;
-      const mean = wins.map((w, t) => {
-        if (!t) return w;
-        sum += w - (t > 10 ? wins[t - 10] : 0);
-        return sum / Math.min(t, 10);
-      });
-      lines[i].setAttribute('points', points(wins));
-      lines[i + 2].setAttribute('points', points(mean));
-      tests[i].querySelector('strong').textContent = (100 * test / 512).toFixed(1) + '%';
-      tests[i].querySelector('small').textContent = test + '/512';
+    const opponent = zh && name === 'All three' ? '三个对手' : name;
+    const unit = elo ? 'Elo' : (zh ? '胜局数' : 'wins');
+    box.setAttribute('aria-label', zh ? '逐轮查看对' + opponent + '的' + unit : unit + ' against ' + opponent + ' by iteration');
+    // A run of zero wins has no finite Elo. Restart the path at the next estimate.
+    const path = values => values.map((v, x) => {
+      if (v === null) return '';
+      const cmd = x && values[x - 1] !== null ? 'L' : 'M';
+      return cmd + x + ',' + (100 - position(v)).toFixed(3);
+    }).join('');
+    series.forEach(({values}, i) => {
+      let curve = values;
+      if (!elo) {
+        lines[i].setAttribute('d', path(values));
+        // Never include the untrained player in the moving average.
+        let sum = 0;
+        curve = values.map((w, t) => {
+          if (!t) return w;
+          sum += w - (t > 10 ? values[t - 10] : 0);
+          return sum / Math.min(t, 10);
+        });
+      }
+      lines[i + 2].setAttribute('d', path(curve));
     });
-    const rate = 100 * data.direct / 32;
-    baseline.setAttribute('y1', 100 - rate);
-    baseline.setAttribute('y2', 100 - rate);
-    panel.querySelector('.direct b').textContent = rate + '% (' + data.direct + '/32)';
+    const title = elo ? 'vs ' + (name === 'All three' ? 'all three' : name) : 'Held-out test';
+    showTest(testRow, title, series.map(s => s.test));
+    panel.querySelectorAll('.go-ref').forEach(el => el.classList.toggle('active', el.title === name));
+    const {wins, games, elo: score} = data.direct;
+    const level = elo ? score : wins;
+    baseline.style.display = level === null ? 'none' : '';
+    baseline.setAttribute('y1', 100 - position(level));
+    baseline.setAttribute('y2', 100 - position(level));
+    const value = elo ? rating(score) : (100 * wins / games) + '%';
+    panel.querySelector('.direct b').textContent = value + ' (' + wins + '/' + games + ')';
     inspect(n, false);
     figure.querySelector('img').hidden = true;
     panel.hidden = figure.querySelector('figcaption').hidden = false;

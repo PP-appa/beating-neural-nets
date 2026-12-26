@@ -70,7 +70,7 @@
 }
 .inspect:focus-visible { outline-offset: 4px; }
 .inspect svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.inspect :is(polyline,line) {
+.inspect :is(path,line) {
   stroke: currentColor;
   vector-effect: non-scaling-stroke;
   stroke-width: 3;
@@ -84,7 +84,7 @@
 .go-y { position: absolute; inset: 0 100% 0 0; }
 .go-y span { right: 10px; transform: translateY(50%); }
 .go-x span { top: calc(100% + 5px); transform: translateX(-50%); }
-.go-figure output { position: absolute; pointer-events: none; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+.go-figure output { position: absolute; left: var(--progress); pointer-events: none; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
 .go-figure output > div {
   position: absolute;
   left: 10px;
@@ -107,8 +107,27 @@
 .go-test span::before { content: "◆"; margin-right: 6px; }
 .go-test strong { color: inherit; font-size: 18px; margin: 0 5px; }
 .go-test small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.go-figure[data-metric="elo"] .go-plot { margin-right: 125px; }
+.go-figure[data-metric="elo"] .inspect { min-height: 280px; }
+.go-figure[data-metric="elo"] svg { position: relative; }
+.go-ref { position: absolute; width: 100%; color: var(--muted); pointer-events: none; }
+.go-ref::before { content: ""; display: block; border-top: 1px dashed; opacity: .65; }
+.go-ref span { position: absolute; top: 0; left: calc(100% + 10px); width: 117px; transform: translateY(-50%); display: flex; justify-content: space-between; white-space: nowrap; font-size: 13px; }
+.go-ref b { font-weight: 600; }
+.go-ref.active { color: var(--ink); font-weight: 600; }
+.go-ref.active::before { opacity: 1; }
+/* Pachi and GNU Go differ by only 53 Elo. Leave each line at the measured level. */
+.go-ref[title="Pachi 500"] span { margin-top: -6px; }
+.go-ref[title="GNU Go 10"] span { margin-top: 6px; }
+.go-figure[data-metric="elo"] .go-test { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; text-align: center; padding-block: 8px; }
+.go-test:has(+ .go-test) { border-radius: 0; }
+.go-figure[data-metric="elo"] .opponents label { padding-inline: 9px; }
 .go-figure figcaption { font-size: 13px; color: var(--muted); text-align: center; margin: 10px auto 0; }
-@container chart (max-width: 644px) {
+@container chart (max-width: 660px) {
+  .go-figure[data-metric="elo"] .go-plot { margin-right: 96px; }
+  .go-ref span { left: calc(100% + 5px); width: 94px; font-size: 11px; }
+  .go-figure[data-metric="elo"] .opponents label { padding-inline: 3px; }
+
   .go-chart { padding: 14px 12px 0; }
   .go-header { flex-direction: column; align-items: stretch; }
   .go-header b { font-size: 17px; text-align: center; }
@@ -129,6 +148,11 @@
 }
 @container chart (max-width: 500px) {
   .go-key .direct { width: 100%; text-align: center; }
+}
+@container chart (max-width: 455px) {
+  .go-figure[data-metric="elo"] .opponents { display: grid; grid-template-columns: 1fr 1fr; }
+  .go-figure[data-metric="elo"] .go-x span:nth-child(even) { display: none; }
+  .go-figure[data-metric="elo"] output > div { left: 0; right: auto; top: 3px; transform: translateX(calc(-1 * var(--progress))); }
 }
 @container chart (max-width: 330px) {
   .opponents label { font-size: 12px; padding-inline: 1px; }

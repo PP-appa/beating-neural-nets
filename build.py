@@ -50,15 +50,18 @@ GUIDE = (
     "cv",
     "go",
     "matches",
+    "elo",
     "refit",
 )
 SHARE_CARD = "figures/code-vs-nets-card.jpeg"
 DIAGRAM = "figures/imagenet-policy.webp"
 GO_CHART = "figures/go19-pachi.png"
+ELO_CHART = "figures/go19-elo.png"
 FIGURES = {
     "figures/code-vs-nets.jpeg": (1817, 866),
     DIAGRAM: (1774, 887),
     GO_CHART: (2200, 1302),
+    ELO_CHART: (2200, 1397),
     "figures/code-grows-code.webp": (1817, 866),
     SHARE_CARD: (1774, 887),
 }
@@ -85,6 +88,9 @@ PUBLIC = (
     "results/halfcheetah.csv",
     "results/go.csv",
     "results/go-direct.csv",
+    "results/go-elo.csv",
+    "go/leela.csv.gz",
+    "go/elo.py",
     "cv/scores.csv",
     "results/torchvision.csv.gz",
     "vision/6.3/evaluation/classes.csv",
@@ -160,7 +166,7 @@ def render(md, language, guide, layout):
         img["width"], img["height"] = map(str, FIGURES[path])
         data = base64.b64encode((ROOT / path).read_bytes()).decode()
         img["src"] = f"data:image/{Path(path).suffix[1:]};base64,{data}"
-        if path != GO_CHART:
+        if path not in (GO_CHART, ELO_CHART):
             img["class"] = "sketch"
             if path == DIAGRAM:
                 img.parent["class"] = "diagram"
@@ -170,8 +176,18 @@ def render(md, language, guide, layout):
         ).figure
         img.parent.replace_with(figure)
         figure.insert(0, img)
-        note = figure.figcaption
-        note.string = (
+        metric = "elo" if path == ELO_CHART else "wins"
+        figure["data-metric"] = metric
+        if metric == "elo":
+            figure["id"] = language + "-go-elo"
+            figure.select_one(".go-header span").string = "· Elo"
+            figure.figcaption.string = (
+                "曲线按最近 10 轮估分，全负或全胜时留空。灰色虚线是对手的 Elo。图下是终版的独立测试，另加两档 Leela Zero 各 64 盘。"
+                if zh
+                else "Curves use the last 10 iterations, with gaps for all wins or all losses. Gray dashes mark opponents’ ratings. The rows below show held-out tests, including 64 games per Leela Zero network."
+            )
+            continue
+        figure.figcaption.string = (
             "浅色线是每轮 32 盘的胜率，粗线是最近 10 轮的均值。点对手名切换，点曲线看胜局数。"
             if zh
             else "Faint lines show 32-game rounds. Bold lines average the last 10 rounds. Pick an opponent, then tap or hover for wins."
@@ -202,29 +218,64 @@ def render(md, language, guide, layout):
 
 
 def go_results():
-    with (ROOT / "results/go.csv").open() as f:
-        wins = {
-            (r["opponent"], r["author"], r["evaluation"], int(r["round"])): int(
-                r["wins"]
-            )
-            for r in csv.DictReader(f)
+    def read(name):
+        with (ROOT / "results" / name).open() as f:
+            return list(csv.DictReader(f))
+
+    def values(row):
+        return {
+            "wins": int(row["wins"]),
+            "games": int(row["games"]),
+            "elo": int(row["elo"]) if row.get("elo") else None,
         }
-    results = {}
-    with (ROOT / "results/go-direct.csv").open() as f:
-        for r in csv.DictReader(f):
-            opponent = r["opponent"]
-            series = []
-            for author in ("6.3 Astra", "6.2 Astra"):
-                series.append(
+
+    players = ("6.3 Astra", "6.2 Astra")
+    scores = read("go-elo.csv")
+    leela = {
+        r["author"]: values(r)
+        for r in scores
+        if r["evaluation"] == "supplemental" and r["opponent"] == "Leela Zero"
+    }
+
+    def panels(rows, direct, stage, field):
+        rounds = {
+            (r["opponent"], r["author"], int(r["round"])): values(r)[field]
+            for r in rows
+            if r["evaluation"] == stage
+        }
+        final = {
+            (r["opponent"], r["author"]): values(r)
+            for r in rows
+            if r["evaluation"] == "held_out" and r["round"] == "300"
+        }
+        return {
+            name: {
+                "direct": direct[name],
+                "series": [
                     {
-                        "wins": [
-                            wins[opponent, author, "development", n] for n in range(301)
-                        ],
-                        "test": wins[opponent, author, "held_out", 300],
+                        "values": [rounds[name, author, n] for n in range(301)],
+                        "test": final[name, author],
                     }
-                )
-            results[opponent] = {"direct": int(r["wins"]), "series": series}
-    return results
+                    for author in players
+                ],
+            }
+            for name in direct
+        }
+
+    direct = {r["opponent"]: values(r) for r in read("go-direct.csv")}
+    elo = {r["opponent"]: values(r) for r in scores if r["evaluation"] == "direct"}
+    return {
+        "wins": panels(read("go.csv"), direct, "development", "wins"),
+        "elo": panels(
+            scores, {"All three": elo["All three"], **elo}, "trailing_10", "elo"
+        ),
+        "opponentElo": {
+            r["opponent"]: int(r["opponent_elo"])
+            for r in scores
+            if r["evaluation"] in ("calibration", "direct") and r["opponent_elo"]
+        },
+        "leela": [leela[p] for p in players],
+    }
 
 
 def generate(dest, guide):

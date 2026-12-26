@@ -43,7 +43,7 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-`verify.py` 从 [Atari 57 款](results/atari57.csv)和 [MuJoCo 11 项](results/mujoco11.csv)的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的两张图在 `runs/` 下。
+`verify.py` 从 [Atari 57 款](results/atari57.csv)和 [MuJoCo 11 项](results/mujoco11.csv)的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
 
 ## Atari 和 MuJoCo
 
@@ -199,7 +199,7 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 | 6.2 Astra | [1,536 盘](go/6.2/cold.csv.gz) | [1,536 盘](go/6.2/endpoint.csv.gz) |
 | 6.3 Astra | [1,536 盘](go/6.3/cold.csv.gz) | [1,536 盘](go/6.3/endpoint.csv.gz) |
 
-开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。[6.3 Astra 裸下](results/go-direct.csv)对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。
+开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。胜率图上的细线是逐轮成绩，粗线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。[6.3 Astra 裸下](results/go-direct.csv)对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。
 
 把 [Pachi](https://pachi.or.cz/) 12.90 无 DCNN 版及其数据文件、[GNU Go](https://www.gnu.org/software/gnugo/) 3.8 或 [KataGo](https://github.com/lightvector/KataGo) 1.18.1 安装好，确保相应命令在 PATH 中。KataGo 用 [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) 和 `go/kata.cfg`。原文件校验值见 `go/opponents.sha256`。默认下两盘，交换黑白。
 
@@ -211,6 +211,36 @@ python3 go/match.py 6.3 selected pachi --pairs 256 > matches.jsonl
 ~~~
 
 十九路，贴 7.5 子，数子法，全局同形禁着，禁止自杀。双方连续停一手结束，上限 1,536 手。每手最多 3,072 次搜索，对手分别为 Pachi 500、GNU Go 10、KataGo 1 visit。每组 256 个种子，每个种子各执黑白一次。胜负判断不一致或未完成的棋计入分母，不计胜。程序版本和浮点实现会影响新对局。
+
+### Elo 是怎么算的？
+
+[逐轮 Elo 和独立测试](results/go-elo.csv) · [Leela Zero 标定赛和补测棋谱](go/leela.csv.gz) · [估分脚本](go/elo.py)
+
+我用 Go AI Ratings 上的两档 Leela Zero 0.17 当参照，[#43](https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20043%200.1k.md)（1,418 分）和 [#57](https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20057%200.1k.md)（1,837 分）。Pachi 和 GNU Go 对这两档各下 256 盘，KataGo 各下 64 盘。用实战胜率反推，Pachi 500 约 1,216 分，GNU Go 10 约 1,163 分，KataGo S65M 约 1,612 分。给 GNU Go 估分时，和终测一样要求提净死子、禁止认输，但没开 `--play-out-aftermath`。14 盘未完成的对局也计入分母。
+
+棋手的分数为 R，对手为 A，预期胜率为 `1 / (1 + 10^((A − R) / 400))`。同时对几家估分时，找一个 R，让对各家的预期胜率取平均后等于实际总胜率。图里的 Elo 是对这组对手的表现分，换一组对手可能会变。
+
+每个点合并最近 10 轮的胜局和盘数再估分。前 9 轮有几轮算几轮，第 0 轮单列。全胜或全负无法得到有限的估计，留空。终测单独算，三家合计 1,536 盘。6.3 Astra 裸下只有 96 盘。
+
+~~~sh
+mkdir -p runs
+python3 go/elo.py > runs/go-elo.csv
+diff -u results/go-elo.csv runs/go-elo.csv
+~~~
+
+两版棋手定稿后，分别跟两档 Leela Zero 各下了 64 盘。最后一列只用这 128 盘估分。
+
+| 终版 | Leela Zero #43 | Leela Zero #57 | 合计 Elo |
+| :--- | ---: | ---: | ---: |
+| 6.3 Astra | 21/64 | 10/64 | 1,364 |
+| 6.2 Astra | 2/64 | 3/64 | 972 |
+
+用 [Leela Zero 0.17](https://github.com/leela-zero/leela-zero/releases/tag/v0.17) 的 `leelaz`，把权重保存为 [L43.gz](https://zero.sjeng.org/networks/7fcf3c160712c9b83837688171d623a269b0485702a04d821afb5ed31ac09a98.gz) 和 [L57.gz](https://zero.sjeng.org/networks/c83e1b6e0ffbf8e684f2d8f6261853f14c553b29ee0e70ff6c34e87d28009c43.gz)。每手 100 次模拟，单线程，CPU，允许 Leela Zero 按默认设置认输。两版用相同种子交换黑白。测另一版，把下面的 `6.3` 改成 `6.2`。
+
+~~~sh
+python3 go/match.py 6.3 selected lz43 --network L43.gz --pairs 32
+python3 go/match.py 6.3 selected lz57 --network L57.gz --pairs 32
+~~~
 
 ### 重做最后一次拟合
 

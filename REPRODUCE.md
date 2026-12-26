@@ -43,7 +43,7 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-The verifier counts comparisons in the [Atari 57](results/atari57.csv) and [MuJoCo 11](results/mujoco11.csv) tables, recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes two figures to `runs/`.
+The verifier counts comparisons in the [Atari 57](results/atari57.csv) and [MuJoCo 11](results/mujoco11.csv) tables, recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
 
 ## Atari and MuJoCo
 
@@ -199,7 +199,7 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 | 6.2 Astra | [1,536 games](go/6.2/cold.csv.gz) | [1,536 games](go/6.2/endpoint.csv.gz) |
 | 6.3 Astra | [1,536 games](go/6.3/cold.csv.gz) | [1,536 games](go/6.3/endpoint.csv.gz) |
 
-Each development round used 32 games against each opponent. The coding agent received only the three win rates. Faint lines show individual rounds. Solid lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. [6.3 Astra playing directly](results/go-direct.csv) won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.
+Each development round used 32 games against each opponent. The coding agent received only the three win rates. On the win-rate chart, faint lines show individual rounds. The heavier lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. [6.3 Astra playing directly](results/go-direct.csv) won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.
 
 Install the desired engine on PATH. Use [Pachi](https://pachi.or.cz/) 12.90 without DCNN and with its data files, [GNU Go](https://www.gnu.org/software/gnugo/) 3.8, or [KataGo](https://github.com/lightvector/KataGo) 1.18.1 with [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) and `go/kata.cfg`. Reference hashes are in `go/opponents.sha256`. Each pair swaps colors.
 
@@ -211,6 +211,36 @@ python3 go/match.py 6.3 selected pachi --pairs 256 > matches.jsonl
 ~~~
 
 The board is 19×19 with 7.5 komi, area scoring, positional superko and no suicide. Two consecutive passes end a game, with a limit of 1,536 plies. Each player has at most 3,072 visits per move against Pachi 500, GNU Go level 10 or KataGo at one visit. Each matchup uses 256 seeds, once per color. Unfinished games and disagreements about the winner stay in the denominator and count as zero wins. Engine builds and floating-point differences can change fresh games.
+
+### Estimating Elo
+
+[Curve data and test results](results/go-elo.csv) · [Leela Zero calibration and test games](go/leela.csv.gz) · [Rating script](go/elo.py)
+
+I used two Leela Zero 0.17 networks from Go AI Ratings as references, [#43](https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20043%200.1k.md) (1,418) and [#57](https://github.com/breakwa11/GoAIRatings/blob/5ad7e97cb08229633224742afc3f953e1756ff8f/cross/LZ17%20057%200.1k.md) (1,837). Pachi and GNU Go played 256 games each against each reference, and KataGo played 64 against each. Their estimated ratings were 1,216 for Pachi 500, 1,163 for GNU Go 10 and 1,612 for KataGo S65M. The GNU Go calibration also required capturing dead stones and disabled resignation, but omitted the final test’s `--play-out-aftermath`. All 14 unfinished games stayed in the denominator.
+
+A player rated R is expected to win a fraction `1 / (1 + 10^((A − R) / 400))` against an opponent rated A. For multiple opponents, find the R that makes the average of those probabilities match the observed win rate. These are performance ratings against a particular set of opponents. Changing the opponents can change the estimate.
+
+Each point pools wins and games over the last ten iterations, using fewer at the start and keeping iteration 0 separate. A sweep in either direction has no finite estimate and leaves a gap. The separate final test uses 1,536 games across the three opponents. Direct play by 6.3 Astra uses just 96.
+
+~~~sh
+mkdir -p runs
+python3 go/elo.py > runs/go-elo.csv
+diff -u results/go-elo.csv runs/go-elo.csv
+~~~
+
+After selection, each program played 64 games against each Leela Zero network. The last column uses only those 128 games.
+
+| Selected player | Leela Zero #43 | Leela Zero #57 | Combined Elo |
+| :--- | ---: | ---: | ---: |
+| 6.3 Astra | 21/64 | 10/64 | 1,364 |
+| 6.2 Astra | 2/64 | 3/64 | 972 |
+
+Install `leelaz` from [Leela Zero 0.17](https://github.com/leela-zero/leela-zero/releases/tag/v0.17) and save the weights as [L43.gz](https://zero.sjeng.org/networks/7fcf3c160712c9b83837688171d623a269b0485702a04d821afb5ed31ac09a98.gz) and [L57.gz](https://zero.sjeng.org/networks/c83e1b6e0ffbf8e684f2d8f6261853f14c553b29ee0e70ff6c34e87d28009c43.gz). Use 100 playouts per move, one CPU thread and default resignation for Leela Zero. The programs share the same seeds and switch colors. Substitute `6.2` for `6.3` to test the other program.
+
+~~~sh
+python3 go/match.py 6.3 selected lz43 --network L43.gz --pairs 32
+python3 go/match.py 6.3 selected lz57 --network L57.gz --pairs 32
+~~~
 
 ### Repeat the last fitted update
 
