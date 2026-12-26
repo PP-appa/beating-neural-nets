@@ -165,7 +165,6 @@ def render(md, language, guide, layout):
     return layout.format(
         lang=language,
         locale="zh-CN" if zh else "en",
-        hidden=" hidden" if zh else "",
         heading=back + str(title),
         date=DATE,
         read_time=read_time,
@@ -215,7 +214,6 @@ def generate(dest, guide):
     values = {
         "META": (folder / "social.html").read_text().strip(),
         "LANG": "en",
-        "LANG_KEY": "beating-neural-nets-lang",
         "TITLE": ("Reproducing the experiments · " if guide else "") + POST,
         "DESCRIPTION": (
             "Code, trained models, match records and instructions for reproducing the experiments."

@@ -28,6 +28,19 @@
     try { theme = localStorage.getItem('theme') || localStorage.getItem('learning_beyond_gradient_theme_v1') || theme } catch {}
     document.documentElement.dataset.theme = theme
   </script>
+  <script>
+    // Choose before the first article paints. Only the reader's switch saves a preference.
+    const languageKey = 'blog-language'
+    const linkedLanguage = () => location.hash.match(/^#(zh|en)(?:-|$)/)?.[1]
+    function preferredLanguage() {
+      try {
+        const saved = localStorage.getItem(languageKey)
+        if (saved === 'zh' || saved === 'en') return saved
+      } catch {}
+      return /^zh\b/i.test(navigator.language) ? 'zh' : 'en'
+    }
+    document.documentElement.lang = linkedLanguage() || preferredLanguage()
+  </script>
   <style>
 :root {
   --paper: #fff;
@@ -445,7 +458,7 @@ dialog input { flex: 1; min-width: 0 }
 
   </style>
   <noscript><style>
-    body:has(.toc), #main, .lang-pane[hidden] { display: block !important }
+    body:has(.toc), #main, #main .lang-pane { display: block !important }
     body:has(.toc) { margin: auto; width: min(42rem, 100% - 3rem) }
     .toc { position: static; max-height: none }
     .switch-language { display: none }
@@ -466,7 +479,7 @@ dialog input { flex: 1; min-width: 0 }
   </header>
   <main id="main">
 
-<article class="lang-pane" id="article-en" lang="en">
+<article class="lang-pane en" id="article-en" lang="en">
   <header class="post-head">
     <h1>Beating Neural Nets with Code</h1>
     <div class="meta">
@@ -958,7 +971,7 @@ for c in range(1000):
   </div>
 </article>
 
-<article class="lang-pane" id="article-zh" lang="zh-CN" hidden>
+<article class="lang-pane zh" id="article-zh" lang="zh-CN">
   <header class="post-head">
     <h1>Beating Neural Nets with Code</h1>
     <div class="meta">
@@ -1474,7 +1487,6 @@ for c in range(1000):
 (() => {
   const panes = [...document.querySelectorAll('.lang-pane')]
   const toggle = document.querySelector('#language')
-  const key = 'beating-neural-nets-lang'
   let current
 
   function show(pane) {
@@ -1484,7 +1496,6 @@ for c in range(1000):
       pane.querySelectorAll('details').forEach((item, i) => { item.open = !!previous[i]?.open })
     }
     current = pane
-    for (const item of panes) item.hidden = item !== pane
     document.documentElement.lang = pane.lang
     const en = pane.lang === 'en'
     document.querySelector('.skip').href = '#' + pane.querySelector('.prose').id
@@ -1501,18 +1512,11 @@ for c in range(1000):
     const theme = document.querySelector('#theme')
     theme.ariaLabel = en ? 'Dark mode' : '夜间模式'
     theme.title = en ? 'Switch theme' : '切换明暗模式'
-    if (!toggle.hidden) {
-      try { localStorage.setItem(key, pane.lang.slice(0, 2)) } catch {}
-    }
   }
 
   function followHash() {
     const hash = location.hash.slice(1)
-    let lang = hash.split('-')[0]
-    if (!['zh', 'en'].includes(lang)) {
-      if (current) return
-      try { lang = localStorage.getItem(key) } catch {}
-    }
+    const lang = linkedLanguage() || document.documentElement.lang.slice(0, 2)
     const pane = panes.find(item => item.lang.slice(0, 2) === lang) || panes[0]
     show(pane)
     if (hash && hash === lang) window.scrollTo(0, 0)
@@ -1540,6 +1544,7 @@ for c in range(1000):
     }
     const fraction = (scrollY - start) / Math.max(1, end(old, index) - start)
     show(other)
+    try { localStorage.setItem(languageKey, other.lang.slice(0, 2)) } catch {}
     const translated = headings(other)
     const target = translated[index]
     const y = target ? top(target) : 0
@@ -1609,7 +1614,6 @@ function search() {
     if (index < 0 && !title.toLowerCase().includes(query)) continue
     const link = document.createElement('a')
     link.href = new URL(url, home).href
-    if (root.lang === 'en' && link.hash === '#zh') link.hash = '#en'
     link.textContent = title
     if (query && index >= 0) {
       const excerpt = document.createElement('small')
