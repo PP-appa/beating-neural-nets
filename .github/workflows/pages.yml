@@ -27,7 +27,6 @@ jobs:
           python verify.py
           python build.py --publish
           cmp index.html _site/index.html
-          cmp reproduce.html _site/reproduce.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

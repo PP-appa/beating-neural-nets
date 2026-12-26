@@ -1,5 +1,7 @@
 # 实验复现
 
+用一台普通笔记本就能核对 ImageNet 的分数，也能把围棋的 6,144 盘测试棋逐盘回放一遍。代码、权重和实验记录都在[仓库](https://github.com/Trinkle23897/beating-neural-nets)里。
+
 只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](beyond-imagenet/scores.csv)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
 
 ## Prompt 和 skill
@@ -15,7 +17,7 @@
 | 6.3 Astra · 第二轮 | [R、U](prompts/imagenet/6.3/revised.md) | [修订版](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
 | 十九路围棋 · 两版共用 | [从零开始](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
-围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-imagenet) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-verify)，不用重跑 HL。
+围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-imagenet) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-verify)，不用重跑 HL。
 
 ## 获取代码和权重
 
@@ -98,7 +100,7 @@ python3 env/mujoco_eval.py all11 --nn
 <details markdown="1">
 <summary>想重新跑 HL，给 Astra 哪些文件？</summary>
 
-每个会话用一个空目录。把[表中](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)对应的 prompt 发给 Astra，配套文件放在根目录，skill 放在 `explore-policy/SKILL.md`。不要把整个仓库、别组的输出或验证集交给它。
+每个会话用一个空目录。把[表中](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-prompts)对应的 prompt 发给 Astra，配套文件放在根目录，skill 放在 `explore-policy/SKILL.md`。不要把整个仓库、别组的输出或验证集交给它。
 
 - 6.2 只给题目、`task.md` 和开发数据，可附上 `imagenet/6.2/training/dataio.py`。不提供 LBG 或探索 skill。
 - 6.3 的第一版读的是 `learning-beyond-gradient.md` 全文。那次单独划分了 1,265,167 张 fit 和 16,000 张 dev。后两轮沿用源码，换了数据划分，重新拟合起点。两轮都只读 `lbg.md` 节选。
@@ -172,7 +174,7 @@ bash beyond-imagenet/train.sh nyu
 <details markdown="1">
 <summary>想从零跑 300 轮，怎么只把三个胜率告诉 Astra？</summary>
 
-给 6.2 Astra 和 6.3 Astra 各开一个独立会话，使用[同一份 prompt 和 skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)。给它 `prompts/go/` 的三个文件和 `go/` 下的 `api.h`、`board.h`、`main.cc`、`fit.cc`、`Makefile`。自弈棋谱可以看，训练也只能用自己的自弈棋谱。
+给 6.2 Astra 和 6.3 Astra 各开一个独立会话，使用[同一份 prompt 和 skill](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-prompts)。给它 `prompts/go/` 的三个文件和 `go/` 下的 `api.h`、`board.h`、`main.cc`、`fit.cc`、`Makefile`。自弈棋谱可以看，训练也只能用自己的自弈棋谱。
 
 评测在独立目录执行。先按下文装好三个对手。以 6.3 为例，首版测第 0 轮，随后每轮换上当前棋手和可选权重，把轮号递增到 300。只把命令输出的三个胜率发回去。选定版本后才能运行 `final`。
 

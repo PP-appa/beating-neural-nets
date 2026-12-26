@@ -1,5 +1,7 @@
 # Reproducing the experiments
 
+You can check the ImageNet scores and replay all 6,144 Go test games on a laptop. The [repository](https://github.com/Trinkle23897/beating-neural-nets) includes the code, weights and experiment records.
+
 Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](beyond-imagenet/scores.csv) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
 
 ## Prompts and skills
@@ -15,7 +17,7 @@ To have Astra write a new program, start a separate session for each letter. 6.3
 | 6.3 Astra · Round 2 | [R, U](prompts/imagenet/6.3/revised.md) | [Revised](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
 | 19×19 Go · Both versions | [From scratch](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
-The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-imagenet) and [Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-verify).
+The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-imagenet) and [Go](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-verify).
 
 ## Get the code and weights
 
@@ -98,7 +100,7 @@ Each comparison covers seeds 60,040,000 through 60,040,255, including failures. 
 <details markdown="1">
 <summary>What goes into a fresh ImageNet search?</summary>
 
-Start with an empty workspace for each session. Send the [prompt for that run](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts), put its companion files in the workspace root and save the skill as `explore-policy/SKILL.md`. Keep the full repository, other candidates and validation images outside the workspace.
+Start with an empty workspace for each session. Send the [prompt for that run](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-prompts), put its companion files in the workspace root and save the skill as `explore-policy/SKILL.md`. Keep the full repository, other candidates and validation images outside the workspace.
 
 - 6.2 received the prompt, `task.md` and development data, with an optional reader in `imagenet/6.2/training/dataio.py`. It received no LBG reading or search skill.
 - The initial 6.3 run read all of `learning-beyond-gradient.md` and used a separate split of 1,265,167 fit and 16,000 dev images. The two rounds reused source code, refitted the starting program on a new split and used only the excerpt in `lbg.md`.
@@ -172,7 +174,7 @@ bash beyond-imagenet/train.sh nyu
 <details markdown="1">
 <summary>How do I run 300 rounds and return just three win rates?</summary>
 
-Give 6.2 Astra and 6.3 Astra separate sessions with the [same prompt and skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts). Copy the three files from `prompts/go/` plus `api.h`, `board.h`, `main.cc`, `fit.cc` and `Makefile` from `go/`. Each author can inspect and train on its own self-play games only.
+Give 6.2 Astra and 6.3 Astra separate sessions with the [same prompt and skill](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-prompts). Copy the three files from `prompts/go/` plus `api.h`, `board.h`, `main.cc`, `fit.cc` and `Makefile` from `go/`. Each author can inspect and train on its own self-play games only.
 
 Run the evaluator separately with all three opponents installed as described below. For example, score the first 6.3 player at round 0. Supply the current player and optional state for rounds 1 through 300. Return only the three win rates printed by each command. Run `final` once the author has selected a version.
 

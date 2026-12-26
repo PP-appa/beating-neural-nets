@@ -1,4 +1,4 @@
-"""Build the two bilingual pages and an explicit set of public downloads."""
+"""Build the bilingual article with its appendix and an explicit set of public downloads."""
 
 import argparse
 import base64
@@ -31,29 +31,27 @@ ARTICLE = (
     "llms",
     "robotics",
     "rsi",
-    "reproduce",
     "disclaimer",
     "acknowledgments",
     "citation",
+    "appendix",
+    "appendix-prompts",
+    "appendix-download",
+    "appendix-verify",
+    "appendix-control",
+    "appendix-atari",
+    "appendix-mujoco",
+    "appendix-imagenet",
+    "appendix-inference",
+    "appendix-training",
+    "appendix-beyond-imagenet",
+    "appendix-go",
+    "appendix-matches",
+    "appendix-elo",
+    "appendix-refit",
     "comments",
 )
-GUIDE = (
-    "prompts",
-    "download",
-    "verify",
-    "control",
-    "atari",
-    "mujoco",
-    "imagenet",
-    "inference",
-    "training",
-    "beyond-imagenet",
-    "go",
-    "matches",
-    "elo",
-    "refit",
-)
-# Keep previously shared guide links and downloads working on Pages.
+# Preserve downloads and section links shared before the directory renames.
 PREVIOUS_DIRS = {"imagenet": "vision", "beyond-imagenet": "cv"}
 SHARE_CARD = "figures/code-vs-nets-card.jpeg"
 DIAGRAM = "figures/imagenet-policy.webp"
@@ -106,19 +104,37 @@ PUBLIC = (
 )
 
 
-def render(md, language, guide, layout):
-    zh = language == "zh"
-    if not guide:
-        label = "评论" if zh else "Comments"
-        hint = "启用 JavaScript 查看评论。" if zh else "Enable JavaScript to view comments."
-        md += (
-            f'\n\n## {label}\n\n<div class="comments" lang="{language}">'
-            f'<div role="status"><noscript>{hint}</noscript></div></div>'
-        )
+def parse(md):
     html = markdown.markdown(
         md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"]
     )
-    doc = BeautifulSoup(html, "html.parser")
+    return BeautifulSoup(html, "html.parser")
+
+
+def render(language, layout):
+    zh = language == "zh"
+    article = "beating-neural-nets.md" if zh else "beating-neural-nets.en.md"
+    guide = "REPRODUCE.zh.md" if zh else "REPRODUCE.md"
+    label = "评论" if zh else "Comments"
+    hint = "启用 JavaScript 查看评论。" if zh else "Enable JavaScript to view comments."
+    doc = parse(
+        (ROOT / article).read_text()
+        + f'\n\n## {label}\n\n<div class="comments" lang="{language}">'
+        + f'<div role="status"><noscript>{hint}</noscript></div></div>'
+    )
+
+    # GitHub readers get a Markdown link. On the blog its contents follow the heading.
+    link = doc.select_one(f'h2 > a[href="{guide}"]')
+    appendix = parse((ROOT / guide).read_text())
+    appendix.h1.decompose()
+    for heading in appendix.find_all("h3"):
+        heading.name = "h4"
+    for number, heading in enumerate(appendix.find_all("h2"), 1):
+        heading.name = "h3"
+        heading.insert(0, f"A.{number} ")
+    link.parent.insert_after(appendix)
+    link.unwrap()
+
     title = doc.h1
     byline = doc.select_one(
         'h1 + blockquote:has(a[href="https://trinkle23897.github.io/cv/"])'
@@ -128,24 +144,22 @@ def render(md, language, guide, layout):
     title.extract()
     items = []
     sections = doc.find_all(["h2", "h3", "h4"])
-    for slug, heading in zip(GUIDE if guide else ARTICLE, sections, strict=True):
+    for slug, heading in zip(ARTICLE, sections, strict=True):
         name = heading.get_text()
         ident = language + "-" + slug
         heading["id"] = ident
         anchor = doc.new_tag(
             "a", href="#" + ident, attrs={"class": "section-link", "aria-label": name}
         )
-        if guide and slug in PREVIOUS_DIRS:
-            anchor["id"] = language + "-" + PREVIOUS_DIRS[slug]
+        if slug == "appendix":
+            anchor["id"] = language + "-reproduce"
         anchor.string = "#"
         heading.insert(0, anchor)
+        if slug.startswith("appendix-") and heading.name == "h4":
+            continue
         items.append(
             f'<li class="toc-level-{heading.name[-1]}"><a href="#{ident}">{escape(name)}</a></li>'
         )
-    back = ""
-    if guide:
-        text = "← 返回正文" if zh else "← Back to the article"
-        back = f'<p class="back"><a href="index.html#{language}">{text}</a></p>'
     for table in doc.find_all("table"):
         table.wrap(
             doc.new_tag(
@@ -212,7 +226,7 @@ def render(md, language, guide, layout):
     return layout.format(
         lang=language,
         locale="zh-CN" if zh else "en",
-        heading=back + str(title),
+        heading=title,
         date=DATE,
         read_time=read_time,
         views="次阅读" if zh else "views",
@@ -279,62 +293,67 @@ def go_results():
     }
 
 
-def generate(dest, guide):
+def generate(dest):
     folder = ROOT / "site"
-    out = "reproduce.html" if guide else "index.html"
-    image = GO_CHART if guide else SHARE_CARD
-    width, height = FIGURES[image]
+    width, height = FIGURES[SHARE_CARD]
     before, layout, after = (
         (folder / "template.html").read_text().split("<!-- article -->")
     )
     values = {
         "META": (folder / "social.html").read_text().strip(),
         "LANG": "en",
-        "TITLE": ("Reproducing the experiments · " if guide else "") + POST,
-        "DESCRIPTION": (
-            "Code, trained models, match records and instructions for reproducing the experiments."
-            if guide
-            else "No neural nets. Nearly 10 points ahead of AlexNet on ImageNet."
-        ),
-        "URL": URL + (out if guide else ""),
-        "IMAGE": URL + image,
+        "TITLE": POST,
+        "DESCRIPTION": "No neural nets. Nearly 10 points ahead of AlexNet on ImageNet.",
+        "URL": URL,
+        "IMAGE": URL + SHARE_CARD,
         "IMAGE_WIDTH": str(width),
         "IMAGE_HEIGHT": str(height),
-        "IMAGE_ALT": (
-            "Win rates against Pachi over 300 iterations of self-play on a 19×19 Go board."
-            if guide
-            else "A smiling piece of code punches AlexNet and kicks Deep RL in one move."
-        ),
-        "STYLE": (folder / "style.css").read_text(),
-        "EXTRA": ""
-        if guide
-        else (
+        "IMAGE_ALT": "A smiling piece of code punches AlexNet and kicks Deep RL in one move.",
+        "STYLE": (folder / "style.css").read_text()
+        + "\n"
+        + (folder / "comments.css").read_text(),
+        "EXTRA": (
             '<script type="application/json" id="rounds">'
             + json.dumps(go_results(), separators=(",", ":"))
             + "</script>"
         ),
-        "SCRIPT": "" if guide else (folder / "chart.js").read_text(),
+        "SCRIPT": (folder / "chart.js").read_text()
+        + "\n"
+        + (folder / "comments.js").read_text(),
     }
-    if not guide:
-        values["STYLE"] += "\n" + (folder / "comments.css").read_text()
-        values["SCRIPT"] += "\n" + (folder / "comments.js").read_text()
-    articles = []
-    for lang in ("en", "zh"):
-        name = (
-            ("REPRODUCE.md" if lang == "en" else "REPRODUCE.zh.md")
-            if guide
-            else (
-                "beating-neural-nets.en.md"
-                if lang == "en"
-                else "beating-neural-nets.md"
-            )
-        )
-        articles.append(render((ROOT / name).read_text(), lang, guide, layout))
     template = before + "__ARTICLES__" + after
-    values["ARTICLES"] = "".join(articles)
+    values["ARTICLES"] = "".join(render(lang, layout) for lang in ("en", "zh"))
     for key, value in values.items():
         template = template.replace("__" + key + "__", value)
-    (dest / out).write_text(template)
+    (dest / "index.html").write_text(template)
+
+
+def redirect_guide(dest):
+    # Only Pages needs the old URL. Keep its language and deep links intact.
+    sections = {
+        slug.removeprefix("appendix-"): slug
+        for slug in ARTICLE
+        if slug.startswith("appendix-")
+    }
+    for current, previous in PREVIOUS_DIRS.items():
+        sections[previous] = sections[current]
+    (dest / "reproduce.html").write_text(f"""<!doctype html>
+<meta charset="utf-8">
+<title>{POST} · Appendix</title>
+<link rel="canonical" href="{URL}">
+<script>
+const sections = {json.dumps(sections)}
+const [, lang, part] = location.hash.match(/^#(zh|en)(?:-([a-z-]+))?$/) || []
+let preferred = navigator.language.startsWith('zh') ? 'zh' : 'en'
+try {{
+  const saved = localStorage.getItem('blog-language')
+  if (saved === 'en' || saved === 'zh') preferred = saved
+}} catch {{}}
+const target = Object.hasOwn(sections, part) ? sections[part] : 'appendix'
+location.replace('./' + location.search + '#' + (lang || preferred) + '-' + target)
+</script>
+<a href="./#en-appendix">Appendix</a> · <a href="./#zh-appendix">附录</a>
+""")
 
 
 def main():
@@ -353,8 +372,8 @@ def main():
             shutil.copyfile(ROOT / path, dest / path)
         for current, previous in PREVIOUS_DIRS.items():
             shutil.copytree(dest / current, dest / previous)
-    for guide in [False, True]:
-        generate(dest, guide)
+        redirect_guide(dest)
+    generate(dest)
 
 
 if __name__ == "__main__":

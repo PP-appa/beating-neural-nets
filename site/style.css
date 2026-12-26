@@ -1,4 +1,3 @@
-.post-head .back { margin: 0 0 1rem; font-size: .9rem; color: var(--accent) }
 .prose .go-figure img { background: white }
 .replay { position: relative; width: fit-content; max-width: 100%; margin: 1.25em auto }
 .replay button { position: absolute; inset: 0; width: 100%; height: 100%; color: white; font-size: 2rem }

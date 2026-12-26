@@ -223,7 +223,7 @@ How about the other opponents? Once the selections were final, I tested the firs
 | 6.3 Astra · Initial | 0.2% (1/512) | 0.6% (3/512) | 0.2% (1/512) |
 | 6.3 Astra · Selected | **75.0%** (384/512) | **54.5%** (279/512) | **12.5%** (64/512) |
 
-What does that work out to in Elo? I used two versions of [Leela Zero](https://github.com/leela-zero/leela-zero) to [rate the three opponents](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-elo), then worked backward from the win rates. Across all three, 6.3 Astra scored about 920 Elo playing directly. The program it wrote scored about 1,290 on the held-out test.
+What does that work out to in Elo? I used two versions of [Leela Zero](https://github.com/leela-zero/leela-zero) to [rate the three opponents](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-elo), then worked backward from the win rates. Across all three, 6.3 Astra scored about 920 Elo playing directly. The program it wrote scored about 1,290 on the held-out test.
 
 ![Estimated Elo over 300 iterations of 19×19 Go. The blue and orange lines show the programs written by 6.3 and 6.2 Astra. Dashed lines show the five opponents’ ratings and 6.3 Astra playing directly at 923 Elo.](figures/go19-elo.png)
 
@@ -314,10 +314,6 @@ So why not have the first neural AGI build us a Heuristic AGI from scratch? If t
 
 Neural networks are the best way to build AGI today because we don’t have AGI yet.
 
-## Reproducing the experiments
-
-The [reproduction guide](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en) includes the code, weights, results and [prompts and skills for ImageNet and Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts). You can check the ImageNet scores and replay all 6,144 Go games on a laptop.
-
 ## Disclaimer
 
 These are my personal views. They do not represent my employer’s position. This article is unrelated to any specific company project, product plan, or internal work.
@@ -342,6 +338,8 @@ To cite this post in LaTeX, you can use the following BibTeX entry.
   note = {Blog post}
 }
 ```
+
+## [Appendix: Reproducing the Experiments](REPRODUCE.md)
 
 <nav class="adjacent" aria-label="Continue reading">
   <a rel="prev" href="https://trinkle23897.github.io/learning-beyond-gradients/#en"><small>← Previous post</small> Learning Beyond Gradients</a>

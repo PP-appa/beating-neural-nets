@@ -223,7 +223,7 @@ Heuristic 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降，只
 | 6.3 Astra · 首版 | 0.2%（1/512） | 0.6%（3/512） | 0.2%（1/512） |
 | 6.3 Astra · 终版 | **75.0%**（384/512） | **54.5%**（279/512） | **12.5%**（64/512） |
 
-这大概是多少 Elo？我拿两档 [Leela Zero](https://github.com/leela-zero/leela-zero) 给这三个对手[估了个分](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-elo)，再用胜率倒推。按这三个对手的战绩算，6.3 Astra 裸下大概 920 分，它写的棋手大概 1,290 分。
+这大概是多少 Elo？我拿两档 [Leela Zero](https://github.com/leela-zero/leela-zero) 给这三个对手[估了个分](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-elo)，再用胜率倒推。按这三个对手的战绩算，6.3 Astra 裸下大概 920 分，它写的棋手大概 1,290 分。
 
 ![十九路围棋 300 轮的 Elo 曲线。蓝线和橙线分别是 6.3 和 6.2 Astra 写的棋手，右侧标出五个对手的 Elo 和 6.3 Astra 裸下的 923 分。](figures/go19-elo.png)
 
@@ -314,10 +314,6 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 用神经网络造 AGI 是今天的最优解，是因为我们手上还没有 AGI。
 
-## 实验复现
-
-[实验复现](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh)里有代码、权重、实验记录，以及 [ImageNet 和围棋的 prompt 和 skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)。用一台普通笔记本就能核对 ImageNet 的分数，也能把围棋的 6,144 盘测试棋逐盘回放一遍。
-
 ## 免责声明
 
 本文仅代表个人观点，不代表公司立场。文中讨论与任何公司具体项目、产品规划或内部工作无关。
@@ -342,6 +338,8 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
   note = {Blog post}
 }
 ```
+
+## [附录：实验复现](REPRODUCE.zh.md)
 
 <nav class="adjacent" aria-label="继续阅读">
   <a rel="prev" href="https://trinkle23897.github.io/learning-beyond-gradients/#zh"><small>← 上一篇</small> Learning Beyond Gradients</a>
