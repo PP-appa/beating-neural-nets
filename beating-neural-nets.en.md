@@ -26,6 +26,8 @@ Astra 6.2 and Astra 6.3 wrote all the code for the experiments below. I used the
 
 Say I asked you to write a program to play [Breakout](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout). Where would you start?
 
+<video src="figures/breakout.mp4" poster="figures/breakout.png" width="256" height="336" autoplay muted loop playsinline controls aria-label="Breakout gameplay. The paddle heads right before the ball bounces off the left wall."><a href="figures/breakout.mp4">Breakout gameplay. The paddle heads right before the ball bounces off the left wall.</a></video>
+
 You might have the paddle chase the ball. A couple of games in, you’d notice something. The ball’s about to bounce off the wall. Why am I still chasing it? I could just work out where it’ll land and be there waiting. So you change a few lines of code and play a couple more games.
 
 The way you decide where to move the paddle is your policy. That whole process is [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en). With gradient descent, each update changes the weights of a neural network. With HL, the feedback can come from any form of intelligence. Each update changes the policy’s code directly.

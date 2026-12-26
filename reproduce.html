@@ -838,6 +838,12 @@ bash go/refit.sh 6.2 policy62.bin
 
   <script>
 (() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.prose video[autoplay]').forEach(video => {
+      video.autoplay = false
+      video.pause()
+    })
+  }
   const panes = [...document.querySelectorAll('.lang-pane')]
   let current
 

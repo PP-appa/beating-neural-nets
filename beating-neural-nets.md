@@ -26,6 +26,8 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 比如让你写个程序玩[打砖块游戏](https://trinkle23897.github.io/learning-beyond-gradients/#zh-breakout)，你会怎么写？
 
+<video src="figures/breakout.mp4" poster="figures/breakout.png" width="256" height="336" autoplay muted loop playsinline controls aria-label="打砖块实录。球还在往左飞，挡板已经往右移动，等球撞墙弹回来。"><a href="figures/breakout.mp4">打砖块实录。球还在往左飞，挡板已经往右移动，等球撞墙弹回来。</a></video>
+
 一个简单的策略是先让挡板追着球跑。然后玩两把发现不对：球都撞墙弹回来了，为啥还追它？不如算算它会落在哪儿，提前过去等着。于是改了几行代码，又玩了两把。
 
 接球的办法就是 policy，整个过程就叫 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新是由任何形式的智能提供反馈，直接修改 policy 本身的代码。

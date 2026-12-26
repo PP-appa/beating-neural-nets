@@ -378,6 +378,12 @@ button.switch-language {
 __EXTRA__
   <script>
 (() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.prose video[autoplay]').forEach(video => {
+      video.autoplay = false
+      video.pause()
+    })
+  }
   const panes = [...document.querySelectorAll('.lang-pane')]
   let current
 

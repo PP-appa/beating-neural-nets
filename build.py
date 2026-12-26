@@ -63,6 +63,8 @@ FIGURES = {
 }
 PUBLIC = (
     *FIGURES,
+    "figures/breakout.mp4",
+    "figures/breakout.png",
     "results/atari57.csv",
     "results/mujoco11.csv",
     "results/halfcheetah.csv",
