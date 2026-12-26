@@ -342,3 +342,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
   note = {Blog post}
 }
 ```
+
+<nav class="adjacent" aria-label="继续阅读">
+  <a rel="prev" href="https://trinkle23897.github.io/learning-beyond-gradients/#zh"><small>← 上一篇</small> Learning Beyond Gradients</a>
+</nav>

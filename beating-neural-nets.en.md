@@ -342,3 +342,7 @@ To cite this post in LaTeX, you can use the following BibTeX entry.
   note = {Blog post}
 }
 ```
+
+<nav class="adjacent" aria-label="Continue reading">
+  <a rel="prev" href="https://trinkle23897.github.io/learning-beyond-gradients/#en"><small>← Previous post</small> Learning Beyond Gradients</a>
+</nav>
