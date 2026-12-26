@@ -56,7 +56,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 6.3 Astra 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
-我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 401,397 分。只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。
+我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 389,348 分。只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。
 
 <details markdown="1">
 <summary>Atari 实验结果</summary>
@@ -67,16 +67,16 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 | Breakout | 435 | 790.40 | **864** |
 | Enduro | 138 | 2,367.71 | **2,372** |
 | Pong | 21 | 20.67 | **21** |
-| Q*bert | 29,525 | **580,328.14** | 81,227 |
+| Q*bert | 29,525 | **580,328.14** | 146,528 |
 | Seaquest | 760 | **999,997.63** | 632,103 |
-| Space Invaders | 2,270 | 48,680.86 | **68,890** |
-| Montezuma’s Revenge | 400 | 9,352.01 | **401,397** |
+| Space Invaders | 2,270 | 48,680.86 | **70,345** |
+| Montezuma’s Revenge | 400 | 9,352.01 | **389,348** |
 
-前 7 款是 [2013 年那篇 DQN 论文](https://arxiv.org/pdf/1312.5602#page=6)选的。最后一款是我加的。
+前 7 款是 [2013 年那篇 DQN 论文](https://arxiv.org/pdf/1312.5602#page=6)选的。最后一款是我加的。拿全部 57 款的均分和 Agent57 比，19 胜 1 平 37 负。
 
-*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。*
+*LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。HL 用灰度图，每 4 帧做一次决策，关闭 sticky actions，每局最多 108,000 帧，取 [31 种开局](results/atari-openings.csv)的均分。三组实验的开局和预处理有差异。*
 
-同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 449,429。
+同样是这 31 种开局，如果让 policy [看原始 RGB 画面，每帧做一次决策](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores)，Montezuma’s Revenge 的均分能到 413,929。
 
 </details>
 

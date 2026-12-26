@@ -56,7 +56,7 @@ Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in A
 
 Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask 6.3 Astra to tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
-In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 401,397. On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.
+In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 389,348. On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.
 
 <details markdown="1">
 <summary>Atari results</summary>
@@ -67,16 +67,16 @@ In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma)
 | Breakout | 435 | 790.40 | **864** |
 | Enduro | 138 | 2,367.71 | **2,372** |
 | Pong | 21 | 20.67 | **21** |
-| Q*bert | 29,525 | **580,328.14** | 81,227 |
+| Q*bert | 29,525 | **580,328.14** | 146,528 |
 | Seaquest | 760 | **999,997.63** | 632,103 |
-| Space Invaders | 2,270 | 48,680.86 | **68,890** |
-| Montezuma’s Revenge | 400 | 9,352.01 | **401,397** |
+| Space Invaders | 2,270 | 48,680.86 | **70,345** |
+| Montezuma’s Revenge | 400 | 9,352.01 | **389,348** |
 
-The first seven games come from the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one.
+The first seven games come from the [2013 DQN paper](https://arxiv.org/pdf/1312.5602#page=6). I added the last one. Comparing mean scores with Agent57 across all 57 games, I got 19 wins, 1 tie and 37 losses.
 
-*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.*
+*LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the [paper’s supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). HL uses grayscale frames and acts every four frames. I averaged [31 starts](results/atari-openings.csv) per game with sticky actions off and a limit of 108,000 frames. The opening conditions and preprocessing differ across the three columns.*
 
-On the same 31 starts, a [policy that acts on every raw RGB frame](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores) averaged 449,429 on Montezuma’s Revenge.
+On the same 31 starts, a [policy that acts on every raw RGB frame](https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores) averaged 413,929 on Montezuma’s Revenge.
 
 </details>
 

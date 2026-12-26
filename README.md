@@ -13,7 +13,7 @@ python3 go/replay.py
 
 | Experiment | What to inspect |
 | --- | --- |
-| [Atari and MuJoCo](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-control) | [57 Atari games](results/atari57.csv), [11 paired comparisons](results/mujoco11.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
+| [Atari and MuJoCo](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-control) | [57 Atari comparisons](results/atari57.csv), [episode scores and seeds](results/atari-openings.csv), [11 paired comparisons](results/mujoco11.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
 | [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-imagenet) | [`imagenet/`](imagenet/) contains both classifiers, training recipes, label maps, per-image ranks and latency. |
 | [Beyond ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-beyond-imagenet) | [`beyond-imagenet/`](beyond-imagenet/) compares the code policy with CNNs trained from scratch on classification, one-shot recognition, segmentation and depth prediction. |
 | [19×19 Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-go) | [Development and held-out results](results/go.csv), selected C++ players, weights and records for the last fitted updates |

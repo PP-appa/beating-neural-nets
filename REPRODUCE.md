@@ -43,11 +43,11 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-The verifier counts comparisons in the [Atari 57](results/atari57.csv) and [MuJoCo 11](results/mujoco11.csv) tables, recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
+The verifier recomputes [Atari 57](results/atari57.csv) means from the individual games, compares them with LBG and Agent57, and checks the [11 MuJoCo comparisons](results/mujoco11.csv). It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
 
 ## Atari and MuJoCo
 
-The 104 Atari policies come from [EnvPool `9082c3fa`](https://github.com/sail-sg/envpool/tree/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/envpool/atari) and the 11 MuJoCo policies from [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic). The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.
+The 104 Atari policies come from [EnvPool `681c344b`](https://github.com/sail-sg/envpool/tree/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/envpool/atari) and the 11 MuJoCo policies from [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic). The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.
 
 ### Atari
 
@@ -58,11 +58,15 @@ python3 env/atari.py DoubleDunk
 python3 env/atari.py all57
 ~~~
 
-Make the corresponding games available to ALE. The zero-wait Breakout opening scores 864. Double Dunk averages about 23.4 across 31 starts. The discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the [paper supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). The opening and preprocessing protocols differ across sources.
+Make the games available to ALE. Breakout scores 864 with no wait. Double Dunk averages about 23.4 across 31 starts. The [Breakout clip](figures/breakout.mp4) comes from an 864-point game with the same player and a default reset (seed 743563, one frame of FIRE).
 
-The [57-game table](results/atari57.csv) uses the discrete joystick means in the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). The PR lists [the revision used for each score](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/examples/heuristic/atari_sources.md) during development.
+For the table, the discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the [paper supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). The opening and preprocessing protocols differ across sources.
 
-Run `python3 env/atari.py MontezumaRevenge` for the grayscale policy (mean 401,397). Add `--raw` for the policy that acts on every original RGB frame (mean 449,429).
+The [57-game table](results/atari57.csv) uses the discrete joystick means in the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). The script looks up the [seed for each opening](results/atari-openings.csv) for all 104 NoFrameskip and eight Raw players. See the [original episode returns](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439) and [revisions used for scoring](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/examples/heuristic/atari_sources.md) during development.
+
+Run `python3 env/atari.py MontezumaRevenge` for grayscale (mean 389,348). Add `--raw` for a decision on every RGB frame (mean 413,929). In a [separate test with a 400,000-frame cap and 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit), the grayscale player averaged 15,973.
+
+The same Centipede policy averaged 91,188 originally and 94,979 on a rerun with NumPy 2.3.5. The [OpenBLAS kernel](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines) can affect which way the player moves even on identical frames. On macOS arm64, Seaquest with zero NOOPs scored 569,800 versus 615,070 in the PR. The table uses the PR measurements.
 
 ### MuJoCo
 

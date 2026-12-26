@@ -14,6 +14,12 @@ from controllers.atari.heuristic import GAMES
 
 gym.register_envs(ale_py)
 LIMIT = 108_000
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+with (RESULTS / "atari-openings.csv").open() as f:
+    SEEDS = {
+        (r["game"].lower(), r["input"] == "Raw", int(r["noops"])): int(r["seed"])
+        for r in csv.DictReader(f)
+    }
 IDS = {
     name.lower(): name
     for name in gym.registry
@@ -61,7 +67,7 @@ def score(game, noops, *, raw=False):
             game_env = wrappers.FrameStackObservation(
                 wrappers.AtariPreprocessing(opening, noop_max=0), 4
             )
-        obs, _ = game_env.reset(seed=784201)
+        obs, _ = game_env.reset(seed=SEEDS[game.lower(), raw, noops])
         total = opening.points
         for step in count():
             action = choose(obs.transpose(2, 0, 1) if raw else obs, step)
@@ -81,7 +87,7 @@ def main():
     if args.game == "all57":
         if args.raw:
             parser.error("--raw requires a single game with an RGB policy")
-        with (Path(__file__).resolve().parents[1] / "results/atari57.csv").open() as f:
+        with (RESULTS / "atari57.csv").open() as f:
             games = [row["game"] for row in csv.DictReader(f)]
     starts = range(31) if args.noops is None else [args.noops]
     for game in games:

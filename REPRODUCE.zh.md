@@ -43,11 +43,11 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-`verify.py` 从 [Atari 57 款](results/atari57.csv)和 [MuJoCo 11 项](results/mujoco11.csv)的均分表重算胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
+`verify.py` 从逐局成绩重算 [57 款 Atari](results/atari57.csv) 的均分，分别和 LBG、Agent57 比较，再核对 [11 项 MuJoCo](results/mujoco11.csv) 的胜平负。ImageNet 的准确率和延迟从逐图记录重算。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
 
 ## Atari 和 MuJoCo
 
-Atari 采用 [EnvPool `9082c3fa`](https://github.com/sail-sg/envpool/tree/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/envpool/atari) 的 104 个策略，MuJoCo 沿用 [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic) 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。
+Atari 采用 [EnvPool `681c344b`](https://github.com/sail-sg/envpool/tree/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/envpool/atari) 的 104 个策略，MuJoCo 沿用 [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic) 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。
 
 ### Atari
 
@@ -58,11 +58,15 @@ python3 env/atari.py DoubleDunk
 python3 env/atari.py all57
 ~~~
 
-在 ALE 里准备对应游戏。第一条测试用零等待开局，Breakout 应得 864。第二条跑完 Double Dunk 的 31 种开局，均分约 23.4。每局开始等待 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。四帧一决策，输入为四张 84 × 84 灰度图。每局 108,000 帧，含开局等待。脚本使用离散动作。旧文取批量实验最高分，Agent57 取[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。三个来源的开局和预处理有差别。
+在 ALE 里准备对应游戏。Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 23.4。正文的[打砖块录像](figures/breakout.mp4)是同一策略用默认开局打的（种子 743563，先按一帧 FIRE），也拿了 864 分。
 
-[57 款游戏的对比表](results/atari57.csv)取 [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) 中 NOOP openings 一列的离散动作均分。[各游戏实测时的代码版本](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions)列在同一个 PR 里。部分开局也用于调试，部分策略在开发时参考了[游戏攻略或模拟器内部信息](https://github.com/sail-sg/envpool/blob/9082c3fa0759a98c2d3d8f827ded43cf5db721f9/examples/heuristic/atari_sources.md)。
+表里每局先等 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。每局最多 108,000 帧，含开局等待。策略每 4 帧根据 4 张 84 × 84 灰度图选一次离散动作。LBG 取批量实验最高分，Agent57 取[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。三个来源的开局和预处理有差别。
 
-运行 `python3 env/atari.py MontezumaRevenge` 可复测灰度版，均分约 401,397。加上 `--raw` 可复测逐帧决策的原始 RGB 版，均分约 449,429。
+[57 款游戏的对比表](results/atari57.csv)取 [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) 中 NOOP openings 一列的离散动作均分。脚本按开局等待帧数读取[逐局记录](results/atari-openings.csv)里的种子，覆盖 104 款 NoFrameskip 和 8 款 Raw。PR 里也能查到[原始分数和种子](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439)以及[各游戏实测时的代码版本](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions)。部分开局也用于调试，部分策略在开发时参考了[游戏攻略或模拟器内部信息](https://github.com/sail-sg/envpool/blob/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/examples/heuristic/atari_sources.md)。
+
+运行 `python3 env/atari.py MontezumaRevenge` 可复测灰度版，均分 389,348。加上 `--raw`，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把[上限改成 400,000 帧，开启 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit)，灰度版均分只有 15,973。
+
+Centipede 用同一策略复测（NumPy 2.3.5），均分从 91,188 变成了 94,979。[OpenBLAS 内核的差异](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines)会影响它在同一帧画面里往左走还是往右走。Seaquest 零等待开局在 macOS arm64 上得了 569,800 分，PR 里是 615,070 分。表里统一用 PR 的实测值。
 
 ### MuJoCo
 

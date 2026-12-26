@@ -635,7 +635,7 @@ button.switch-language {
 <h3 id="en-control"><a aria-label="Beating Deep RL on Atari and MuJoCo" class="section-link" href="#en-control">#</a>Beating Deep RL on Atari and MuJoCo</h3>
 <p>Getting <a href="https://arxiv.org/abs/1312.5602">DQN</a> to play Atari was a landmark in AI.</p>
 <p>Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask 6.3 Astra to tackle all <a href="https://github.com/sail-sg/envpool/pull/462">104 Atari games</a> and <a href="https://github.com/sail-sg/envpool/pull/461">11 MuJoCo tasks</a> in <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> in one sweep.</p>
-<p>In <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma">LBG</a>, I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 401,397. On the <a download="" href="results/atari57.csv">57 Atari games</a> I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.</p>
+<p>In <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma">LBG</a>, I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 389,348. On the <a download="" href="results/atari57.csv">57 Atari games</a> I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.</p>
 <details>
 <summary>Atari results</summary>
 <div aria-label="Atari" class="table-scroll" role="region" tabindex="0"><table>
@@ -676,7 +676,7 @@ button.switch-language {
 <td style="text-align: left;">Q*bert</td>
 <td style="text-align: right;">29,525</td>
 <td style="text-align: right;"><strong>580,328.14</strong></td>
-<td style="text-align: right;">81,227</td>
+<td style="text-align: right;">146,528</td>
 </tr>
 <tr>
 <td style="text-align: left;">Seaquest</td>
@@ -688,19 +688,19 @@ button.switch-language {
 <td style="text-align: left;">Space Invaders</td>
 <td style="text-align: right;">2,270</td>
 <td style="text-align: right;">48,680.86</td>
-<td style="text-align: right;"><strong>68,890</strong></td>
+<td style="text-align: right;"><strong>70,345</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;">Montezuma’s Revenge</td>
 <td style="text-align: right;">400</td>
 <td style="text-align: right;">9,352.01</td>
-<td style="text-align: right;"><strong>401,397</strong></td>
+<td style="text-align: right;"><strong>389,348</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>The first seven games come from the <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 DQN paper</a>. I added the last one.</p>
-<p><em>LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL uses grayscale frames, acts every four frames and averages over 31 starts. The opening conditions and preprocessing differ across the three columns.</em></p>
-<p>On the same 31 starts, a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">policy that acts on every raw RGB frame</a> averaged 449,429 on Montezuma’s Revenge.</p>
+<p>The first seven games come from the <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 DQN paper</a>. I added the last one. Comparing mean scores with Agent57 across all 57 games, I got 19 wins, 1 tie and 37 losses.</p>
+<p><em>LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL uses grayscale frames and acts every four frames. I averaged <a download="" href="results/atari-openings.csv">31 starts</a> per game with sticky actions off and a limit of 108,000 frames. The opening conditions and preprocessing differ across the three columns.</em></p>
+<p>On the same 31 starts, a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">policy that acts on every raw RGB frame</a> averaged 413,929 on Montezuma’s Revenge.</p>
 </details>
 <p>For each MuJoCo task, I ran the strongest neural net I had and the heuristic from the same 256 starting states. Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.</p>
 <details>
@@ -1162,7 +1162,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 <h3 id="zh-control"><a aria-label="Beating Deep RL on Atari and MuJoCo" class="section-link" href="#zh-control">#</a>Beating Deep RL on Atari and MuJoCo</h3>
 <p>用 <a href="https://arxiv.org/abs/1312.5602">DQN</a> 玩 Atari 游戏是一项划时代的工作。</p>
 <p>之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 6.3 Astra 把 <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> 里的 <a href="https://github.com/sail-sg/envpool/pull/462">104 款 Atari 游戏</a>和 <a href="https://github.com/sail-sg/envpool/pull/461">11 个 MuJoCo 任务</a>都平推了一遍。</p>
-<p>我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma">LBG</a> 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 401,397 分。只看两次都测过的 <a download="" href="results/atari57.csv">57 款 Atari 游戏</a>，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。</p>
+<p>我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma">LBG</a> 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 389,348 分。只看两次都测过的 <a download="" href="results/atari57.csv">57 款 Atari 游戏</a>，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。</p>
 <details>
 <summary>Atari 实验结果</summary>
 <div aria-label="Atari" class="table-scroll" role="region" tabindex="0"><table>
@@ -1203,7 +1203,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">Q*bert</td>
 <td style="text-align: right;">29,525</td>
 <td style="text-align: right;"><strong>580,328.14</strong></td>
-<td style="text-align: right;">81,227</td>
+<td style="text-align: right;">146,528</td>
 </tr>
 <tr>
 <td style="text-align: left;">Seaquest</td>
@@ -1215,19 +1215,19 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">Space Invaders</td>
 <td style="text-align: right;">2,270</td>
 <td style="text-align: right;">48,680.86</td>
-<td style="text-align: right;"><strong>68,890</strong></td>
+<td style="text-align: right;"><strong>70,345</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;">Montezuma’s Revenge</td>
 <td style="text-align: right;">400</td>
 <td style="text-align: right;">9,352.01</td>
-<td style="text-align: right;"><strong>401,397</strong></td>
+<td style="text-align: right;"><strong>389,348</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>前 7 款是 <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 年那篇 DQN 论文</a>选的。最后一款是我加的。</p>
-<p><em>LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。HL 用灰度图，每 4 帧做一次决策，取 31 种开局的均分。三组实验的开局和预处理有差异。</em></p>
-<p>同样是这 31 种开局，如果让 policy <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">看原始 RGB 画面，每帧做一次决策</a>，Montezuma’s Revenge 的均分能到 449,429。</p>
+<p>前 7 款是 <a href="https://arxiv.org/pdf/1312.5602#page=6">2013 年那篇 DQN 论文</a>选的。最后一款是我加的。拿全部 57 款的均分和 Agent57 比，19 胜 1 平 37 负。</p>
+<p><em>LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。HL 用灰度图，每 4 帧做一次决策，关闭 sticky actions，每局最多 108,000 帧，取 <a download="" href="results/atari-openings.csv">31 种开局</a>的均分。三组实验的开局和预处理有差异。</em></p>
+<p>同样是这 31 种开局，如果让 policy <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">看原始 RGB 画面，每帧做一次决策</a>，Montezuma’s Revenge 的均分能到 413,929。</p>
 </details>
 <p>到了 MuJoCo，我让最强的 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。</p>
 <details>

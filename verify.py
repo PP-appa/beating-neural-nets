@@ -19,25 +19,46 @@ def rows(path):
         yield from csv.DictReader(file)
 
 
-def environment():
-    for file, a, b, column, expected in [
-        (
-            "atari57",
-            "heuristic_noop_mean",
-            "lbg_native_best",
-            "heuristic_vs_lbg",
-            (53, 2, 2),
-        ),
-        ("mujoco11", "heuristic_mean_256", "nn_mean_256", "heuristic_vs_nn", (7, 1, 3)),
-    ]:
-        counts = Counter()
-        for row in rows(f"results/{file}.csv"):
-            diff = float(row[a]) - float(row[b])
-            result = "higher" if diff > 0 else "lower" if diff < 0 else "equal"
+def comparisons(table, a, b, expected, column=None):
+    counts = Counter()
+    for row in table:
+        diff = float(row[a]) - float(row[b])
+        result = "higher" if diff > 0 else "lower" if diff < 0 else "equal"
+        if column:
             assert result == row[column], row
-            counts[result] += 1
-        assert (counts["higher"], counts["equal"], counts["lower"]) == expected
-        print(file, dict(counts))
+        counts[result] += 1
+    print(a, "vs", b, dict(counts))
+    assert (counts["higher"], counts["equal"], counts["lower"]) == expected
+
+
+def environment():
+    games = defaultdict(dict)
+    for row in rows("results/atari-openings.csv"):
+        starts = games[row["game"], row["input"]]
+        wait = int(row["noops"])
+        assert wait not in starts and int(row["seed"]) >= 0, row
+        starts[wait] = int(row["score"])
+    assert Counter(kind for _, kind in games) == {"NoFrameskip": 104, "Raw": 8}
+    assert all(starts.keys() == set(range(31)) for starts in games.values())
+
+    atari = list(rows("results/atari57.csv"))
+    assert len({r["game"] for r in atari}) == 57
+    for row in atari:
+        value = mean(games[row["game"], "NoFrameskip"].values())
+        reported = row["heuristic_noop_mean"]
+        assert round(value, len(reported.partition(".")[2])) == float(reported), row
+    assert round(mean(games["MontezumaRevenge", "Raw"].values())) == 413929
+    comparisons(
+        atari, "heuristic_noop_mean", "lbg_native_best", (53, 2, 2), "heuristic_vs_lbg"
+    )
+    comparisons(atari, "heuristic_noop_mean", "agent57_mean", (19, 1, 37))
+    comparisons(
+        rows("results/mujoco11.csv"),
+        "heuristic_mean_256",
+        "nn_mean_256",
+        (7, 1, 3),
+        "heuristic_vs_nn",
+    )
     hc = list(rows("results/halfcheetah.csv"))
     assert [int(d["seed"]) for d in hc] == list(range(100, 105))
     print(

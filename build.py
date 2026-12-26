@@ -86,6 +86,7 @@ PUBLIC = (
     "prompts/imagenet/6.3/round-2/task.md",
     "prompts/imagenet/6.3/seed.md",
     "results/atari57.csv",
+    "results/atari-openings.csv",
     "results/mujoco11.csv",
     "results/halfcheetah.csv",
     "results/go.csv",
