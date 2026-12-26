@@ -68,7 +68,9 @@ python3 env/atari.py all57
 
 运行 `python3 env/atari.py MontezumaRevenge` 可复测灰度版，均分 389,348。加上 `--raw`，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把[上限改成 400,000 帧，开启 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit)，灰度版均分只有 15,973。
 
-Centipede 用同一策略复测（NumPy 2.3.5），均分从 91,188 变成了 94,979。[OpenBLAS 内核的差异](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines)会影响它在同一帧画面里往左走还是往右走。Seaquest 零等待开局在 macOS arm64 上得了 569,800 分，PR 里是 615,070 分。表里统一用 PR 的实测值。
+Centipede 用同一策略复测（NumPy 2.3.5），均分从 91,188 变成了 94,979。[OpenBLAS 内核的差异](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines)会影响它在同一帧画面里往左走还是往右走。表里统一用 PR 的实测值。
+
+Seaquest 零等待开局，Linux x86-64 上得了 615,070 分，macOS arm64 上得了 569,800 分。第 9,544 帧，潜艇边缘有个像素，缩放后的灰度值正好是 161.5。OpenCV 在 Linux 上算出来是 161，在 macOS 上是 162。[只在这一帧改这一个像素](https://github.com/sail-sg/envpool/pull/462#issuecomment-8088625760)，就能在同一台 Linux 机器上跑出这两个分数。多拿 45,270 分的那局，策略反倒把敌艇认成了自己。
 
 ### MuJoCo
 

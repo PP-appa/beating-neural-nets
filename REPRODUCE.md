@@ -68,7 +68,9 @@ The [57-game table](results/atari57.csv) uses the discrete joystick means in the
 
 Run `python3 env/atari.py MontezumaRevenge` for grayscale (mean 389,348). Add `--raw` for a decision on every RGB frame (mean 413,929). In a [separate test with a 400,000-frame cap and 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit), the grayscale player averaged 15,973.
 
-The same Centipede policy averaged 91,188 originally and 94,979 on a rerun with NumPy 2.3.5. The [OpenBLAS kernel](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines) can affect which way the player moves even on identical frames. On macOS arm64, Seaquest with zero NOOPs scored 569,800 versus 615,070 in the PR. The table uses the PR measurements.
+The same Centipede policy averaged 91,188 originally and 94,979 on a rerun with NumPy 2.3.5. The [OpenBLAS kernel](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines) can affect which way the player moves even on identical frames. The table uses the PR measurements.
+
+With zero NOOPs, Seaquest scored 615,070 on Linux x86-64 and 569,800 on macOS arm64. At frame 9,544, one pixel on the edge of the submarine had a gray value of exactly 161.5 after resizing. OpenCV returned 161 on Linux and 162 on macOS. [Changing that one pixel for a single frame](https://github.com/sail-sg/envpool/pull/462#issuecomment-8088625760) reproduced both scores on the same Linux machine. The player scored 45,270 more points when it mistook an enemy submarine for its own.
 
 ### MuJoCo
 
