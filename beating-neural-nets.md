@@ -54,7 +54,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 用 [DQN](https://arxiv.org/abs/1312.5602) 玩 Atari 游戏是一项划时代的工作。
 
-之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 6.3 Astra 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
+之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。这次我直接让 6.3 Astra 把 [EnvPool 1.4.0](https://github.com/sail-sg/envpool/releases/tag/v1.4.0) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py)都平推了一遍。
 
 我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 389,348 分。只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。
 
@@ -80,12 +80,12 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 </details>
 
-到了 MuJoCo，我让最强的 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。
+到了 MuJoCo，我让 [Minari 的 NN](results/mujoco11.csv) 和 heuristic 从[相同的 256 个起点](results/mujoco-episodes.csv)各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。
 
 <details markdown="1">
 <summary>MuJoCo 实验结果</summary>
 
-| MuJoCo v5 | [LBG 均分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-ant-halfcheetah) | NN 均分 | [HL 均分（6.3 Astra）](https://github.com/sail-sg/envpool/pull/461) |
+| MuJoCo v5 | [LBG 均分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-ant-halfcheetah) | NN 均分 | [HL 均分（6.3 Astra）](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco) |
 | :--- | ---: | ---: | ---: |
 | Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
 | HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
@@ -97,7 +97,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 | Pusher | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) −24.847 | **−24.747** |
 | Reacher | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) −3.297 | **−3.290** |
 | Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
-| Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
+| Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,406** |
 
 LBG 只报过 Ant 和 HalfCheetah，都是带在线规划的 5 局均分。HalfCheetah 当时是 11,837 分。这次拿掉额外的模拟器，只看姿态和速度，回到 [LBG 的 5 个起点](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)上[单独复测](results/halfcheetah.csv)，均分 **14,921**。表里的 14,720 是 256 局的均分。
 

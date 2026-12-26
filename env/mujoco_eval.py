@@ -1,4 +1,4 @@
-"""Evaluate the fixed policies on the EnvPool v5 starts in the article."""
+"""Evaluate the fixed policies on the EnvPool 1.4.0 v5 starts in the article."""
 
 import argparse
 import csv
@@ -55,11 +55,24 @@ def main():
         parser.error("Unknown v5 task")
     from envpool.mujoco.gym import heuristic
 
+    with (ROOT / "results/mujoco-episodes.csv").open() as f:
+        recorded = {
+            (r["task"], int(r["seed"])): (
+                float(r["score"]),
+                int(r["steps"]),
+                r["outcome"],
+            )
+            for r in csv.DictReader(f)
+        }
     seeds = range(60_040_000, 60_040_000 + args.episodes)
     for row in rows:
         name = row["task"]
         task = getattr(heuristic, name.removesuffix("-v5"))()
         hl = task.evaluate(seeds)
+        assert [r.seed for r in hl] == list(seeds)
+        matches = sum(
+            (r.score, r.steps, r.outcome) == recorded[name, r.seed] for r in hl
+        )
         nn = task.evaluate(seeds, policy=comparison(row)) if args.nn else None
         if nn:
             assert [r.seed for r in nn] == [r.seed for r in hl]
@@ -69,6 +82,7 @@ def main():
             len(hl),
             "HL",
             mean(r.score for r in hl),
+            f"({matches}/{len(hl)} exact replays)",
             "NN",
             mean(r.score for r in nn) if nn else "omitted",
             flush=True,

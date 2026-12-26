@@ -54,7 +54,7 @@ Six months ago in LBG, I picked two examples to illustrate the limits of Heurist
 
 Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in AI.
 
-Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask 6.3 Astra to tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
+Back then, I was grinding through these tasks one at a time with GPT-5.4. This time I asked 6.3 Astra to tackle all [104 Atari games](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py) in [EnvPool 1.4.0](https://github.com/sail-sg/envpool/releases/tag/v1.4.0) in one go.
 
 In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 389,348. On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.
 
@@ -80,12 +80,12 @@ On the same 31 starts, a [policy that acts on every raw RGB frame](https://githu
 
 </details>
 
-For each MuJoCo task, I ran the strongest neural net I had and the heuristic from the same 256 starting states. Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.
+For each MuJoCo task, I ran a [Minari neural policy](results/mujoco11.csv) and the heuristic from the [same 256 starting states](results/mujoco-episodes.csv). Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.
 
 <details markdown="1">
 <summary>MuJoCo results</summary>
 
-| MuJoCo v5 | [LBG mean](https://trinkle23897.github.io/learning-beyond-gradients/#en-ant-and-halfcheetah) | NN mean | [HL mean (6.3 Astra)](https://github.com/sail-sg/envpool/pull/461) |
+| MuJoCo v5 | [LBG mean](https://trinkle23897.github.io/learning-beyond-gradients/#en-ant-and-halfcheetah) | NN mean | [HL mean (6.3 Astra)](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco) |
 | :--- | ---: | ---: | ---: |
 | Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
 | HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
@@ -97,7 +97,7 @@ For each MuJoCo task, I ran the strongest neural net I had and the heuristic fro
 | Pusher | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) −24.847 | **−24.747** |
 | Reacher | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) −3.297 | **−3.290** |
 | Swimmer | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 316.08 | **378.99** |
-| Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,407** |
+| Walker2d | — | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 6,956 | **7,406** |
 
 LBG reported just Ant and HalfCheetah, each averaged over five episodes with online planning. On HalfCheetah I got 11,837 back then. This time I took out the extra simulator. The policy just looks at pose and velocity. I [ran it again](results/halfcheetah.csv) from [the original five starts](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc) and got **14,921**. The 14,720 in the table is the average over 256 episodes.
 

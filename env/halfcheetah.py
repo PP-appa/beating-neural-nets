@@ -36,8 +36,8 @@ def main():
     print("Old and new means", np.mean(rows, axis=0)[1:])
     Path("runs").mkdir(exist_ok=True)
     with Path("runs/halfcheetah.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["seed", "lbg_asym_pd_cpg", "envpool_a78dbefd"])
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["seed", "lbg_asym_pd_cpg", "envpool_1_4_0"])
         writer.writerows(rows)
 
 

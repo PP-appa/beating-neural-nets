@@ -31,6 +31,12 @@ def comparisons(table, a, b, expected, column=None):
     assert (counts["higher"], counts["equal"], counts["lower"]) == expected
 
 
+def check_mean(values, reported):
+    actual = round(mean(values), len(reported.partition(".")[2]))
+    assert actual == float(reported), (actual, reported)
+    return actual
+
+
 def environment():
     games = defaultdict(dict)
     for row in rows("results/atari-openings.csv"):
@@ -44,16 +50,30 @@ def environment():
     atari = list(rows("results/atari57.csv"))
     assert len({r["game"] for r in atari}) == 57
     for row in atari:
-        value = mean(games[row["game"], "NoFrameskip"].values())
-        reported = row["heuristic_noop_mean"]
-        assert round(value, len(reported.partition(".")[2])) == float(reported), row
+        check_mean(
+            games[row["game"], "NoFrameskip"].values(), row["heuristic_noop_mean"]
+        )
     assert round(mean(games["MontezumaRevenge", "Raw"].values())) == 413929
     comparisons(
         atari, "heuristic_noop_mean", "lbg_native_best", (53, 2, 2), "heuristic_vs_lbg"
     )
     comparisons(atari, "heuristic_noop_mean", "agent57_mean", (19, 1, 37))
+
+    mujoco = list(rows("results/mujoco11.csv"))
+    runs = defaultdict(dict)
+    for row in rows("results/mujoco-episodes.csv"):
+        scores = runs[row["task"]]
+        seed = int(row["seed"])
+        assert seed not in scores, row
+        scores[seed] = float(row["score"])
+    assert len(runs) == len(mujoco) == 11
+    assert runs.keys() == {row["task"] for row in mujoco}
+    for row in mujoco:
+        scores = runs[row["task"]]
+        assert scores.keys() == set(range(60_040_000, 60_040_256)), row
+        check_mean(scores.values(), row["heuristic_mean_256"])
     comparisons(
-        rows("results/mujoco11.csv"),
+        mujoco,
         "heuristic_mean_256",
         "nn_mean_256",
         (7, 1, 3),
@@ -61,10 +81,9 @@ def environment():
     )
     hc = list(rows("results/halfcheetah.csv"))
     assert [int(d["seed"]) for d in hc] == list(range(100, 105))
-    print(
-        "HalfCheetah, five starts",
-        f"{mean(float(r['envpool_a78dbefd']) for r in hc):,.2f}",
-    )
+    check_mean((float(r["lbg_asym_pd_cpg"]) for r in hc), "4785.30")
+    score = check_mean((float(r["envpool_1_4_0"]) for r in hc), "14921.29")
+    print("HalfCheetah, five starts", f"{score:,.2f}")
 
 
 def p95(times):

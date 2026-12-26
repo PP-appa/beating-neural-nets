@@ -91,6 +91,7 @@ PUBLIC = (
     "results/atari57.csv",
     "results/atari-openings.csv",
     "results/mujoco11.csv",
+    "results/mujoco-episodes.csv",
     "results/halfcheetah.csv",
     "results/go.csv",
     "results/go-direct.csv",

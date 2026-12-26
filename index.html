@@ -574,7 +574,7 @@ button.switch-language {
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>32 min read</span>
+      <span>33 min read</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="views"></span></span>
     </div>
   </header>
@@ -643,7 +643,7 @@ button.switch-language {
 <p>Six months ago in LBG, I picked two examples to illustrate the limits of Heuristic Learning. I spent ages on Montezuma’s Revenge and topped out at 400. On ImageNet, I didn’t even know where to start. Six months later, I decided to give both another try.</p>
 <h3 id="en-control"><a aria-label="Beating Deep RL on Atari and MuJoCo" class="section-link" href="#en-control">#</a>Beating Deep RL on Atari and MuJoCo</h3>
 <p>Getting <a href="https://arxiv.org/abs/1312.5602">DQN</a> to play Atari was a landmark in AI.</p>
-<p>Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask 6.3 Astra to tackle all <a href="https://github.com/sail-sg/envpool/pull/462">104 Atari games</a> and <a href="https://github.com/sail-sg/envpool/pull/461">11 MuJoCo tasks</a> in <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> in one sweep.</p>
+<p>Back then, I was grinding through these tasks one at a time with GPT-5.4. This time I asked 6.3 Astra to tackle all <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py">104 Atari games</a> and <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py">11 MuJoCo tasks</a> in <a href="https://github.com/sail-sg/envpool/releases/tag/v1.4.0">EnvPool 1.4.0</a> in one go.</p>
 <p>In <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma">LBG</a>, I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 389,348. On the <a download="" href="results/atari57.csv">57 Atari games</a> I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.</p>
 <details>
 <summary>Atari results</summary>
@@ -711,7 +711,7 @@ button.switch-language {
 <p><em>LBG reports the best score from the batch runs, excluding the separate Breakout experiment. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper’s supplement</a>. HL uses grayscale frames and acts every four frames. I averaged <a download="" href="results/atari-openings.csv">31 starts</a> per game with sticky actions off and a limit of 108,000 frames. The opening conditions and preprocessing differ across the three columns.</em></p>
 <p>On the same 31 starts, a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">policy that acts on every raw RGB frame</a> averaged 413,929 on Montezuma’s Revenge.</p>
 </details>
-<p>For each MuJoCo task, I ran the strongest neural net I had and the heuristic from the same 256 starting states. Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.</p>
+<p>For each MuJoCo task, I ran a <a download="" href="results/mujoco11.csv">Minari neural policy</a> and the heuristic from the <a download="" href="results/mujoco-episodes.csv">same 256 starting states</a>. Going by mean return across the 11 tasks, the heuristics had 7 wins, 1 tie and 3 losses.</p>
 <details>
 <summary>MuJoCo results</summary>
 <div aria-label="MuJoCo v5" class="table-scroll" role="region" tabindex="0"><table>
@@ -720,7 +720,7 @@ button.switch-language {
 <th scope="col" style="text-align: left;">MuJoCo v5</th>
 <th scope="col" style="text-align: right;"><a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-ant-and-halfcheetah">LBG mean</a></th>
 <th scope="col" style="text-align: right;">NN mean</th>
-<th scope="col" style="text-align: right;"><a href="https://github.com/sail-sg/envpool/pull/461">HL mean (6.3 Astra)</a></th>
+<th scope="col" style="text-align: right;"><a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco">HL mean (6.3 Astra)</a></th>
 </tr>
 </thead>
 <tbody>
@@ -788,7 +788,7 @@ button.switch-language {
 <td style="text-align: left;">Walker2d</td>
 <td style="text-align: right;">—</td>
 <td style="text-align: right;"><a href="https://proceedings.mlr.press/v80/haarnoja18b.html">SAC</a> 6,956</td>
-<td style="text-align: right;"><strong>7,407</strong></td>
+<td style="text-align: right;"><strong>7,406</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -1228,37 +1228,38 @@ python3 go/replay.py
 python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 </code></pre>
-<p>The verifier recomputes <a download="" href="results/atari57.csv">Atari 57</a> means from the individual games, compares them with LBG and Agent57, and checks the <a download="" href="results/mujoco11.csv">11 MuJoCo comparisons</a>. It checks the CIFAR-100 scripts against their sizes and checksums and tallies the predictions for each image. It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the <a download="" href="results/go.csv">Go results</a>. Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to <code>runs/</code>.</p>
+<p>The verifier recomputes <a download="" href="results/atari57.csv">Atari 57</a> means from the individual games, compares them with LBG and Agent57, and recomputes the <a download="" href="results/mujoco11.csv">11 MuJoCo comparisons</a> from <a download="" href="results/mujoco-episodes.csv">2,816 episodes</a>. It checks the CIFAR-100 scripts against their sizes and checksums and tallies the predictions for each image. It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the <a download="" href="results/go.csv">Go results</a>. Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to <code>runs/</code>.</p>
 <h3 id="en-appendix-control"><a aria-label="A.4 Atari and MuJoCo" class="section-link" href="#en-appendix-control">#</a>A.4 Atari and MuJoCo</h3>
-<p>The 104 Atari policies come from <a href="https://github.com/sail-sg/envpool/tree/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/envpool/atari">EnvPool <code>681c344b</code></a> and the 11 MuJoCo policies from <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic"><code>a78dbefd</code></a>. The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.</p>
+<p><a href="https://arxiv.org/abs/2206.10558">EnvPool</a> <a href="https://pypi.org/project/envpool/1.4.0/">1.4.0</a> ships the <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py">104 Atari policies</a> and <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py">11 MuJoCo policies</a> used here. Each policy can remember its own history and receives only the public observation and step count at runtime. LBG used <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/README.md?plain=1#L88">EnvPool 1.1.1</a>.</p>
 <h4 id="en-appendix-atari"><a aria-label="Atari" class="section-link" href="#en-appendix-atari">#</a>Atari</h4>
-<pre><code class="language-sh">python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
-python3 env/atari.py Breakout --noops 0
-python3 env/atari.py DoubleDunk
-python3 env/atari.py all57
+<pre><code class="language-sh">python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
+python3 env/atari.py Breakout --noops 0 --envpool
+python3 env/atari.py DoubleDunk --envpool
+python3 env/atari.py all57 --envpool
 </code></pre>
-<p>Make the games available to ALE. Breakout scores 864 with no wait. Double Dunk averages about 23.4 across 31 starts. The <a href="figures/breakout.mp4">Breakout clip</a> comes from an 864-point game with the same player and a default reset (seed 743563, one frame of FIRE).</p>
+<p>Make the games available to ALE. <code>--envpool</code> loads the players from 1.4.0. Gymnasium and ALE handle resets and scoring. To use the standalone copies, omit <code>envpool==1.4.0</code> and <code>--envpool</code>.</p>
+<p>Breakout scores 864 with no wait. Double Dunk averages about 23.4 across 31 starts. The <a href="figures/breakout.mp4">Breakout clip</a> comes from an 864-point game with <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_paddle.py#L169">the same player</a> and a default reset (seed 743563, one frame of FIRE).</p>
 <p>For the table, the discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the <a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">paper supplement</a>. The opening and preprocessing protocols differ across sources.</p>
-<p>The <a download="" href="results/atari57.csv">57-game table</a> uses the discrete joystick means in the NOOP openings column of <a href="https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores">PR #462</a>. The script looks up the <a download="" href="results/atari-openings.csv">seed for each opening</a> for all 104 NoFrameskip and eight Raw players. See the <a href="https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439">original episode returns</a> and <a href="https://github.com/sail-sg/envpool/pull/462#user-content-score-versions">revisions used for scoring</a>. Some openings were also used during tuning. Some policies drew on <a href="https://github.com/sail-sg/envpool/blob/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/examples/heuristic/atari_sources.md">walkthroughs or emulator internals</a> during development.</p>
-<p>Run <code>python3 env/atari.py MontezumaRevenge</code> for grayscale (mean 389,348). Add <code>--raw</code> for a decision on every RGB frame (mean 413,929). In a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit">separate test with a 400,000-frame cap and 25% sticky actions</a>, the grayscale player averaged 15,973.</p>
+<p>The <a download="" href="results/atari57.csv">57-game table</a> uses the discrete joystick means in the NOOP openings column of <a href="https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores">PR #462</a>. The script looks up the seed for each opening. There are 31 starts for each of 104 NoFrameskip and eight Raw players, <a download="" href="results/atari-openings.csv">3,472 games in all</a>. See the <a href="https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439">original episode returns</a> and <a href="https://github.com/sail-sg/envpool/pull/462#user-content-score-versions">revisions used for scoring</a>. Some openings were also used during tuning. Some policies drew on <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/atari_sources.md">walkthroughs or emulator internals</a> during development.</p>
+<p>Run <code>python3 env/atari.py MontezumaRevenge --envpool</code> for the <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34">grayscale player</a> (mean 389,348). Add <code>--raw</code> for a decision on every RGB frame (mean 413,929). In a <a href="https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit">separate test with a 400,000-frame cap and 25% sticky actions</a>, the grayscale player averaged 15,973.</p>
 <p>The same Centipede policy averaged 91,188 originally and 94,979 on a rerun with NumPy 2.3.5. The <a href="https://github.com/sail-sg/envpool/pull/462#user-content-across-machines">OpenBLAS kernel</a> can affect which way the player moves even on identical frames. The table uses the PR measurements.</p>
 <p>With zero NOOPs, Seaquest scored 615,070 on Linux x86-64 and 569,800 on macOS arm64. At frame 9,544, one pixel on the edge of the submarine had a gray value of exactly 161.5 after resizing. OpenCV returned 161 on Linux and 162 on macOS. <a href="https://github.com/sail-sg/envpool/pull/462#issuecomment-8088625760">Changing that one pixel for a single frame</a> reproduced both scores on the same Linux machine. The player scored 45,270 more points when it mistook an enemy submarine for its own.</p>
 <h4 id="en-appendix-mujoco"><a aria-label="MuJoCo" class="section-link" href="#en-appendix-mujoco">#</a>MuJoCo</h4>
-<p>Use the same environment for the <a download="" href="results/halfcheetah.csv">five HalfCheetah starts</a>.</p>
-<pre><code class="language-sh">python3 -m pip install mujoco==3.6.0
+<p>For the <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco">11-task table</a>, use Linux x86-64, Python 3.12 and the MuJoCo 3.11.0 simulator bundled with EnvPool 1.4.0. Each task uses the v5 defaults and seeds 60,040,000 through 60,040,255, including failures.</p>
+<pre><code class="language-sh">python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11
+</code></pre>
+<p>On the same machine, Ant averaged 6,546.49 by default and 6,572.79 with AVX-512 disabled in NumPy. With that setting, the return, step count and outcome matched the original records for all <a download="" href="results/mujoco-episodes.csv">2,816 episodes</a>.</p>
+<p>The NN column comes from <a href="https://github.com/sail-sg/envpool/pull/461">PR #461</a>. Add <code>--nn</code> to download the pinned <a download="" href="results/mujoco11.csv">Minari checkpoints</a> and rerun them on the same starts with deterministic actions. The HumanoidStandup network uses only the first 45 observation entries.</p>
+<pre><code class="language-sh">python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
+</code></pre>
+<p>The developers studied reference gaits and used <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco">trajectory fitting, evolutionary search and policy gradients</a> to tune the controllers. Some HumanoidStandup starts were used to select the controller. The <a href="https://github.com/sail-sg/envpool/pull/461">768 extra starts</a> compare the old and new controllers. The gains over SAC on Pusher and Reacher were both within two paired standard errors.</p>
+<p>The <a download="" href="results/halfcheetah.csv">five HalfCheetah starts</a> use Gymnasium separately, with seeds 100–104 and a 1,000-step limit.</p>
+<pre><code class="language-sh">python3 -m pip install numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
 python3 env/halfcheetah.py
 </code></pre>
-<p>On seeds 100–104, with a maximum of 1,000 steps, the original controller without planning averages 4,785.30 and the new one averages 14,921.29. The 11,837 quoted in the article came from <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc">LBG with online planning</a>.</p>
-<p>For the 11-task table, use a separate environment with Linux x86-64, MuJoCo 3.11.0 and default EnvPool v5 settings. Install the prerequisites from the <a href="https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst">pinned build instructions</a>. Build and install the wheel.</p>
-<pre><code class="language-sh">git clone https://github.com/sail-sg/envpool.git
-git -C envpool checkout --detach a78dbefd5c27e16eb0770503a84575d4ad21094b
-make -C envpool bazel-release
-python3 -m pip install envpool/dist/*.whl
-python3 env/mujoco_eval.py Walker2d-v5
-python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
-python3 env/mujoco_eval.py all11 --nn
-</code></pre>
-<p>Each comparison covers seeds 60,040,000 through 60,040,255, including failures. The optional <code>--nn</code> flag downloads the pinned <a download="" href="results/mujoco11.csv">Minari checkpoints</a> and evaluates deterministic actions. The HumanoidStandup neural policy uses the first 45 observation entries. Trajectories can vary across simulator builds.</p>
+<p>The new controller averaged 14,921.29 on both macOS arm64 and Linux x86-64. The old controller without planning averaged 4,785.30 in the archived macOS run and 3,976.97 in the Linux replay. The 11,837 quoted in the article came from <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc">LBG with online planning</a>.</p>
 <h3 id="en-appendix-imagenet"><a aria-label="A.5 ImageNet" class="section-link" href="#en-appendix-imagenet">#</a>A.5 ImageNet</h3>
 <details>
 <summary>What goes into a fresh ImageNet search?</summary>
@@ -1425,7 +1426,7 @@ python evaluate.py compact/75.py . --test
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>约 25 分钟</span>
+      <span>约 26 分钟</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="次阅读"></span></span>
     </div>
   </header>
@@ -1494,7 +1495,7 @@ python evaluate.py compact/75.py . --test
 <p>半年前我在 LBG 里专门举了两个例子来说明 Heuristic Learning 的局限性：一个是 Montezuma’s Revenge，折腾了半天，最高打了 400 分；另一个是 ImageNet，我连怎么下手都没想出来。半年过去了，我决定都再试一次。</p>
 <h3 id="zh-control"><a aria-label="Beating Deep RL on Atari and MuJoCo" class="section-link" href="#zh-control">#</a>Beating Deep RL on Atari and MuJoCo</h3>
 <p>用 <a href="https://arxiv.org/abs/1312.5602">DQN</a> 玩 Atari 游戏是一项划时代的工作。</p>
-<p>之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 6.3 Astra 把 <a href="https://arxiv.org/abs/2206.10558">EnvPool</a> 里的 <a href="https://github.com/sail-sg/envpool/pull/462">104 款 Atari 游戏</a>和 <a href="https://github.com/sail-sg/envpool/pull/461">11 个 MuJoCo 任务</a>都平推了一遍。</p>
+<p>之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。这次我直接让 6.3 Astra 把 <a href="https://github.com/sail-sg/envpool/releases/tag/v1.4.0">EnvPool 1.4.0</a> 里的 <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py">104 款 Atari 游戏</a>和 <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py">11 个 MuJoCo 任务</a>都平推了一遍。</p>
 <p>我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma">LBG</a> 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 389,348 分。只看两次都测过的 <a download="" href="results/atari57.csv">57 款 Atari 游戏</a>，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。</p>
 <details>
 <summary>Atari 实验结果</summary>
@@ -1562,7 +1563,7 @@ python evaluate.py compact/75.py . --test
 <p><em>LBG 取批量实验最高分，不含单独调试打砖块的成绩。Agent57 取自<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。HL 用灰度图，每 4 帧做一次决策，关闭 sticky actions，每局最多 108,000 帧，取 <a download="" href="results/atari-openings.csv">31 种开局</a>的均分。三组实验的开局和预处理有差异。</em></p>
 <p>同样是这 31 种开局，如果让 policy <a href="https://github.com/sail-sg/envpool/pull/462#user-content-raw-scores">看原始 RGB 画面，每帧做一次决策</a>，Montezuma’s Revenge 的均分能到 413,929。</p>
 </details>
-<p>到了 MuJoCo，我让最强的 NN 和 heuristic 从相同的 256 个起点各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。</p>
+<p>到了 MuJoCo，我让 <a download="" href="results/mujoco11.csv">Minari 的 NN</a> 和 heuristic 从<a download="" href="results/mujoco-episodes.csv">相同的 256 个起点</a>各跑一遍。按平均回报算，11 个任务里，heuristic 7 胜 1 平 3 负。</p>
 <details>
 <summary>MuJoCo 实验结果</summary>
 <div aria-label="MuJoCo v5" class="table-scroll" role="region" tabindex="0"><table>
@@ -1571,7 +1572,7 @@ python evaluate.py compact/75.py . --test
 <th scope="col" style="text-align: left;">MuJoCo v5</th>
 <th scope="col" style="text-align: right;"><a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-ant-halfcheetah">LBG 均分</a></th>
 <th scope="col" style="text-align: right;">NN 均分</th>
-<th scope="col" style="text-align: right;"><a href="https://github.com/sail-sg/envpool/pull/461">HL 均分（6.3 Astra）</a></th>
+<th scope="col" style="text-align: right;"><a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco">HL 均分（6.3 Astra）</a></th>
 </tr>
 </thead>
 <tbody>
@@ -1639,7 +1640,7 @@ python evaluate.py compact/75.py . --test
 <td style="text-align: left;">Walker2d</td>
 <td style="text-align: right;">—</td>
 <td style="text-align: right;"><a href="https://proceedings.mlr.press/v80/haarnoja18b.html">SAC</a> 6,956</td>
-<td style="text-align: right;"><strong>7,407</strong></td>
+<td style="text-align: right;"><strong>7,406</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -2079,37 +2080,38 @@ python3 go/replay.py
 python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 </code></pre>
-<p><code>verify.py</code> 从逐局成绩重算 <a download="" href="results/atari57.csv">57 款 Atari</a> 的均分，分别和 LBG、Agent57 比较，再核对 <a download="" href="results/mujoco11.csv">11 项 MuJoCo</a> 的胜平负。ImageNet 的准确率和延迟从逐图记录重算。CIFAR-100 会逐张重算准确率，核对源码长度和校验值。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 <a download="" href="results/go.csv">完整曲线</a>的每个点和表里每个分母。重画的三张图在 <code>runs/</code> 下。</p>
+<p><code>verify.py</code> 从逐局成绩重算 <a download="" href="results/atari57.csv">57 款 Atari</a> 的均分，分别和 LBG、Agent57 比较，再从 <a download="" href="results/mujoco-episodes.csv">2,816 局记录</a>重算 <a download="" href="results/mujoco11.csv">11 项 MuJoCo</a> 的均分和胜平负。ImageNet 的准确率和延迟从逐图记录重算。CIFAR-100 会逐张重算准确率，核对源码长度和校验值。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 <a download="" href="results/go.csv">完整曲线</a>的每个点和表里每个分母。重画的三张图在 <code>runs/</code> 下。</p>
 <h3 id="zh-appendix-control"><a aria-label="A.4 Atari 和 MuJoCo" class="section-link" href="#zh-appendix-control">#</a>A.4 Atari 和 MuJoCo</h3>
-<p>Atari 采用 <a href="https://github.com/sail-sg/envpool/tree/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/envpool/atari">EnvPool <code>681c344b</code></a> 的 104 个策略，MuJoCo 沿用 <a href="https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic"><code>a78dbefd</code></a> 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。</p>
+<p><a href="https://arxiv.org/abs/2206.10558">EnvPool</a> <a href="https://pypi.org/project/envpool/1.4.0/">1.4.0</a> 收录了本文的 <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py">104 个 Atari 策略</a>和 <a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py">11 个 MuJoCo 策略</a>。每个策略都能记历史，运行时只接收公开观测和步数。LBG 的实验用的是 <a href="https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/README.md?plain=1#L88">EnvPool 1.1.1</a>。</p>
 <h4 id="zh-appendix-atari"><a aria-label="Atari" class="section-link" href="#zh-appendix-atari">#</a>Atari</h4>
-<pre><code class="language-sh">python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
-python3 env/atari.py Breakout --noops 0
-python3 env/atari.py DoubleDunk
-python3 env/atari.py all57
+<pre><code class="language-sh">python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
+python3 env/atari.py Breakout --noops 0 --envpool
+python3 env/atari.py DoubleDunk --envpool
+python3 env/atari.py all57 --envpool
 </code></pre>
-<p>在 ALE 里准备对应游戏。Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 23.4。正文的<a href="figures/breakout.mp4">打砖块录像</a>是同一策略用默认开局打的（种子 743563，先按一帧 FIRE），也拿了 864 分。</p>
+<p>在 ALE 里准备对应游戏。<code>--envpool</code> 从 1.4.0 加载策略，开局和计分由 Gymnasium 和 ALE 负责。去掉 <code>envpool==1.4.0</code> 和 <code>--envpool</code> 就能跑仓库里的独立版。</p>
+<p>Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 23.4。正文的<a href="figures/breakout.mp4">打砖块录像</a>用的是<a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_paddle.py#L169">同一个策略</a>，默认开局（种子 743563，先按一帧 FIRE），也拿了 864 分。</p>
 <p>表里每局先等 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。每局最多 108,000 帧，含开局等待。策略每 4 帧根据 4 张 84 × 84 灰度图选一次离散动作。LBG 取批量实验最高分，Agent57 取<a href="https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16">论文附录</a>。三个来源的开局和预处理有差别。</p>
-<p><a download="" href="results/atari57.csv">57 款游戏的对比表</a>取 <a href="https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores">PR #462</a> 中 NOOP openings 一列的离散动作均分。脚本按开局等待帧数读取<a download="" href="results/atari-openings.csv">逐局记录</a>里的种子，覆盖 104 款 NoFrameskip 和 8 款 Raw。PR 里也能查到<a href="https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439">原始分数和种子</a>以及<a href="https://github.com/sail-sg/envpool/pull/462#user-content-score-versions">各游戏实测时的代码版本</a>。部分开局也用于调试，部分策略在开发时参考了<a href="https://github.com/sail-sg/envpool/blob/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/examples/heuristic/atari_sources.md">游戏攻略或模拟器内部信息</a>。</p>
-<p>运行 <code>python3 env/atari.py MontezumaRevenge</code> 可复测灰度版，均分 389,348。加上 <code>--raw</code>，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把<a href="https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit">上限改成 400,000 帧，开启 25% sticky actions</a>，灰度版均分只有 15,973。</p>
+<p><a download="" href="results/atari57.csv">57 款游戏的对比表</a>取 <a href="https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores">PR #462</a> 中 NOOP openings 一列的离散动作均分。脚本按等待帧数查找开局种子。104 款 NoFrameskip 和 8 款 Raw 各跑 31 局，<a download="" href="results/atari-openings.csv">共 3,472 局</a>。PR 里也能查到<a href="https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439">原始分数和种子</a>以及<a href="https://github.com/sail-sg/envpool/pull/462#user-content-score-versions">各游戏实测时的代码版本</a>。部分开局也用于调试，部分策略在开发时参考了<a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/atari_sources.md">游戏攻略或模拟器内部信息</a>。</p>
+<p>运行 <code>python3 env/atari.py MontezumaRevenge --envpool</code> 可复测<a href="https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34">灰度版</a>，均分 389,348。加上 <code>--raw</code>，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把<a href="https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit">上限改成 400,000 帧，开启 25% sticky actions</a>，灰度版均分只有 15,973。</p>
 <p>Centipede 用同一策略复测（NumPy 2.3.5），均分从 91,188 变成了 94,979。<a href="https://github.com/sail-sg/envpool/pull/462#user-content-across-machines">OpenBLAS 内核的差异</a>会影响它在同一帧画面里往左走还是往右走。表里统一用 PR 的实测值。</p>
 <p>Seaquest 零等待开局，Linux x86-64 上得了 615,070 分，macOS arm64 上得了 569,800 分。第 9,544 帧，潜艇边缘有个像素，缩放后的灰度值正好是 161.5。OpenCV 在 Linux 上算出来是 161，在 macOS 上是 162。<a href="https://github.com/sail-sg/envpool/pull/462#issuecomment-8088625760">只在这一帧改这一个像素</a>，就能在同一台 Linux 机器上跑出这两个分数。多拿 45,270 分的那局，策略反倒把敌艇认成了自己。</p>
 <h4 id="zh-appendix-mujoco"><a aria-label="MuJoCo" class="section-link" href="#zh-appendix-mujoco">#</a>MuJoCo</h4>
-<p>先在上面的环境里复测 <a download="" href="results/halfcheetah.csv">HalfCheetah 的五个起点</a>。</p>
-<pre><code class="language-sh">python3 -m pip install mujoco==3.6.0
+<p><a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco">11 项主表</a>用 Linux x86-64、Python 3.12 和 EnvPool 1.4.0 自带的 MuJoCo 3.11.0。每项都用 v5 默认设置，从种子 60,040,000 跑到 60,040,255，失败局也算。</p>
+<pre><code class="language-sh">python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11
+</code></pre>
+<p>在同一台机器上，Ant 默认跑出 6,546.49，关掉 NumPy 的 AVX-512 后是表里的 6,572.79。这时 11 项任务的 <a download="" href="results/mujoco-episodes.csv">2,816 局</a>都能逐局对上原始记录，包括回报、步数和结束状态。</p>
+<p>NN 一列沿用 <a href="https://github.com/sail-sg/envpool/pull/461">PR #461</a> 的结果。加 <code>--nn</code> 会下载表里指定版本的 <a download="" href="results/mujoco11.csv">Minari checkpoint</a>，用相同的起点和确定性动作复测。HumanoidStandup 的 NN 只看前 45 个观测量。</p>
+<pre><code class="language-sh">python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
+</code></pre>
+<p>开发这些策略时参考过已有的步态，也用过<a href="https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco">轨迹拟合、进化搜索和策略梯度</a>调参。HumanoidStandup 的部分起点也用来挑过策略。<a href="https://github.com/sail-sg/envpool/pull/461">另外 768 局</a>比的是新旧策略。Pusher 和 Reacher 领先 SAC 的幅度都在两个配对标准误以内。</p>
+<p><a download="" href="results/halfcheetah.csv">HalfCheetah 的 5 个起点</a>单独用 Gymnasium 跑。种子 100 到 104，每局最多 1,000 步。</p>
+<pre><code class="language-sh">python3 -m pip install numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
 python3 env/halfcheetah.py
 </code></pre>
-<p>种子 100 到 104，最多 1,000 步。旧版不带规划的控制器平均 4,785.30，新版 14,921.29。正文的 11,837 来自 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc">LBG 带在线规划的版本</a>。</p>
-<p>11 项主表另用 Linux x86-64、MuJoCo 3.11.0 和 EnvPool v5 默认设置。在新环境中按<a href="https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst">这个版本的构建说明</a>装好依赖，构建并安装对应 wheel。</p>
-<pre><code class="language-sh">git clone https://github.com/sail-sg/envpool.git
-git -C envpool checkout --detach a78dbefd5c27e16eb0770503a84575d4ad21094b
-make -C envpool bazel-release
-python3 -m pip install envpool/dist/*.whl
-python3 env/mujoco_eval.py Walker2d-v5
-python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
-python3 env/mujoco_eval.py all11 --nn
-</code></pre>
-<p>每项都用种子 60,040,000 到 60,040,255，失败局也算。加 <code>--nn</code> 会下载表里指定版本的 <a download="" href="results/mujoco11.csv">Minari checkpoint</a>，使用确定性动作。HumanoidStandup 的 NN 取前 45 个观测量。不同模拟器版本会影响轨迹。</p>
+<p>新版在 macOS arm64 和 Linux x86-64 上的均分都是 14,921.29。旧版去掉规划后，原表记录的是 macOS 上的 4,785.30，Linux 上复测为 3,976.97。正文的 11,837 来自 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc">LBG 带在线规划的版本</a>。</p>
 <h3 id="zh-appendix-imagenet"><a aria-label="A.5 ImageNet" class="section-link" href="#zh-appendix-imagenet">#</a>A.5 ImageNet</h3>
 <details>
 <summary>想重新跑 HL，给 Astra 哪些文件？</summary>

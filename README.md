@@ -13,13 +13,13 @@ python3 go/replay.py
 
 | Experiment | What to inspect |
 | --- | --- |
-| [Atari and MuJoCo](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-control) | [57 Atari comparisons](results/atari57.csv), [episode scores and seeds](results/atari-openings.csv), [11 paired comparisons](results/mujoco11.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
+| [Atari and MuJoCo · EnvPool 1.4.0](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-control) | [57 Atari comparisons](results/atari57.csv), [episode scores and seeds](results/atari-openings.csv), [11 paired comparisons](results/mujoco11.csv), [2,816 MuJoCo episodes](results/mujoco-episodes.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
 | [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-imagenet) | [`imagenet/`](imagenet/) contains both classifiers, training recipes, label maps, per-image ranks and latency. |
 | [Beyond ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-beyond-imagenet) | [`beyond-imagenet/`](beyond-imagenet/) compares the code policy with CNNs trained from scratch on classification, one-shot recognition, segmentation and depth prediction. |
 | [19×19 Go](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) | [Development and held-out results](results/go.csv), selected C++ players, weights and records for the last fitted updates |
 | [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-cifar100) | [Five standalone classifiers](cifar100/#readme), [per-image predictions](cifar100/predictions.csv.gz) and [source sizes and hashes](cifar100/sources.csv) |
 
-The scores are archived observations. The appendix distinguishes recounting the measurements, running a fixed policy, and fitting it again. The repository excludes third-party datasets, ROMs and opponent executables. The adapted EnvPool controllers retain their [Apache 2.0 license](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/LICENSE).
+The scores are archived observations. The appendix distinguishes recounting the measurements, running a fixed policy, and fitting it again. The repository excludes third-party datasets, ROMs and opponent executables. The standalone policies are adapted from [EnvPool 1.4.0](https://github.com/sail-sg/envpool/releases/tag/v1.4.0) under its [Apache 2.0 license](https://github.com/sail-sg/envpool/blob/v1.4.0/LICENSE).
 
 ## Updating the article
 

@@ -45,28 +45,30 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-`verify.py` 从逐局成绩重算 [57 款 Atari](results/atari57.csv) 的均分，分别和 LBG、Agent57 比较，再核对 [11 项 MuJoCo](results/mujoco11.csv) 的胜平负。ImageNet 的准确率和延迟从逐图记录重算。CIFAR-100 会逐张重算准确率，核对源码长度和校验值。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
+`verify.py` 从逐局成绩重算 [57 款 Atari](results/atari57.csv) 的均分，分别和 LBG、Agent57 比较，再从 [2,816 局记录](results/mujoco-episodes.csv)重算 [11 项 MuJoCo](results/mujoco11.csv) 的均分和胜平负。ImageNet 的准确率和延迟从逐图记录重算。CIFAR-100 会逐张重算准确率，核对源码长度和校验值。四项视觉任务在这里读取汇总结果，拉取 LFS 文件后可以从预测重新算。围棋核对 [完整曲线](results/go.csv)的每个点和表里每个分母。重画的三张图在 `runs/` 下。
 
 ## Atari 和 MuJoCo
 
-Atari 采用 [EnvPool `681c344b`](https://github.com/sail-sg/envpool/tree/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/envpool/atari) 的 104 个策略，MuJoCo 沿用 [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic) 的 11 个策略。独立版调整了导入路径和评测接口。每个策略都能记历史，运行时只接收公开观测和步数。
+[EnvPool](https://arxiv.org/abs/2206.10558) [1.4.0](https://pypi.org/project/envpool/1.4.0/) 收录了本文的 [104 个 Atari 策略](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py)和 [11 个 MuJoCo 策略](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py)。每个策略都能记历史，运行时只接收公开观测和步数。LBG 的实验用的是 [EnvPool 1.1.1](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/README.md?plain=1#L88)。
 
 ### Atari
 
 ~~~sh
-python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
-python3 env/atari.py Breakout --noops 0
-python3 env/atari.py DoubleDunk
-python3 env/atari.py all57
+python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
+python3 env/atari.py Breakout --noops 0 --envpool
+python3 env/atari.py DoubleDunk --envpool
+python3 env/atari.py all57 --envpool
 ~~~
 
-在 ALE 里准备对应游戏。Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 23.4。正文的[打砖块录像](figures/breakout.mp4)是同一策略用默认开局打的（种子 743563，先按一帧 FIRE），也拿了 864 分。
+在 ALE 里准备对应游戏。`--envpool` 从 1.4.0 加载策略，开局和计分由 Gymnasium 和 ALE 负责。去掉 `envpool==1.4.0` 和 `--envpool` 就能跑仓库里的独立版。
+
+Breakout 零等待开局应得 864 分，Double Dunk 的 31 种开局均分约 23.4。正文的[打砖块录像](figures/breakout.mp4)用的是[同一个策略](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_paddle.py#L169)，默认开局（种子 743563，先按一帧 FIRE），也拿了 864 分。
 
 表里每局先等 0 到 30 帧，不自动按 FIRE，关闭 sticky actions。每局最多 108,000 帧，含开局等待。策略每 4 帧根据 4 张 84 × 84 灰度图选一次离散动作。LBG 取批量实验最高分，Agent57 取[论文附录](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16)。三个来源的开局和预处理有差别。
 
-[57 款游戏的对比表](results/atari57.csv)取 [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) 中 NOOP openings 一列的离散动作均分。脚本按开局等待帧数读取[逐局记录](results/atari-openings.csv)里的种子，覆盖 104 款 NoFrameskip 和 8 款 Raw。PR 里也能查到[原始分数和种子](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439)以及[各游戏实测时的代码版本](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions)。部分开局也用于调试，部分策略在开发时参考了[游戏攻略或模拟器内部信息](https://github.com/sail-sg/envpool/blob/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/examples/heuristic/atari_sources.md)。
+[57 款游戏的对比表](results/atari57.csv)取 [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) 中 NOOP openings 一列的离散动作均分。脚本按等待帧数查找开局种子。104 款 NoFrameskip 和 8 款 Raw 各跑 31 局，[共 3,472 局](results/atari-openings.csv)。PR 里也能查到[原始分数和种子](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439)以及[各游戏实测时的代码版本](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions)。部分开局也用于调试，部分策略在开发时参考了[游戏攻略或模拟器内部信息](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/atari_sources.md)。
 
-运行 `python3 env/atari.py MontezumaRevenge` 可复测灰度版，均分 389,348。加上 `--raw`，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把[上限改成 400,000 帧，开启 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit)，灰度版均分只有 15,973。
+运行 `python3 env/atari.py MontezumaRevenge --envpool` 可复测[灰度版](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34)，均分 389,348。加上 `--raw`，每帧都看原始 RGB 画面并做决策，均分 413,929。另一次测试把[上限改成 400,000 帧，开启 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit)，灰度版均分只有 15,973。
 
 Centipede 用同一策略复测（NumPy 2.3.5），均分从 91,188 变成了 94,979。[OpenBLAS 内核的差异](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines)会影响它在同一帧画面里往左走还是往右走。表里统一用 PR 的实测值。
 
@@ -74,28 +76,32 @@ Seaquest 零等待开局，Linux x86-64 上得了 615,070 分，macOS arm64 上�
 
 ### MuJoCo
 
-先在上面的环境里复测 [HalfCheetah 的五个起点](results/halfcheetah.csv)。
+[11 项主表](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco)用 Linux x86-64、Python 3.12 和 EnvPool 1.4.0 自带的 MuJoCo 3.11.0。每项都用 v5 默认设置，从种子 60,040,000 跑到 60,040,255，失败局也算。
 
 ~~~sh
-python3 -m pip install mujoco==3.6.0
+python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11
+~~~
+
+在同一台机器上，Ant 默认跑出 6,546.49，关掉 NumPy 的 AVX-512 后是表里的 6,572.79。这时 11 项任务的 [2,816 局](results/mujoco-episodes.csv)都能逐局对上原始记录，包括回报、步数和结束状态。
+
+NN 一列沿用 [PR #461](https://github.com/sail-sg/envpool/pull/461) 的结果。加 `--nn` 会下载表里指定版本的 [Minari checkpoint](results/mujoco11.csv)，用相同的起点和确定性动作复测。HumanoidStandup 的 NN 只看前 45 个观测量。
+
+~~~sh
+python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
+~~~
+
+开发这些策略时参考过已有的步态，也用过[轨迹拟合、进化搜索和策略梯度](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco)调参。HumanoidStandup 的部分起点也用来挑过策略。[另外 768 局](https://github.com/sail-sg/envpool/pull/461)比的是新旧策略。Pusher 和 Reacher 领先 SAC 的幅度都在两个配对标准误以内。
+
+[HalfCheetah 的 5 个起点](results/halfcheetah.csv)单独用 Gymnasium 跑。种子 100 到 104，每局最多 1,000 步。
+
+~~~sh
+python3 -m pip install numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
 python3 env/halfcheetah.py
 ~~~
 
-种子 100 到 104，最多 1,000 步。旧版不带规划的控制器平均 4,785.30，新版 14,921.29。正文的 11,837 来自 [LBG 带在线规划的版本](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)。
-
-11 项主表另用 Linux x86-64、MuJoCo 3.11.0 和 EnvPool v5 默认设置。在新环境中按[这个版本的构建说明](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst)装好依赖，构建并安装对应 wheel。
-
-~~~sh
-git clone https://github.com/sail-sg/envpool.git
-git -C envpool checkout --detach a78dbefd5c27e16eb0770503a84575d4ad21094b
-make -C envpool bazel-release
-python3 -m pip install envpool/dist/*.whl
-python3 env/mujoco_eval.py Walker2d-v5
-python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
-python3 env/mujoco_eval.py all11 --nn
-~~~
-
-每项都用种子 60,040,000 到 60,040,255，失败局也算。加 `--nn` 会下载表里指定版本的 [Minari checkpoint](results/mujoco11.csv)，使用确定性动作。HumanoidStandup 的 NN 取前 45 个观测量。不同模拟器版本会影响轨迹。
+新版在 macOS arm64 和 Linux x86-64 上的均分都是 14,921.29。旧版去掉规划后，原表记录的是 macOS 上的 4,785.30，Linux 上复测为 3,976.97。正文的 11,837 来自 [LBG 带在线规划的版本](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)。
 
 ## ImageNet
 

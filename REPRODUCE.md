@@ -45,28 +45,30 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-The verifier recomputes [Atari 57](results/atari57.csv) means from the individual games, compares them with LBG and Agent57, and checks the [11 MuJoCo comparisons](results/mujoco11.csv). It checks the CIFAR-100 scripts against their sizes and checksums and tallies the predictions for each image. It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
+The verifier recomputes [Atari 57](results/atari57.csv) means from the individual games, compares them with LBG and Agent57, and recomputes the [11 MuJoCo comparisons](results/mujoco11.csv) from [2,816 episodes](results/mujoco-episodes.csv). It checks the CIFAR-100 scripts against their sizes and checksums and tallies the predictions for each image. It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
 
 ## Atari and MuJoCo
 
-The 104 Atari policies come from [EnvPool `681c344b`](https://github.com/sail-sg/envpool/tree/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/envpool/atari) and the 11 MuJoCo policies from [`a78dbefd`](https://github.com/sail-sg/envpool/tree/a78dbefd5c27e16eb0770503a84575d4ad21094b/examples/heuristic). The standalone copy adapts imports and the evaluation interface. Each policy can remember its own history and receives only the public observation and step count at runtime.
+[EnvPool](https://arxiv.org/abs/2206.10558) [1.4.0](https://pypi.org/project/envpool/1.4.0/) ships the [104 Atari policies](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/heuristic.py) and [11 MuJoCo policies](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/mujoco/gym/heuristic.py) used here. Each policy can remember its own history and receives only the public observation and step count at runtime. LBG used [EnvPool 1.1.1](https://github.com/Trinkle23897/learning-beyond-gradients/blob/720eee2ea26ab72183c0f3614bd97439c0879b75/README.md?plain=1#L88).
 
 ### Atari
 
 ~~~sh
-python3 -m pip install numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
-python3 env/atari.py Breakout --noops 0
-python3 env/atari.py DoubleDunk
-python3 env/atari.py all57
+python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3 ale-py==0.11.2 opencv-python-headless==4.12.0.88
+python3 env/atari.py Breakout --noops 0 --envpool
+python3 env/atari.py DoubleDunk --envpool
+python3 env/atari.py all57 --envpool
 ~~~
 
-Make the games available to ALE. Breakout scores 864 with no wait. Double Dunk averages about 23.4 across 31 starts. The [Breakout clip](figures/breakout.mp4) comes from an 864-point game with the same player and a default reset (seed 743563, one frame of FIRE).
+Make the games available to ALE. `--envpool` loads the players from 1.4.0. Gymnasium and ALE handle resets and scoring. To use the standalone copies, omit `envpool==1.4.0` and `--envpool`.
+
+Breakout scores 864 with no wait. Double Dunk averages about 23.4 across 31 starts. The [Breakout clip](figures/breakout.mp4) comes from an 864-point game with [the same player](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_paddle.py#L169) and a default reset (seed 743563, one frame of FIRE).
 
 For the table, the discrete controller waits 0 through 30 frames with no automatic FIRE and no sticky actions. It takes one action every four frames given four 84 × 84 grayscale frames. The 108,000-frame cap includes the opening wait. LBG reported the best score in the batch run. Agent57 scores come from the [paper supplement](https://proceedings.mlr.press/v119/badia20a/badia20a-supp.pdf#page=16). The opening and preprocessing protocols differ across sources.
 
-The [57-game table](results/atari57.csv) uses the discrete joystick means in the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). The script looks up the [seed for each opening](results/atari-openings.csv) for all 104 NoFrameskip and eight Raw players. See the [original episode returns](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439) and [revisions used for scoring](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/681c344bd57a45a5ab49b1f4a8fcd0203d29d48c/examples/heuristic/atari_sources.md) during development.
+The [57-game table](results/atari57.csv) uses the discrete joystick means in the NOOP openings column of [PR #462](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores). The script looks up the seed for each opening. There are 31 starts for each of 104 NoFrameskip and eight Raw players, [3,472 games in all](results/atari-openings.csv). See the [original episode returns](https://github.com/sail-sg/envpool/pull/462#issuecomment-8087040439) and [revisions used for scoring](https://github.com/sail-sg/envpool/pull/462#user-content-score-versions). Some openings were also used during tuning. Some policies drew on [walkthroughs or emulator internals](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/atari_sources.md) during development.
 
-Run `python3 env/atari.py MontezumaRevenge` for grayscale (mean 389,348). Add `--raw` for a decision on every RGB frame (mean 413,929). In a [separate test with a 400,000-frame cap and 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit), the grayscale player averaged 15,973.
+Run `python3 env/atari.py MontezumaRevenge --envpool` for the [grayscale player](https://github.com/sail-sg/envpool/blob/v1.4.0/envpool/atari/_pyramid.py#L34) (mean 389,348). Add `--raw` for a decision on every RGB frame (mean 413,929). In a [separate test with a 400,000-frame cap and 25% sticky actions](https://github.com/sail-sg/envpool/pull/462#user-content-montezuma-at-the-papers-time-limit), the grayscale player averaged 15,973.
 
 The same Centipede policy averaged 91,188 originally and 94,979 on a rerun with NumPy 2.3.5. The [OpenBLAS kernel](https://github.com/sail-sg/envpool/pull/462#user-content-across-machines) can affect which way the player moves even on identical frames. The table uses the PR measurements.
 
@@ -74,28 +76,32 @@ With zero NOOPs, Seaquest scored 615,070 on Linux x86-64 and 569,800 on macOS ar
 
 ### MuJoCo
 
-Use the same environment for the [five HalfCheetah starts](results/halfcheetah.csv).
+For the [11-task table](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco), use Linux x86-64, Python 3.12 and the MuJoCo 3.11.0 simulator bundled with EnvPool 1.4.0. Each task uses the v5 defaults and seeds 60,040,000 through 60,040,255, including failures.
 
 ~~~sh
-python3 -m pip install mujoco==3.6.0
+python3 -m pip install envpool==1.4.0 numpy==2.2.6 gymnasium==1.2.3
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11
+~~~
+
+On the same machine, Ant averaged 6,546.49 by default and 6,572.79 with AVX-512 disabled in NumPy. With that setting, the return, step count and outcome matched the original records for all [2,816 episodes](results/mujoco-episodes.csv).
+
+The NN column comes from [PR #461](https://github.com/sail-sg/envpool/pull/461). Add `--nn` to download the pinned [Minari checkpoints](results/mujoco11.csv) and rerun them on the same starts with deterministic actions. The HumanoidStandup network uses only the first 45 observation entries.
+
+~~~sh
+python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
+NPY_DISABLE_CPU_FEATURES=AVX512F python3 env/mujoco_eval.py all11 --nn
+~~~
+
+The developers studied reference gaits and used [trajectory fitting, evolutionary search and policy gradients](https://github.com/sail-sg/envpool/blob/v1.4.0/examples/heuristic/README.md#gymnasium-mujoco) to tune the controllers. Some HumanoidStandup starts were used to select the controller. The [768 extra starts](https://github.com/sail-sg/envpool/pull/461) compare the old and new controllers. The gains over SAC on Pusher and Reacher were both within two paired standard errors.
+
+The [five HalfCheetah starts](results/halfcheetah.csv) use Gymnasium separately, with seeds 100–104 and a 1,000-step limit.
+
+~~~sh
+python3 -m pip install numpy==2.2.6 'gymnasium[mujoco]==1.2.3' mujoco==3.6.0
 python3 env/halfcheetah.py
 ~~~
 
-On seeds 100–104, with a maximum of 1,000 steps, the original controller without planning averages 4,785.30 and the new one averages 14,921.29. The 11,837 quoted in the article came from [LBG with online planning](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc).
-
-For the 11-task table, use a separate environment with Linux x86-64, MuJoCo 3.11.0 and default EnvPool v5 settings. Install the prerequisites from the [pinned build instructions](https://github.com/sail-sg/envpool/blob/a78dbefd5c27e16eb0770503a84575d4ad21094b/docs/content/build.rst). Build and install the wheel.
-
-~~~sh
-git clone https://github.com/sail-sg/envpool.git
-git -C envpool checkout --detach a78dbefd5c27e16eb0770503a84575d4ad21094b
-make -C envpool bazel-release
-python3 -m pip install envpool/dist/*.whl
-python3 env/mujoco_eval.py Walker2d-v5
-python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
-python3 env/mujoco_eval.py all11 --nn
-~~~
-
-Each comparison covers seeds 60,040,000 through 60,040,255, including failures. The optional `--nn` flag downloads the pinned [Minari checkpoints](results/mujoco11.csv) and evaluates deterministic actions. The HumanoidStandup neural policy uses the first 45 observation entries. Trajectories can vary across simulator builds.
+The new controller averaged 14,921.29 on both macOS arm64 and Linux x86-64. The old controller without planning averaged 4,785.30 in the archived macOS run and 3,976.97 in the Linux replay. The 11,837 quoted in the article came from [LBG with online planning](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc).
 
 ## ImageNet
 
