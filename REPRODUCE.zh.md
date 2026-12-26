@@ -1,6 +1,6 @@
 # 实验复现
 
-只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](cv/scores.csv)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
+只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](beyond-imagenet/scores.csv)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
 
 ## Prompt 和 skill
 
@@ -15,7 +15,7 @@
 | 6.3 Astra · 第二轮 | [R、U](prompts/imagenet/6.3/revised.md) | [修订版](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
 | 十九路围棋 · 两版共用 | [从零开始](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
-围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-vision) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-verify)，不用重跑 HL。
+围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-imagenet) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-verify)，不用重跑 HL。
 
 ## 获取代码和权重
 
@@ -96,22 +96,22 @@ python3 env/mujoco_eval.py all11 --nn
 
 每个会话用一个空目录。把[表中](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)对应的 prompt 发给 Astra，配套文件放在根目录，skill 放在 `explore-policy/SKILL.md`。不要把整个仓库、别组的输出或验证集交给它。
 
-- 6.2 只给题目、`task.md` 和开发数据，可附上 `vision/6.2/training/dataio.py`。不提供 LBG 或探索 skill。
+- 6.2 只给题目、`task.md` 和开发数据，可附上 `imagenet/6.2/training/dataio.py`。不提供 LBG 或探索 skill。
 - 6.3 的第一版读的是 `learning-beyond-gradient.md` 全文。那次单独划分了 1,265,167 张 fit 和 16,000 张 dev。后两轮沿用源码，换了数据划分，重新拟合起点。两轮都只读 `lbg.md` 节选。
 - 每轮开四个独立会话。第一轮给同一份起点源码 `seed/`，第二轮再给第一轮胜出的 `start/`。先按当轮 `task.md` 准备起点和开发集预测。四份程序都定稿后，按 dev 上 Top-1 命中数选，平手再看 Top-5，仍平手按字母顺序。选完才能加入另外 20,000 张训练图。
 
 以下命令给 6.2 或 6.3 后两轮准备开发数据。只给各自的会话提供对应的 `data/`。准备全量重训数据时去掉 `--development`，另选一个新目录。
 
 ~~~sh
-python3 vision/prepare.py 6.2 train run62/data --development
-python3 vision/prepare.py 6.3 train run63/data --development
+python3 imagenet/prepare.py 6.2 train run62/data --development
+python3 imagenet/prepare.py 6.3 train run63/data --development
 ~~~
 
-仓库里没有 6.3 第一版的数据划分、第一轮的部分辅助脚本和中间缓存。想直接从第二轮起点 Z 开始，用 `vision/6.3/training/` 下的 `start/`、`seed/` 和 `starter.npz`。在 `start/` 的可写副本里放入开发数据 `data/`，按第二轮 `task.md` 的顺序重建缓存。下面的重训命令可以直接使用入选程序。
+仓库里没有 6.3 第一版的数据划分、第一轮的部分辅助脚本和中间缓存。想直接从第二轮起点 Z 开始，用 `imagenet/6.3/training/` 下的 `start/`、`seed/` 和 `starter.npz`。在 `start/` 的可写副本里放入开发数据 `data/`，按第二轮 `task.md` 的顺序重建缓存。下面的重训命令可以直接使用入选程序。
 
 </details>
 
-逐图记录包括真值、前五个预测和单图耗时。下载 [6.2 Astra](vision/6.2/evaluation/valid.csv.gz)、[6.3 Astra](vision/6.3/evaluation/valid.csv.gz)、[类别对照表](vision/6.3/evaluation/classes.csv)或 [TorchVision 的计时记录](results/torchvision.csv.gz)。
+逐图记录包括真值、前五个预测和单图耗时。下载 [6.2 Astra](imagenet/6.2/evaluation/valid.csv.gz)、[6.3 Astra](imagenet/6.3/evaluation/valid.csv.gz)、[类别对照表](imagenet/6.3/evaluation/classes.csv)或 [TorchVision 的计时记录](results/torchvision.csv.gz)。
 
 两版最终均使用 1,281,167 张训练图，种子 0。开发阶段用 1,245,167 张拟合，16,000 张选型，另外 20,000 张留到最后。6.3 从已有版本继续做了两轮四选一，再用全部训练图拟合。6.2 采用修复内存占用后的程序。程序目录里的 `choice/` 对应开发阶段，最终推理用 `model/`。
 
@@ -120,11 +120,11 @@ python3 vision/prepare.py 6.3 train run63/data --development
 准备支持 CUDA 的 PyTorch、Triton、NumPy、Pillow。参考版本为 Python 3.12、CUDA 13、PyTorch 2.11、NumPy 2.3.5、Pillow 12。NN 对照另外需要匹配的 TorchVision。把一张照片放在 `photo.jpg`，或把官方验证图放在 `val/` 下，保留 JPEG 文件名和原始字节。
 
 ~~~sh
-python3 vision/evaluate.py 6.3 photo.jpg
-python3 vision/evaluate.py 6.3 val --save predictions63.csv
-python3 vision/evaluate.py 6.2 val --save predictions62.csv
-python3 vision/evaluate.py alexnet val
-python3 vision/evaluate.py resnet18 val
+python3 imagenet/evaluate.py 6.3 photo.jpg
+python3 imagenet/evaluate.py 6.3 val --save predictions63.csv
+python3 imagenet/evaluate.py 6.2 val --save predictions62.csv
+python3 imagenet/evaluate.py alexnet val
+python3 imagenet/evaluate.py resnet18 val
 ~~~
 
 类别编号从 0 开始，按 WNID 排序，映射见各自的 `evaluation/classes.csv`。另外还保留了 ImageNetV2 Matched Frequency 的结果，单独计分。正文只用官方验证集 50,000 张。6.3 的 Top-1 命中 32,997 张，Top-5 命中 41,948 张。
@@ -136,31 +136,31 @@ python3 vision/evaluate.py resnet18 val
 将 [ImageNet-1K](https://www.image-net.org/challenges/LSVRC/2012/) 训练集按 `train/n01440764/n01440764_10026.JPEG` 这样的结构解压。两条命令任选其一，输出目录必须尚不存在。脚本使用两张可见 CUDA 设备，需为分片和中间特征准备数百 GB 空间。
 
 ~~~sh
-bash vision/refit.sh 6.3 train work63
-bash vision/refit.sh 6.2 train work62
+bash imagenet/refit.sh 6.3 train work63
+bash imagenet/refit.sh 6.2 train work62
 ~~~
 
-打包器逐张校验 SHA-256，按原顺序每千张写一片。代码使用选定的视觉词典重新提取特征、拟合并量化分类器，不重复开发阶段的选型。训练细节见各版 `training/freeze.md`。新模型在 `work63/submission/` 或 `work62/submission/`。配合推理包，使用 `python3 vision/evaluate.py 6.3 val --weights work63/submission` 测试。部分缓存有逐字节校验，数值库或硬件差异可能导致校验失败。
+打包器逐张校验 SHA-256，按原顺序每千张写一片。代码使用选定的视觉词典重新提取特征、拟合并量化分类器，不重复开发阶段的选型。训练细节见各版 `training/freeze.md`。新模型在 `work63/submission/` 或 `work62/submission/`。配合推理包，使用 `python3 imagenet/evaluate.py 6.3 val --weights work63/submission` 测试。部分缓存有逐字节校验，数值库或硬件差异可能导致校验失败。
 
-### 四项视觉任务
+### ImageNet 之外的四项视觉任务
 
-[查看全部分数](cv/scores.csv)。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。
+[查看全部分数](beyond-imagenet/scores.csv)。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。
 
 ~~~sh
 python3 -m pip install numpy
-python3 cv/verify.py
+python3 beyond-imagenet/verify.py
 ~~~
 
 Fashion-MNIST 用 10,000 张测试图。Omniglot 测 20 轮，每轮 20 选 1，两种方法都可用训练字母表的标签。CamVid 取训练时没见过的 Seq05VD 视频，共 171 帧。NYU Depth V2 用 654 张测试图、填补深度和 Eigen 裁剪，先逐图算 RMSE 再取平均。
 
-重训时，按 `cv/sources.json` 的链接和校验值准备所需数据集的原始压缩文件，放进 `datasets/`。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。
+重训时，按 `beyond-imagenet/sources.json` 的链接和校验值准备所需数据集的原始压缩文件，放进 `datasets/`。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。
 
 ~~~sh
 export TASK_DATA="$PWD/datasets"
-bash cv/train.sh fashion
-bash cv/train.sh omni
-bash cv/train.sh camvid
-bash cv/train.sh nyu
+bash beyond-imagenet/train.sh fashion
+bash beyond-imagenet/train.sh omni
+bash beyond-imagenet/train.sh camvid
+bash beyond-imagenet/train.sh nyu
 ~~~
 
 ## 十九路围棋

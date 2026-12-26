@@ -62,7 +62,7 @@ def vision():
         ("6.2", (29648, 39727, 21.54)),
         ("6.3", (32997, 41948, 20.77)),
     ]:
-        folder = ROOT / "vision" / version / "evaluation"
+        folder = ROOT / "imagenet" / version / "evaluation"
         classes = {int(r["class_id"]): r["wnid"] for r in rows(folder / "classes.csv")}
         assert len(classes) == len(set(classes.values())) == 1000
         for split, n in [("valid", 50000), ("v2", 10000)]:
@@ -87,7 +87,7 @@ def vision():
                 version,
                 f"{top1}/{n} ({100 * top1 / n:.3f}%) top-1, {top5}/{n} ({100 * top5 / n:.3f}%) top-5, {latency:.2f} ms p95",
             )
-    cv = json.loads((ROOT / "cv/results/all.json").read_bytes())
+    cv = json.loads((ROOT / "beyond-imagenet/results/all.json").read_bytes())
     for name, group, metric, model, digits, expected in [
         ("fashion", None, "accuracy", "whole_hard", 2, (93.61, 94.77)),
         ("omni", None, "accuracy", "whole_supervised", 2, (90, 93.25)),

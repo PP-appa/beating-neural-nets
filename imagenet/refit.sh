@@ -2,7 +2,7 @@
 # Run from a writable directory with space for the packed data and feature caches.
 set -euo pipefail
 if [[ $# -ne 3 || ( $1 != 6.2 && $1 != 6.3 ) ]]; then
-    echo 'Usage: bash vision/refit.sh 6.3 train work63' >&2
+    echo 'Usage: bash imagenet/refit.sh 6.3 train work63' >&2
     exit 2
 fi
 release=$(cd "$(dirname "$0")" && pwd)

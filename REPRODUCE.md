@@ -1,6 +1,6 @@
 # Reproducing the experiments
 
-Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](cv/scores.csv) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
+Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](beyond-imagenet/scores.csv) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
 
 ## Prompts and skills
 
@@ -15,7 +15,7 @@ To have Astra write a new program, start a separate session for each letter. 6.3
 | 6.3 Astra · Round 2 | [R, U](prompts/imagenet/6.3/revised.md) | [Revised](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
 | 19×19 Go · Both versions | [From scratch](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
-The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-vision) and [Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-verify).
+The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-imagenet) and [Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-verify).
 
 ## Get the code and weights
 
@@ -96,22 +96,22 @@ Each comparison covers seeds 60,040,000 through 60,040,255, including failures. 
 
 Start with an empty workspace for each session. Send the [prompt for that run](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts), put its companion files in the workspace root and save the skill as `explore-policy/SKILL.md`. Keep the full repository, other candidates and validation images outside the workspace.
 
-- 6.2 received the prompt, `task.md` and development data, with an optional reader in `vision/6.2/training/dataio.py`. It received no LBG reading or search skill.
+- 6.2 received the prompt, `task.md` and development data, with an optional reader in `imagenet/6.2/training/dataio.py`. It received no LBG reading or search skill.
 - The initial 6.3 run read all of `learning-beyond-gradient.md` and used a separate split of 1,265,167 fit and 16,000 dev images. The two rounds reused source code, refitted the starting program on a new split and used only the excerpt in `lbg.md`.
 - Start four independent sessions per round. Each gets the same seed code in `seed/`. Round two also gets the winner of round one in `start/`. Prepare the starting model and dev predictions as described in that round’s `task.md`. Freeze all four submissions. Rank by dev Top-1 hits, breaking ties by Top-5 hits and then alphabetically. Release the extra 20,000 training images only after selection.
 
 Use these commands for 6.2 or the two 6.3 rounds. Give each session access only to its own `data/` output. For the full refit, omit `--development` and choose a fresh output directory.
 
 ~~~sh
-python3 vision/prepare.py 6.2 train run62/data --development
-python3 vision/prepare.py 6.3 train run63/data --development
+python3 imagenet/prepare.py 6.2 train run62/data --development
+python3 imagenet/prepare.py 6.3 train run63/data --development
 ~~~
 
-The archive omits the initial 6.3 split, some round-one helpers and intermediate caches. To start at Z, take `start/`, `seed/` and `starter.npz` from `vision/6.3/training/`. Put the development `data/` in a writable copy of `start/` and rebuild the caches in the order listed in the second `task.md`. The refit commands below work directly with the selected program.
+The archive omits the initial 6.3 split, some round-one helpers and intermediate caches. To start at Z, take `start/`, `seed/` and `starter.npz` from `imagenet/6.3/training/`. Put the development `data/` in a writable copy of `start/` and rebuild the caches in the order listed in the second `task.md`. The refit commands below work directly with the selected program.
 
 </details>
 
-Download the per-image labels, ranks and latencies for [6.2 Astra](vision/6.2/evaluation/valid.csv.gz) and [6.3 Astra](vision/6.3/evaluation/valid.csv.gz), the [class mapping](vision/6.3/evaluation/classes.csv) or the [TorchVision timings](results/torchvision.csv.gz).
+Download the per-image labels, ranks and latencies for [6.2 Astra](imagenet/6.2/evaluation/valid.csv.gz) and [6.3 Astra](imagenet/6.3/evaluation/valid.csv.gz), the [class mapping](imagenet/6.3/evaluation/classes.csv) or the [TorchVision timings](results/torchvision.csv.gz).
 
 Both full fits used all 1,281,167 training images and seed 0. During development, 1,245,167 images were used for fitting, 16,000 for selection and 20,000 reserved until the full fit. The 6.3 run started from an earlier implementation and selected one of four candidates in each of two rounds. The 6.2 release includes the fix for memory use. Development weights are under `training/choice/`. Use `model/` for the final results.
 
@@ -120,11 +120,11 @@ Both full fits used all 1,281,167 training images and seed 0. During development
 Use CUDA-enabled PyTorch, Triton, NumPy and Pillow. Reference versions include Python 3.12, CUDA 13, PyTorch 2.11, NumPy 2.3.5 and Pillow 12. Install matching TorchVision for the neural baselines. Supply one photo or put the 50,000 original validation JPEGs under `val/`, preserving filenames and bytes.
 
 ~~~sh
-python3 vision/evaluate.py 6.3 photo.jpg
-python3 vision/evaluate.py 6.3 val --save predictions63.csv
-python3 vision/evaluate.py 6.2 val --save predictions62.csv
-python3 vision/evaluate.py alexnet val
-python3 vision/evaluate.py resnet18 val
+python3 imagenet/evaluate.py 6.3 photo.jpg
+python3 imagenet/evaluate.py 6.3 val --save predictions63.csv
+python3 imagenet/evaluate.py 6.2 val --save predictions62.csv
+python3 imagenet/evaluate.py alexnet val
+python3 imagenet/evaluate.py resnet18 val
 ~~~
 
 The zero-based class IDs follow sorted WNIDs in each model’s `evaluation/classes.csv`. The separate ImageNetV2 Matched Frequency predictions are excluded from the article’s 50,000-image validation scores. The 6.3 model gets 32,997 images right at Top-1 and 41,948 at Top-5.
@@ -136,31 +136,31 @@ Weight sizes count deployed parameter files in MiB, with 1,048,576 bytes per MiB
 Arrange [ImageNet-1K](https://www.image-net.org/challenges/LSVRC/2012/) as `train/n01440764/n01440764_10026.JPEG` and so on. Choose one of the commands below and a new output directory. The fitting code uses two visible CUDA devices. Allow several hundred GB for image shards and intermediate features.
 
 ~~~sh
-bash vision/refit.sh 6.3 train work63
-bash vision/refit.sh 6.2 train work62
+bash imagenet/refit.sh 6.3 train work63
+bash imagenet/refit.sh 6.2 train work62
 ~~~
 
-The packer checks every JPEG’s SHA-256 and writes 1,000 images per shard in the original order. The refit re-extracts features with the selected dictionaries, fits the classifier and quantizes it. It does not repeat model selection. Each recipe is in `training/freeze.md`. To evaluate new weights, run `python3 vision/evaluate.py 6.3 val --weights work63/submission` or substitute 6.2 and its output folder. Byte-level checks on some caches can fail across numerical libraries or hardware.
+The packer checks every JPEG’s SHA-256 and writes 1,000 images per shard in the original order. The refit re-extracts features with the selected dictionaries, fits the classifier and quantizes it. It does not repeat model selection. Each recipe is in `training/freeze.md`. To evaluate new weights, run `python3 imagenet/evaluate.py 6.3 val --weights work63/submission` or substitute 6.2 and its output folder. Byte-level checks on some caches can fail across numerical libraries or hardware.
 
-### Four more vision tasks
+### Beyond ImageNet
 
-[All scores](cv/scores.csv) come from a separate 6.3 implementation written from scratch. Each task gets a new dictionary and classifier. Only NumPy is needed to check the archived predictions.
+[All scores](beyond-imagenet/scores.csv) come from a separate 6.3 implementation written from scratch. Each task gets a new dictionary and classifier. Only NumPy is needed to check the archived predictions.
 
 ~~~sh
 python3 -m pip install numpy
-python3 cv/verify.py
+python3 beyond-imagenet/verify.py
 ~~~
 
 Fashion-MNIST uses 10,000 test images. Omniglot uses 20 episodes of 20-way one-shot recognition. Both methods can use labels for the background alphabets. CamVid uses 171 frames from Seq05VD, a video unseen in training. NYU Depth V2 uses 654 test images, filled depth, the Eigen crop and the mean of per-image RMSE.
 
-For training, place the archive files specified in `cv/sources.json` under `datasets/`. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.
+For training, place the archive files specified in `beyond-imagenet/sources.json` under `datasets/`. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.
 
 ~~~sh
 export TASK_DATA="$PWD/datasets"
-bash cv/train.sh fashion
-bash cv/train.sh omni
-bash cv/train.sh camvid
-bash cv/train.sh nyu
+bash beyond-imagenet/train.sh fashion
+bash beyond-imagenet/train.sh omni
+bash beyond-imagenet/train.sh camvid
+bash beyond-imagenet/train.sh nyu
 ~~~
 
 ## 19×19 Go

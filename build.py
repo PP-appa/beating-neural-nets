@@ -44,15 +44,17 @@ GUIDE = (
     "control",
     "atari",
     "mujoco",
-    "vision",
+    "imagenet",
     "inference",
     "training",
-    "cv",
+    "beyond-imagenet",
     "go",
     "matches",
     "elo",
     "refit",
 )
+# Keep previously shared guide links and downloads working on Pages.
+PREVIOUS_DIRS = {"imagenet": "vision", "beyond-imagenet": "cv"}
 SHARE_CARD = "figures/code-vs-nets-card.jpeg"
 DIAGRAM = "figures/imagenet-policy.webp"
 GO_CHART = "figures/go19-pachi.png"
@@ -91,10 +93,10 @@ PUBLIC = (
     "results/go-elo.csv",
     "go/leela.csv.gz",
     "go/elo.py",
-    "cv/scores.csv",
+    "beyond-imagenet/scores.csv",
     "results/torchvision.csv.gz",
-    "vision/6.3/evaluation/classes.csv",
-    *(f"vision/{v}/evaluation/valid.csv.gz" for v in ("6.2", "6.3")),
+    "imagenet/6.3/evaluation/classes.csv",
+    *(f"imagenet/{v}/evaluation/valid.csv.gz" for v in ("6.2", "6.3")),
     *(
         f"go/{v}/{stage}.csv.gz"
         for v in ("6.2", "6.3")
@@ -132,6 +134,8 @@ def render(md, language, guide, layout):
         anchor = doc.new_tag(
             "a", href="#" + ident, attrs={"class": "section-link", "aria-label": name}
         )
+        if guide and slug in PREVIOUS_DIRS:
+            anchor["id"] = language + "-" + PREVIOUS_DIRS[slug]
         anchor.string = "#"
         heading.insert(0, anchor)
         items.append(
@@ -346,6 +350,8 @@ def main():
         for path in PUBLIC:
             (dest / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, dest / path)
+        for current, previous in PREVIOUS_DIRS.items():
+            shutil.copytree(dest / current, dest / previous)
     for guide in [False, True]:
         generate(dest, guide)
 

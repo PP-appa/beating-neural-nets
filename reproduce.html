@@ -564,10 +564,10 @@ button.switch-language {
 <li class="toc-level-2"><a href="#en-control">Atari and MuJoCo</a></li>
 <li class="toc-level-3"><a href="#en-atari">Atari</a></li>
 <li class="toc-level-3"><a href="#en-mujoco">MuJoCo</a></li>
-<li class="toc-level-2"><a href="#en-vision">ImageNet</a></li>
+<li class="toc-level-2"><a href="#en-imagenet">ImageNet</a></li>
 <li class="toc-level-3"><a href="#en-inference">Inference and timing</a></li>
 <li class="toc-level-3"><a href="#en-training">Refit from the training images</a></li>
-<li class="toc-level-3"><a href="#en-cv">Four more vision tasks</a></li>
+<li class="toc-level-3"><a href="#en-beyond-imagenet">Beyond ImageNet</a></li>
 <li class="toc-level-2"><a href="#en-go">19×19 Go</a></li>
 <li class="toc-level-3"><a href="#en-matches">Play against the external engines</a></li>
 <li class="toc-level-3"><a href="#en-elo">Estimating Elo</a></li>
@@ -576,7 +576,7 @@ button.switch-language {
   </nav>
   <div class="prose" id="en-body">
 
-<p>Start with the data for <a download="" href="results/atari57.csv">Atari</a>, <a download="" href="results/mujoco11.csv">MuJoCo</a>, <a download="" href="cv/scores.csv">four more vision tasks</a> and <a download="" href="results/go.csv">Go</a>. Individual ImageNet predictions and Go game records are linked below.</p>
+<p>Start with the data for <a download="" href="results/atari57.csv">Atari</a>, <a download="" href="results/mujoco11.csv">MuJoCo</a>, <a download="" href="beyond-imagenet/scores.csv">four more vision tasks</a> and <a download="" href="results/go.csv">Go</a>. Individual ImageNet predictions and Go game records are linked below.</p>
 <h2 id="en-prompts"><a aria-label="Prompts and skills" class="section-link" href="#en-prompts">#</a>Prompts and skills</h2>
 <p>To have Astra write a new program, start a separate session for each letter. 6.3 Astra wrote the initial ImageNet classifier from scratch. Z won the first round and became the starting point for the second. U won the second round and scored 66.0% in the article.</p>
 <div aria-label="Experiment" class="table-scroll" role="region" tabindex="0"><table>
@@ -627,7 +627,7 @@ button.switch-language {
 </tr>
 </tbody>
 </table></div>
-<p>The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See <a href="reproduce.html#en-vision">ImageNet</a> and <a href="reproduce.html#en-go">Go</a> for the setup. A new search can produce a different program. To verify the published scores, <a href="reproduce.html#en-verify">check the recorded results</a>.</p>
+<p>The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See <a href="reproduce.html#en-imagenet">ImageNet</a> and <a href="reproduce.html#en-go">Go</a> for the setup. A new search can produce a different program. To verify the published scores, <a href="reproduce.html#en-verify">check the recorded results</a>.</p>
 <h2 id="en-download"><a aria-label="Get the code and weights" class="section-link" href="#en-download">#</a>Get the code and weights</h2>
 <p>The <a href="https://github.com/Trinkle23897/beating-neural-nets">repository</a> uses <a href="https://git-lfs.com/">Git LFS</a> for weights, prediction arrays and self-play training data. Install Git and Git LFS first. Access is required while the repository is private.</p>
 <pre><code class="language-sh">git lfs install
@@ -672,51 +672,51 @@ python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
 python3 env/mujoco_eval.py all11 --nn
 </code></pre>
 <p>Each comparison covers seeds 60,040,000 through 60,040,255, including failures. The optional <code>--nn</code> flag downloads the pinned <a download="" href="results/mujoco11.csv">Minari checkpoints</a> and evaluates deterministic actions. The HumanoidStandup neural policy uses the first 45 observation entries. Trajectories can vary across simulator builds.</p>
-<h2 id="en-vision"><a aria-label="ImageNet" class="section-link" href="#en-vision">#</a>ImageNet</h2>
+<h2 id="en-imagenet"><a aria-label="ImageNet" class="section-link" href="#en-imagenet" id="en-vision">#</a>ImageNet</h2>
 <details>
 <summary>What goes into a fresh ImageNet search?</summary>
 <p>Start with an empty workspace for each session. Send the <a href="reproduce.html#en-prompts">prompt for that run</a>, put its companion files in the workspace root and save the skill as <code>explore-policy/SKILL.md</code>. Keep the full repository, other candidates and validation images outside the workspace.</p>
 <ul>
-<li>6.2 received the prompt, <code>task.md</code> and development data, with an optional reader in <code>vision/6.2/training/dataio.py</code>. It received no LBG reading or search skill.</li>
+<li>6.2 received the prompt, <code>task.md</code> and development data, with an optional reader in <code>imagenet/6.2/training/dataio.py</code>. It received no LBG reading or search skill.</li>
 <li>The initial 6.3 run read all of <code>learning-beyond-gradient.md</code> and used a separate split of 1,265,167 fit and 16,000 dev images. The two rounds reused source code, refitted the starting program on a new split and used only the excerpt in <code>lbg.md</code>.</li>
 <li>Start four independent sessions per round. Each gets the same seed code in <code>seed/</code>. Round two also gets the winner of round one in <code>start/</code>. Prepare the starting model and dev predictions as described in that round’s <code>task.md</code>. Freeze all four submissions. Rank by dev Top-1 hits, breaking ties by Top-5 hits and then alphabetically. Release the extra 20,000 training images only after selection.</li>
 </ul>
 <p>Use these commands for 6.2 or the two 6.3 rounds. Give each session access only to its own <code>data/</code> output. For the full refit, omit <code>--development</code> and choose a fresh output directory.</p>
-<pre><code class="language-sh">python3 vision/prepare.py 6.2 train run62/data --development
-python3 vision/prepare.py 6.3 train run63/data --development
+<pre><code class="language-sh">python3 imagenet/prepare.py 6.2 train run62/data --development
+python3 imagenet/prepare.py 6.3 train run63/data --development
 </code></pre>
-<p>The archive omits the initial 6.3 split, some round-one helpers and intermediate caches. To start at Z, take <code>start/</code>, <code>seed/</code> and <code>starter.npz</code> from <code>vision/6.3/training/</code>. Put the development <code>data/</code> in a writable copy of <code>start/</code> and rebuild the caches in the order listed in the second <code>task.md</code>. The refit commands below work directly with the selected program.</p>
+<p>The archive omits the initial 6.3 split, some round-one helpers and intermediate caches. To start at Z, take <code>start/</code>, <code>seed/</code> and <code>starter.npz</code> from <code>imagenet/6.3/training/</code>. Put the development <code>data/</code> in a writable copy of <code>start/</code> and rebuild the caches in the order listed in the second <code>task.md</code>. The refit commands below work directly with the selected program.</p>
 </details>
-<p>Download the per-image labels, ranks and latencies for <a download="" href="vision/6.2/evaluation/valid.csv.gz">6.2 Astra</a> and <a download="" href="vision/6.3/evaluation/valid.csv.gz">6.3 Astra</a>, the <a download="" href="vision/6.3/evaluation/classes.csv">class mapping</a> or the <a download="" href="results/torchvision.csv.gz">TorchVision timings</a>.</p>
+<p>Download the per-image labels, ranks and latencies for <a download="" href="imagenet/6.2/evaluation/valid.csv.gz">6.2 Astra</a> and <a download="" href="imagenet/6.3/evaluation/valid.csv.gz">6.3 Astra</a>, the <a download="" href="imagenet/6.3/evaluation/classes.csv">class mapping</a> or the <a download="" href="results/torchvision.csv.gz">TorchVision timings</a>.</p>
 <p>Both full fits used all 1,281,167 training images and seed 0. During development, 1,245,167 images were used for fitting, 16,000 for selection and 20,000 reserved until the full fit. The 6.3 run started from an earlier implementation and selected one of four candidates in each of two rounds. The 6.2 release includes the fix for memory use. Development weights are under <code>training/choice/</code>. Use <code>model/</code> for the final results.</p>
 <h3 id="en-inference"><a aria-label="Inference and timing" class="section-link" href="#en-inference">#</a>Inference and timing</h3>
 <p>Use CUDA-enabled PyTorch, Triton, NumPy and Pillow. Reference versions include Python 3.12, CUDA 13, PyTorch 2.11, NumPy 2.3.5 and Pillow 12. Install matching TorchVision for the neural baselines. Supply one photo or put the 50,000 original validation JPEGs under <code>val/</code>, preserving filenames and bytes.</p>
-<pre><code class="language-sh">python3 vision/evaluate.py 6.3 photo.jpg
-python3 vision/evaluate.py 6.3 val --save predictions63.csv
-python3 vision/evaluate.py 6.2 val --save predictions62.csv
-python3 vision/evaluate.py alexnet val
-python3 vision/evaluate.py resnet18 val
+<pre><code class="language-sh">python3 imagenet/evaluate.py 6.3 photo.jpg
+python3 imagenet/evaluate.py 6.3 val --save predictions63.csv
+python3 imagenet/evaluate.py 6.2 val --save predictions62.csv
+python3 imagenet/evaluate.py alexnet val
+python3 imagenet/evaluate.py resnet18 val
 </code></pre>
 <p>The zero-based class IDs follow sorted WNIDs in each model’s <code>evaluation/classes.csv</code>. The separate ImageNetV2 Matched Frequency predictions are excluded from the article’s 50,000-image validation scores. The 6.3 model gets 32,997 images right at Top-1 and 41,948 at Top-5.</p>
 <p>Weight sizes count deployed parameter files in MiB, with 1,048,576 bytes per MiB. P95 was measured on H200 after warmup, one image at a time. The timer starts with decoded RGB on CPU and stops after the top five predictions return to CPU, including preprocessing and synchronization. Latency depends on the hardware and software stack. The article uses TorchVision’s V1 accuracy for AlexNet and ResNet-18 and measured latencies for both.</p>
 <h3 id="en-training"><a aria-label="Refit from the training images" class="section-link" href="#en-training">#</a>Refit from the training images</h3>
 <p>Arrange <a href="https://www.image-net.org/challenges/LSVRC/2012/">ImageNet-1K</a> as <code>train/n01440764/n01440764_10026.JPEG</code> and so on. Choose one of the commands below and a new output directory. The fitting code uses two visible CUDA devices. Allow several hundred GB for image shards and intermediate features.</p>
-<pre><code class="language-sh">bash vision/refit.sh 6.3 train work63
-bash vision/refit.sh 6.2 train work62
+<pre><code class="language-sh">bash imagenet/refit.sh 6.3 train work63
+bash imagenet/refit.sh 6.2 train work62
 </code></pre>
-<p>The packer checks every JPEG’s SHA-256 and writes 1,000 images per shard in the original order. The refit re-extracts features with the selected dictionaries, fits the classifier and quantizes it. It does not repeat model selection. Each recipe is in <code>training/freeze.md</code>. To evaluate new weights, run <code>python3 vision/evaluate.py 6.3 val --weights work63/submission</code> or substitute 6.2 and its output folder. Byte-level checks on some caches can fail across numerical libraries or hardware.</p>
-<h3 id="en-cv"><a aria-label="Four more vision tasks" class="section-link" href="#en-cv">#</a>Four more vision tasks</h3>
-<p><a download="" href="cv/scores.csv">All scores</a> come from a separate 6.3 implementation written from scratch. Each task gets a new dictionary and classifier. Only NumPy is needed to check the archived predictions.</p>
+<p>The packer checks every JPEG’s SHA-256 and writes 1,000 images per shard in the original order. The refit re-extracts features with the selected dictionaries, fits the classifier and quantizes it. It does not repeat model selection. Each recipe is in <code>training/freeze.md</code>. To evaluate new weights, run <code>python3 imagenet/evaluate.py 6.3 val --weights work63/submission</code> or substitute 6.2 and its output folder. Byte-level checks on some caches can fail across numerical libraries or hardware.</p>
+<h3 id="en-beyond-imagenet"><a aria-label="Beyond ImageNet" class="section-link" href="#en-beyond-imagenet" id="en-cv">#</a>Beyond ImageNet</h3>
+<p><a download="" href="beyond-imagenet/scores.csv">All scores</a> come from a separate 6.3 implementation written from scratch. Each task gets a new dictionary and classifier. Only NumPy is needed to check the archived predictions.</p>
 <pre><code class="language-sh">python3 -m pip install numpy
-python3 cv/verify.py
+python3 beyond-imagenet/verify.py
 </code></pre>
 <p>Fashion-MNIST uses 10,000 test images. Omniglot uses 20 episodes of 20-way one-shot recognition. Both methods can use labels for the background alphabets. CamVid uses 171 frames from Seq05VD, a video unseen in training. NYU Depth V2 uses 654 test images, filled depth, the Eigen crop and the mean of per-image RMSE.</p>
-<p>For training, place the archive files specified in <code>cv/sources.json</code> under <code>datasets/</code>. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.</p>
+<p>For training, place the archive files specified in <code>beyond-imagenet/sources.json</code> under <code>datasets/</code>. That file lists the URLs and checksums. Install PyTorch, NumPy and OpenCV. Choose the relevant lines below and use a fresh copy for each new run. Dense prediction can use hundreds of GB of scratch space. Predictions and training code are included. CNN checkpoints are not included.</p>
 <pre><code class="language-sh">export TASK_DATA="$PWD/datasets"
-bash cv/train.sh fashion
-bash cv/train.sh omni
-bash cv/train.sh camvid
-bash cv/train.sh nyu
+bash beyond-imagenet/train.sh fashion
+bash beyond-imagenet/train.sh omni
+bash beyond-imagenet/train.sh camvid
+bash beyond-imagenet/train.sh nyu
 </code></pre>
 <h2 id="en-go"><a aria-label="19×19 Go" class="section-link" href="#en-go">#</a>19×19 Go</h2>
 <details>
@@ -839,10 +839,10 @@ bash go/refit.sh 6.2 policy62.bin
 <li class="toc-level-2"><a href="#zh-control">Atari 和 MuJoCo</a></li>
 <li class="toc-level-3"><a href="#zh-atari">Atari</a></li>
 <li class="toc-level-3"><a href="#zh-mujoco">MuJoCo</a></li>
-<li class="toc-level-2"><a href="#zh-vision">ImageNet</a></li>
+<li class="toc-level-2"><a href="#zh-imagenet">ImageNet</a></li>
 <li class="toc-level-3"><a href="#zh-inference">推理和计时</a></li>
 <li class="toc-level-3"><a href="#zh-training">从原图重新拟合</a></li>
-<li class="toc-level-3"><a href="#zh-cv">四项视觉任务</a></li>
+<li class="toc-level-3"><a href="#zh-beyond-imagenet">ImageNet 之外的四项视觉任务</a></li>
 <li class="toc-level-2"><a href="#zh-go">十九路围棋</a></li>
 <li class="toc-level-3"><a href="#zh-matches">换对手测一遍</a></li>
 <li class="toc-level-3"><a href="#zh-elo">Elo 是怎么算的？</a></li>
@@ -851,7 +851,7 @@ bash go/refit.sh 6.2 policy62.bin
   </nav>
   <div class="prose" id="zh-body">
 
-<p>只想看看数据，可以直接查 <a download="" href="results/atari57.csv">57 款 Atari</a>、<a download="" href="results/mujoco11.csv">11 项 MuJoCo</a>、<a download="" href="cv/scores.csv">四个视觉任务</a>和<a download="" href="results/go.csv">围棋逐轮胜率</a>。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。</p>
+<p>只想看看数据，可以直接查 <a download="" href="results/atari57.csv">57 款 Atari</a>、<a download="" href="results/mujoco11.csv">11 项 MuJoCo</a>、<a download="" href="beyond-imagenet/scores.csv">四个视觉任务</a>和<a download="" href="results/go.csv">围棋逐轮胜率</a>。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。</p>
 <h2 id="zh-prompts"><a aria-label="Prompt 和 skill" class="section-link" href="#zh-prompts">#</a>Prompt 和 skill</h2>
 <p>想让 Astra 重新写一遍程序，按下表给它文件。每个字母代表一次独立会话。6.3 Astra 从零写了第一版 ImageNet 分类器。第一轮四选一，Z 胜出。第二轮从 Z 接着改，胜出的 U 就是正文里 Top-1 达到 66.0% 的那版。</p>
 <div aria-label="实验" class="table-scroll" role="region" tabindex="0"><table>
@@ -902,7 +902,7 @@ bash go/refit.sh 6.2 policy62.bin
 </tr>
 </tbody>
 </table></div>
-<p>围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 <a href="reproduce.html#zh-vision">ImageNet</a> 和<a href="reproduce.html#zh-go">围棋</a>。每次生成的程序可能不同。如果只想<a href="reproduce.html#zh-verify">核对分数</a>，不用重跑 HL。</p>
+<p>围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 <a href="reproduce.html#zh-imagenet">ImageNet</a> 和<a href="reproduce.html#zh-go">围棋</a>。每次生成的程序可能不同。如果只想<a href="reproduce.html#zh-verify">核对分数</a>，不用重跑 HL。</p>
 <h2 id="zh-download"><a aria-label="获取代码和权重" class="section-link" href="#zh-download">#</a>获取代码和权重</h2>
 <p><a href="https://github.com/Trinkle23897/beating-neural-nets">仓库</a>用 <a href="https://git-lfs.com/">Git LFS</a> 管理权重、预测数组和自弈训练数据。先安装 Git 和 Git LFS，再执行下面的命令。私有仓库需要访问权限。</p>
 <pre><code class="language-sh">git lfs install
@@ -947,51 +947,51 @@ python3 -m pip install stable-baselines3 sb3-contrib huggingface-hub
 python3 env/mujoco_eval.py all11 --nn
 </code></pre>
 <p>每项都用种子 60,040,000 到 60,040,255，失败局也算。加 <code>--nn</code> 会下载表里指定版本的 <a download="" href="results/mujoco11.csv">Minari checkpoint</a>，使用确定性动作。HumanoidStandup 的 NN 取前 45 个观测量。不同模拟器版本会影响轨迹。</p>
-<h2 id="zh-vision"><a aria-label="ImageNet" class="section-link" href="#zh-vision">#</a>ImageNet</h2>
+<h2 id="zh-imagenet"><a aria-label="ImageNet" class="section-link" href="#zh-imagenet" id="zh-vision">#</a>ImageNet</h2>
 <details>
 <summary>想重新跑 HL，给 Astra 哪些文件？</summary>
 <p>每个会话用一个空目录。把<a href="reproduce.html#zh-prompts">表中</a>对应的 prompt 发给 Astra，配套文件放在根目录，skill 放在 <code>explore-policy/SKILL.md</code>。不要把整个仓库、别组的输出或验证集交给它。</p>
 <ul>
-<li>6.2 只给题目、<code>task.md</code> 和开发数据，可附上 <code>vision/6.2/training/dataio.py</code>。不提供 LBG 或探索 skill。</li>
+<li>6.2 只给题目、<code>task.md</code> 和开发数据，可附上 <code>imagenet/6.2/training/dataio.py</code>。不提供 LBG 或探索 skill。</li>
 <li>6.3 的第一版读的是 <code>learning-beyond-gradient.md</code> 全文。那次单独划分了 1,265,167 张 fit 和 16,000 张 dev。后两轮沿用源码，换了数据划分，重新拟合起点。两轮都只读 <code>lbg.md</code> 节选。</li>
 <li>每轮开四个独立会话。第一轮给同一份起点源码 <code>seed/</code>，第二轮再给第一轮胜出的 <code>start/</code>。先按当轮 <code>task.md</code> 准备起点和开发集预测。四份程序都定稿后，按 dev 上 Top-1 命中数选，平手再看 Top-5，仍平手按字母顺序。选完才能加入另外 20,000 张训练图。</li>
 </ul>
 <p>以下命令给 6.2 或 6.3 后两轮准备开发数据。只给各自的会话提供对应的 <code>data/</code>。准备全量重训数据时去掉 <code>--development</code>，另选一个新目录。</p>
-<pre><code class="language-sh">python3 vision/prepare.py 6.2 train run62/data --development
-python3 vision/prepare.py 6.3 train run63/data --development
+<pre><code class="language-sh">python3 imagenet/prepare.py 6.2 train run62/data --development
+python3 imagenet/prepare.py 6.3 train run63/data --development
 </code></pre>
-<p>仓库里没有 6.3 第一版的数据划分、第一轮的部分辅助脚本和中间缓存。想直接从第二轮起点 Z 开始，用 <code>vision/6.3/training/</code> 下的 <code>start/</code>、<code>seed/</code> 和 <code>starter.npz</code>。在 <code>start/</code> 的可写副本里放入开发数据 <code>data/</code>，按第二轮 <code>task.md</code> 的顺序重建缓存。下面的重训命令可以直接使用入选程序。</p>
+<p>仓库里没有 6.3 第一版的数据划分、第一轮的部分辅助脚本和中间缓存。想直接从第二轮起点 Z 开始，用 <code>imagenet/6.3/training/</code> 下的 <code>start/</code>、<code>seed/</code> 和 <code>starter.npz</code>。在 <code>start/</code> 的可写副本里放入开发数据 <code>data/</code>，按第二轮 <code>task.md</code> 的顺序重建缓存。下面的重训命令可以直接使用入选程序。</p>
 </details>
-<p>逐图记录包括真值、前五个预测和单图耗时。下载 <a download="" href="vision/6.2/evaluation/valid.csv.gz">6.2 Astra</a>、<a download="" href="vision/6.3/evaluation/valid.csv.gz">6.3 Astra</a>、<a download="" href="vision/6.3/evaluation/classes.csv">类别对照表</a>或 <a download="" href="results/torchvision.csv.gz">TorchVision 的计时记录</a>。</p>
+<p>逐图记录包括真值、前五个预测和单图耗时。下载 <a download="" href="imagenet/6.2/evaluation/valid.csv.gz">6.2 Astra</a>、<a download="" href="imagenet/6.3/evaluation/valid.csv.gz">6.3 Astra</a>、<a download="" href="imagenet/6.3/evaluation/classes.csv">类别对照表</a>或 <a download="" href="results/torchvision.csv.gz">TorchVision 的计时记录</a>。</p>
 <p>两版最终均使用 1,281,167 张训练图，种子 0。开发阶段用 1,245,167 张拟合，16,000 张选型，另外 20,000 张留到最后。6.3 从已有版本继续做了两轮四选一，再用全部训练图拟合。6.2 采用修复内存占用后的程序。程序目录里的 <code>choice/</code> 对应开发阶段，最终推理用 <code>model/</code>。</p>
 <h3 id="zh-inference"><a aria-label="推理和计时" class="section-link" href="#zh-inference">#</a>推理和计时</h3>
 <p>准备支持 CUDA 的 PyTorch、Triton、NumPy、Pillow。参考版本为 Python 3.12、CUDA 13、PyTorch 2.11、NumPy 2.3.5、Pillow 12。NN 对照另外需要匹配的 TorchVision。把一张照片放在 <code>photo.jpg</code>，或把官方验证图放在 <code>val/</code> 下，保留 JPEG 文件名和原始字节。</p>
-<pre><code class="language-sh">python3 vision/evaluate.py 6.3 photo.jpg
-python3 vision/evaluate.py 6.3 val --save predictions63.csv
-python3 vision/evaluate.py 6.2 val --save predictions62.csv
-python3 vision/evaluate.py alexnet val
-python3 vision/evaluate.py resnet18 val
+<pre><code class="language-sh">python3 imagenet/evaluate.py 6.3 photo.jpg
+python3 imagenet/evaluate.py 6.3 val --save predictions63.csv
+python3 imagenet/evaluate.py 6.2 val --save predictions62.csv
+python3 imagenet/evaluate.py alexnet val
+python3 imagenet/evaluate.py resnet18 val
 </code></pre>
 <p>类别编号从 0 开始，按 WNID 排序，映射见各自的 <code>evaluation/classes.csv</code>。另外还保留了 ImageNetV2 Matched Frequency 的结果，单独计分。正文只用官方验证集 50,000 张。6.3 的 Top-1 命中 32,997 张，Top-5 命中 41,948 张。</p>
 <p>权重按部署参数文件字节数除以 1,048,576 计算。P95 在 H200 上逐张测量，预热后从 CPU 已解码的 RGB 开始，到 CPU 拿到前五个类别为止，含预处理和同步。机器和软件版本会影响延迟。AlexNet 和 ResNet-18 的正文准确率来自 TorchVision V1，延迟来自实测。</p>
 <h3 id="zh-training"><a aria-label="从原图重新拟合" class="section-link" href="#zh-training">#</a>从原图重新拟合</h3>
 <p>将 <a href="https://www.image-net.org/challenges/LSVRC/2012/">ImageNet-1K</a> 训练集按 <code>train/n01440764/n01440764_10026.JPEG</code> 这样的结构解压。两条命令任选其一，输出目录必须尚不存在。脚本使用两张可见 CUDA 设备，需为分片和中间特征准备数百 GB 空间。</p>
-<pre><code class="language-sh">bash vision/refit.sh 6.3 train work63
-bash vision/refit.sh 6.2 train work62
+<pre><code class="language-sh">bash imagenet/refit.sh 6.3 train work63
+bash imagenet/refit.sh 6.2 train work62
 </code></pre>
-<p>打包器逐张校验 SHA-256，按原顺序每千张写一片。代码使用选定的视觉词典重新提取特征、拟合并量化分类器，不重复开发阶段的选型。训练细节见各版 <code>training/freeze.md</code>。新模型在 <code>work63/submission/</code> 或 <code>work62/submission/</code>。配合推理包，使用 <code>python3 vision/evaluate.py 6.3 val --weights work63/submission</code> 测试。部分缓存有逐字节校验，数值库或硬件差异可能导致校验失败。</p>
-<h3 id="zh-cv"><a aria-label="四项视觉任务" class="section-link" href="#zh-cv">#</a>四项视觉任务</h3>
-<p><a download="" href="cv/scores.csv">查看全部分数</a>。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。</p>
+<p>打包器逐张校验 SHA-256，按原顺序每千张写一片。代码使用选定的视觉词典重新提取特征、拟合并量化分类器，不重复开发阶段的选型。训练细节见各版 <code>training/freeze.md</code>。新模型在 <code>work63/submission/</code> 或 <code>work62/submission/</code>。配合推理包，使用 <code>python3 imagenet/evaluate.py 6.3 val --weights work63/submission</code> 测试。部分缓存有逐字节校验，数值库或硬件差异可能导致校验失败。</p>
+<h3 id="zh-beyond-imagenet"><a aria-label="ImageNet 之外的四项视觉任务" class="section-link" href="#zh-beyond-imagenet" id="zh-cv">#</a>ImageNet 之外的四项视觉任务</h3>
+<p><a download="" href="beyond-imagenet/scores.csv">查看全部分数</a>。这里沿用 6.3 另一版从零实现的方法，各任务重新学习字典和分类器。核验只需 NumPy。</p>
 <pre><code class="language-sh">python3 -m pip install numpy
-python3 cv/verify.py
+python3 beyond-imagenet/verify.py
 </code></pre>
 <p>Fashion-MNIST 用 10,000 张测试图。Omniglot 测 20 轮，每轮 20 选 1，两种方法都可用训练字母表的标签。CamVid 取训练时没见过的 Seq05VD 视频，共 171 帧。NYU Depth V2 用 654 张测试图、填补深度和 Eigen 裁剪，先逐图算 RMSE 再取平均。</p>
-<p>重训时，按 <code>cv/sources.json</code> 的链接和校验值准备所需数据集的原始压缩文件，放进 <code>datasets/</code>。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。</p>
+<p>重训时，按 <code>beyond-imagenet/sources.json</code> 的链接和校验值准备所需数据集的原始压缩文件，放进 <code>datasets/</code>。安装 PyTorch、NumPy 和 OpenCV。在没有旧训练输出的目录中，运行所需的行。密集预测的中间特征会占用数百 GB。仓库保留预测和训练代码，没有 CNN 检查点。</p>
 <pre><code class="language-sh">export TASK_DATA="$PWD/datasets"
-bash cv/train.sh fashion
-bash cv/train.sh omni
-bash cv/train.sh camvid
-bash cv/train.sh nyu
+bash beyond-imagenet/train.sh fashion
+bash beyond-imagenet/train.sh omni
+bash beyond-imagenet/train.sh camvid
+bash beyond-imagenet/train.sh nyu
 </code></pre>
 <h2 id="zh-go"><a aria-label="十九路围棋" class="section-link" href="#zh-go">#</a>十九路围棋</h2>
 <details>
