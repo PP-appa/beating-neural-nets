@@ -35,6 +35,7 @@ ARTICLE = (
     "disclaimer",
     "acknowledgments",
     "citation",
+    "comments",
 )
 GUIDE = (
     "download",
@@ -81,6 +82,13 @@ PUBLIC = (
 
 def render(md, language, guide, layout):
     zh = language == "zh"
+    if not guide:
+        label = "评论" if zh else "Comments"
+        hint = "启用 JavaScript 查看评论。" if zh else "Enable JavaScript to view comments."
+        md += (
+            f'\n\n## {label}\n\n<div class="comments" lang="{language}">'
+            f'<div role="status"><noscript>{hint}</noscript></div></div>'
+        )
     html = markdown.markdown(
         md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"]
     )
@@ -238,6 +246,9 @@ def generate(dest, guide):
         ),
         "SCRIPT": "" if guide else (folder / "chart.js").read_text(),
     }
+    if not guide:
+        values["STYLE"] += "\n" + (folder / "comments.css").read_text()
+        values["SCRIPT"] += "\n" + (folder / "comments.js").read_text()
     articles = []
     for lang in ("en", "zh"):
         name = (
