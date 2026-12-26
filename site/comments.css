@@ -12,7 +12,7 @@
 .comments a.join:hover { opacity: .85; text-decoration: none }
 .comments [role=status]:not(:empty) { padding-block: 1rem; color: var(--muted); font-size: .94rem }
 .comment { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); gap: .85rem; padding-block: 1.25rem; border-bottom: 1px solid var(--faint) }
-.comment img { width: 100%; aspect-ratio: 1; object-fit: cover; margin: 0; border-radius: 50% }
+.comments .comment > img { align-self: start; width: 100%; aspect-ratio: 1; object-fit: cover; margin: 0; border-radius: 50% }
 .comment-info a:first-child, .comments .comment-title { color: var(--ink); font-weight: 650 }
 .comment-title { display: block; margin-top: .2rem; font-size: 1.05rem }
 .comment p { white-space: pre-wrap; margin-top: .4rem }
