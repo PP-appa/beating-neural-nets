@@ -122,6 +122,30 @@ def vision():
         print(name, result["n"], metric, dict(zip(methods, values)))
 
 
+def cifar100():
+    for source in rows("cifar100/sources.csv"):
+        content = (ROOT / "cifar100" / source["file"]).read_bytes()
+        assert len(content) == int(source["bytes"])
+        assert hashlib.sha256(content).hexdigest() == source["sha256"]
+
+    predictions = list(rows("cifar100/predictions.csv.gz"))
+    assert len(predictions) == 15000
+    for split, n, counts in [
+        ("val", 5000, [3259, 3507, 3502, 3754, 4058]),
+        ("test", 10000, [6675, 6999, 7064, 7554, 8115]),
+    ]:
+        subset = [r for r in predictions if r["split"] == split]
+        assert len(subset) == len({int(r["row0"]) for r in subset}) == n
+        labels = Counter(int(r["true_class"]) for r in subset)
+        assert labels == dict.fromkeys(range(100), n // 100)
+        for script, expected in zip(
+            ("tiny.py", "single.py", "70.py", "75.py", "81.py"), counts, strict=True
+        ):
+            correct = sum(r[script] == r["true_class"] for r in subset)
+            assert correct == expected
+            print("CIFAR-100", split, script, f"{correct}/{n} ({correct / n:.2%})")
+
+
 def go():
     summary = {}
     peers = {"Pachi 500": "pachi", "GNU Go 10": "gnu", "KataGo S65M": "kata"}
@@ -220,5 +244,6 @@ if __name__ == "__main__":
         raise SystemExit("Run without -O so checks are enabled")
     environment()
     vision()
+    cifar100()
     go()
     go_elo()

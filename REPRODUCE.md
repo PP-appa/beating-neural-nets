@@ -1,8 +1,8 @@
 # Reproducing the experiments
 
-You can check the ImageNet scores and replay all 6,144 Go test games on a laptop. The [repository](https://github.com/Trinkle23897/beating-neural-nets) includes the code, weights and experiment records.
+You can check the ImageNet and CIFAR-100 scores and replay all 6,144 Go test games on a laptop. The [repository](https://github.com/Trinkle23897/beating-neural-nets) includes the code, weights and experiment records.
 
-Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](beyond-imagenet/scores.csv) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
+Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](beyond-imagenet/scores.csv), [CIFAR-100](cifar100/predictions.csv.gz) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
 
 ## Prompts and skills
 
@@ -45,7 +45,7 @@ python3 -m pip install numpy matplotlib
 python3 figures/plot.py
 ~~~
 
-The verifier recomputes [Atari 57](results/atari57.csv) means from the individual games, compares them with LBG and Agent57, and checks the [11 MuJoCo comparisons](results/mujoco11.csv). It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
+The verifier recomputes [Atari 57](results/atari57.csv) means from the individual games, compares them with LBG and Agent57, and checks the [11 MuJoCo comparisons](results/mujoco11.csv). It checks the CIFAR-100 scripts against their sizes and checksums and tallies the predictions for each image. It also recomputes ImageNet accuracy and latency per image, reads the four CV tasks from their summary, and checks every point and denominator in the [Go results](results/go.csv). Pull the LFS files to verify all four CV tasks directly from the predictions. The plot script writes three figures to `runs/`.
 
 ## Atari and MuJoCo
 
@@ -260,3 +260,21 @@ bash go/refit.sh 6.2 policy62.bin
 ~~~
 
 Each refit starts from the weights immediately before that update. It does not repeat the coding and selection decisions across all 300 rounds. To check the win rates alone, run `python3 go/replay.py`.
+
+## CIFAR-100
+
+Validation holds out the last 50 training images per class. For the official test, each script fits on all 50,000 training images and scores 10,000 test images. The [1,704-byte script](https://trinkle23897.github.io/beating-neural-nets/#en-cifar100) scored 81.15% in one run. [Wide ResNet](https://arxiv.org/pdf/1605.07146#page=10) reported the median of five runs.
+
+The 760-byte row requires CUDA-enabled PyTorch and torchvision. The full run peaked at 55 GiB of GPU memory. Expect 3,754 and 7,554 correct predictions, respectively.
+
+~~~sh
+cd cifar100
+export CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python evaluate.py val/75.py .
+python evaluate.py compact/75.py . --test
+~~~
+
+[Requirements and other versions](https://github.com/Trinkle23897/beating-neural-nets/tree/main/cifar100#readme) · [Per-image predictions](cifar100/predictions.csv.gz) · [Source sizes and checksums](cifar100/sources.csv)
+
+Parameter counts in the chart are estimates for the 100-class versions of [ResNet-20](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py), [ResNet-164](https://arxiv.org/pdf/1603.05027#page=14), [Wide ResNet](https://github.com/szagoruyko/wide-residual-networks/blob/master/models/wide-resnet.lua) and the [SAM models](https://github.com/google-research/sam/tree/main/sam_jax/models). The two Wide ResNets differ slightly in size because the original uses 1×1 projections on shortcuts that change width and the SAM implementation uses zero padding.

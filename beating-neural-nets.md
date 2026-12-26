@@ -284,6 +284,25 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 那假如连 NN 这个限制都去掉呢？假如我们可以从 0 开始手搓一个 code，用 HL 的方式以 test + 重构的方法，能最小化表示这些 rule set 的话，那么理论上我们可以得到智能的最小表示，也许可能非常小，和人脑功耗差不多。
 
+<span id="zh-cifar100"></span>受 [Dmitry](https://x.com/DmitryRybin1/status/2136751578006909082) 启发，我用 HL 写了个 [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html) 分类器。连训练带测试，[760 字节](cifar100/compact/75.py) 的 Python 代码就跑到了 75.54%，只比 [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) 低 0.13 个百分点。写到 [1,704 字节](cifar100/compact/81.py)，居然跟 [2016 年的 Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) 一样，都是 81.15%。
+
+[![四份 CIFAR-100 分类程序的完整源码。点开放大看，蓝色这份一共 760 个字节，测试集 Top-1 为 75.54%。](figures/cifar100-bytes.png)](figures/cifar100-bytes.svg)
+
+[![CIFAR-100 测试集 Top-1 对比。左边是 Python 源码长度，右边是神经网络的参数量和按 FP32 估算的权重大小。1,704 字节的程序与有 3,650 万个参数的 Wide ResNet-28-10（dropout）同为 81.15%。](figures/cifar100-vs-nn.png)](figures/cifar100-vs-nn.svg)
+
+| [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-cifar100) | Val Top-1 | Test Top-1 |
+| :--- | ---: | ---: |
+| HL · [529 B](cifar100/compact/tiny.py) | 65.18% | 66.75% |
+| HL · [586 B](cifar100/compact/single.py) | 70.14% | 69.99% |
+| HL · [634 B](cifar100/compact/70.py) | 70.04% | 70.64% |
+| HL · [760 B](cifar100/compact/75.py) | 75.08% | 75.54% |
+| HL · [1,704 B](cifar100/compact/81.py) | 81.16% | 81.15% |
+| [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) | — | 69.06% |
+| [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) · Pre-activation | — | 75.67% |
+| [Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) · Dropout | — | 81.15% |
+| [Wide ResNet-28-10](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 87.2% |
+| [PyramidNet + ShakeDrop](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 89.7% |
+
 ### Robotics
 
 半年前我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6) 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。现在，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？机器人可以用 HL 动态生成代码策略来解决问题。如果下次遇到相同的问题，就复用之前的解法，相当于有了一个 cache，可以节约智能。

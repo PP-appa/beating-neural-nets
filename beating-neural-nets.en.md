@@ -284,6 +284,25 @@ And why is there still so much room to compress neural nets? My guess is that th
 
 What if we dropped the requirement that it be a neural net at all? Suppose we wrote a program from scratch and used HL to keep testing and refactoring it until we found the shortest way to express those rules. In principle, we’d have a minimal representation of intelligence. It might be surprisingly small and run on about as much power as the human brain.
 
+<span id="en-cifar100"></span>Inspired by [Dmitry](https://x.com/DmitryRybin1/status/2136751578006909082), I used HL to write a [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html) classifier. [760 bytes](cifar100/compact/75.py) of Python, training and testing included, got 75.54% top-1 accuracy, just 0.13 percentage points shy of [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10). At [1,704 bytes](cifar100/compact/81.py) it got 81.15%, exactly what [Wide ResNet-28-10 with dropout](https://arxiv.org/pdf/1605.07146#page=10) scored in 2016.
+
+[![Four complete CIFAR-100 programs. Zoom in to read the code. The blue bar is 760 bytes of Python and gets 75.54% top-1 on the test set.](figures/cifar100-bytes.png)](figures/cifar100-bytes.svg)
+
+[![CIFAR-100 test accuracy. Python source sizes are on the left. Neural net parameter counts and estimated FP32 weight sizes are on the right. The 1,704-byte program and Wide ResNet-28-10 with dropout and 36.5 million parameters both scored 81.15%.](figures/cifar100-vs-nn.png)](figures/cifar100-vs-nn.svg)
+
+| [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-cifar100) | Val Top-1 | Test Top-1 |
+| :--- | ---: | ---: |
+| HL · [529 B](cifar100/compact/tiny.py) | 65.18% | 66.75% |
+| HL · [586 B](cifar100/compact/single.py) | 70.14% | 69.99% |
+| HL · [634 B](cifar100/compact/70.py) | 70.04% | 70.64% |
+| HL · [760 B](cifar100/compact/75.py) | 75.08% | 75.54% |
+| HL · [1,704 B](cifar100/compact/81.py) | 81.16% | 81.15% |
+| [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) | — | 69.06% |
+| [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) · Pre-activation | — | 75.67% |
+| [Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) · Dropout | — | 81.15% |
+| [Wide ResNet-28-10](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 87.2% |
+| [PyramidNet + ShakeDrop](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 89.7% |
+
 ### Robotics
 
 Six months ago, I suggested in [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network. Now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it? The robot could use HL to write a policy on the fly. If it runs into the same problem again, it can reuse the solution. It’s a cache that saves intelligence.

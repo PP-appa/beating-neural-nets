@@ -49,6 +49,7 @@ ARTICLE = (
     "appendix-matches",
     "appendix-elo",
     "appendix-refit",
+    "appendix-cifar100",
     "comments",
 )
 # Preserve downloads and section links shared before the directory renames.
@@ -63,10 +64,14 @@ FIGURES = {
     GO_CHART: (2200, 1302),
     ELO_CHART: (2200, 1397),
     "figures/code-grows-code.webp": (1817, 866),
+    "figures/cifar100-bytes.png": (928, 642),
+    "figures/cifar100-vs-nn.png": (800, 660),
     SHARE_CARD: (1774, 887),
 }
 PUBLIC = (
     *FIGURES,
+    "figures/cifar100-bytes.svg",
+    "figures/cifar100-vs-nn.svg",
     "figures/breakout.mp4",
     "figures/breakout.png",
     "prompts/go/API.md",
@@ -205,6 +210,8 @@ def render(language, layout):
         img["width"], img["height"] = map(str, FIGURES[path])
         data = base64.b64encode((ROOT / path).read_bytes()).decode()
         img["src"] = f"data:image/{Path(path).suffix[1:]};base64,{data}"
+        if img.parent.get("href", "").endswith(".svg"):
+            continue
         if path not in (GO_CHART, ELO_CHART):
             img["class"] = "sketch"
             if path == DIAGRAM:
@@ -363,7 +370,7 @@ def redirect_guide(dest):
 <link rel="canonical" href="{URL}">
 <script>
 const sections = {json.dumps(sections)}
-const [, lang, part] = location.hash.match(/^#(zh|en)(?:-([a-z-]+))?$/) || []
+const [, lang, part] = location.hash.match(/^#(zh|en)(?:-([a-z0-9-]+))?$/) || []
 let preferred = navigator.language.startsWith('zh') ? 'zh' : 'en'
 try {{
   const saved = localStorage.getItem('blog-language')

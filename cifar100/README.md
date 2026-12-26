@@ -42,8 +42,8 @@ python evaluate.py val/75.py .
 python evaluate.py compact/75.py . --test
 ```
 
-The expected top-1 counts are 3,754/5,000 and 7,554/10,000. This row has [one byte that changes on refit](val/75.py). For the other four rows, use the same file in `compact/` for both commands.
+The expected top-1 counts are 3,754/5,000 and 7,554/10,000. Use [val/75.py](val/75.py) for validation and [compact/75.py](compact/75.py) for the official test. For the other four rows, use the same file in `compact/` for both commands.
 
 [Per-image predictions](predictions.csv.gz) include each image's zero-based row in the [official data](https://www.cs.toronto.edu/~kriz/cifar.html), its fine label and the five predictions. [File sizes and SHA-256 hashes](sources.csv) count each entire script, including imports and the final newline. The training data, runtime libraries and code used to search for these scripts are outside the byte count. Filters and kernel regression coefficients are computed at runtime.
 
-To watch the rules being selected, run `python one.py .`. The 994 B program prints each expression it adds. Increasing the training set from 45k to 50k changed the sixth expression from `x*x` to `x*m`, where `x` is centered RGB and `m` is its channel mean. [freeze.py](freeze.py) can export a run as a standalone script.
+To watch the rules being selected, run `python one.py .`. The 994 B program prints each expression it adds. [freeze.py](freeze.py) can export a run as a standalone script.
