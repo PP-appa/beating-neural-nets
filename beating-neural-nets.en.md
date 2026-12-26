@@ -273,6 +273,20 @@ We can take this a step further and look at prompts, skills, and model weights t
 
 If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and still have to fine-tune it with RL before it knows what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 
+### How Small Can Intelligence Be?
+
+Why can we compress neural nets so much? My guess is that there’s a lot of redundancy in how today’s architectures represent a set of rules.
+
+Take [SqueezeNet](https://arxiv.org/abs/1602.07360). A change in architecture got it about the same accuracy as AlexNet with one-fiftieth the parameters.
+
+What if we took architecture search one step further and expanded the search space from all possible neural nets to all possible programs?
+
+That’s exactly what we can do with HL. All we have to change is the objective. Find the shortest way to express the same set of rules while keeping the program just as capable.
+
+I suspect the amount of intelligence it takes to discover a rule may have very little to do with how many bits it takes to write it down.
+
+Maybe it takes an entire data center to build an AGI that runs on a laptop.
+
 ### Robotics
 
 Six months ago, I suggested in [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6) that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network. Now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it? The robot could use HL to write a policy on the fly. If it runs into the same problem again, it can reuse the solution. It’s a cache that saves intelligence.

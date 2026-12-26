@@ -29,6 +29,7 @@ ARTICLE = (
     "thoughts",
     "agi",
     "llms",
+    "how-small",
     "robotics",
     "rsi",
     "reproduce",

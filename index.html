@@ -472,7 +472,7 @@ dialog input { flex: 1; min-width: 0 }
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>18 min read</span>
+      <span>19 min read</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="views"></span></span>
     </div>
   </header>
@@ -494,6 +494,7 @@ dialog input { flex: 1; min-width: 0 }
 <li class="toc-level-2"><a href="#en-thoughts">Some Thoughts</a></li>
 <li class="toc-level-3"><a href="#en-agi">Heuristic AGI</a></li>
 <li class="toc-level-3"><a href="#en-llms">Beyond Model, Neural Network and LLM</a></li>
+<li class="toc-level-3"><a href="#en-how-small">How Small Can Intelligence Be?</a></li>
 <li class="toc-level-3"><a href="#en-robotics">Robotics</a></li>
 <li class="toc-level-3"><a href="#en-rsi">Are we approaching RSI the right way?</a></li>
 <li class="toc-level-2"><a href="#en-reproduce">Reproducing the experiments</a></li>
@@ -915,6 +916,13 @@ for c in range(1000):
 </ul>
 <p>We can take this a step further and look at prompts, skills, and model weights the same way. Say I want Codex to run the tests after every code change. I can put that rule in the prompt, write it into a skill, or use RL to train it into the model’s weights. I’d expect the same behavior in all three cases.</p>
 <p>If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and still have to fine-tune it with RL before it knows what to do, I’d say it still has some rules left to learn. It’s some way off AGI.</p>
+<h3 id="en-how-small"><a aria-label="How Small Can Intelligence Be?" class="section-link" href="#en-how-small">#</a>How Small Can Intelligence Be?</h3>
+<p>Why can we compress neural nets so much? My guess is that there’s a lot of redundancy in how today’s architectures represent a set of rules.</p>
+<p>Take <a href="https://arxiv.org/abs/1602.07360">SqueezeNet</a>. A change in architecture got it about the same accuracy as AlexNet with one-fiftieth the parameters.</p>
+<p>What if we took architecture search one step further and expanded the search space from all possible neural nets to all possible programs?</p>
+<p>That’s exactly what we can do with HL. All we have to change is the objective. Find the shortest way to express the same set of rules while keeping the program just as capable.</p>
+<p>I suspect the amount of intelligence it takes to discover a rule may have very little to do with how many bits it takes to write it down.</p>
+<p>Maybe it takes an entire data center to build an AGI that runs on a laptop.</p>
 <h3 id="en-robotics"><a aria-label="Robotics" class="section-link" href="#en-robotics">#</a>Robotics</h3>
 <p>Six months ago, I suggested in <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6">LBG</a> that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network. Now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it? The robot could use HL to write a policy on the fly. If it runs into the same problem again, it can reuse the solution. It’s a cache that saves intelligence.</p>
 <p>We could write code with HL to solve all 11 MuJoCo tasks above. As frontier models get smarter, a controller that takes an hour to write today might take a minute. A generation later, it might take a second to write a better one.</p>
@@ -956,7 +964,7 @@ for c in range(1000):
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>约 14 分钟</span>
+      <span>约 15 分钟</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="次阅读"></span></span>
     </div>
   </header>
@@ -978,6 +986,7 @@ for c in range(1000):
 <li class="toc-level-2"><a href="#zh-thoughts">Some Thoughts</a></li>
 <li class="toc-level-3"><a href="#zh-agi">Heuristic AGI</a></li>
 <li class="toc-level-3"><a href="#zh-llms">Beyond Model, Neural Network and LLM</a></li>
+<li class="toc-level-3"><a href="#zh-how-small">How Small Can Intelligence Be?</a></li>
 <li class="toc-level-3"><a href="#zh-robotics">Robotics</a></li>
 <li class="toc-level-3"><a href="#zh-rsi">当前的 RSI 路线是正确的吗？</a></li>
 <li class="toc-level-2"><a href="#zh-reproduce">实验复现</a></li>
@@ -1399,6 +1408,13 @@ for c in range(1000):
 </ul>
 <p>更进一步，prompt、skills 和模型权重也可以统一起来看：比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里，他们的执行效果应该是一样的。</p>
 <p>按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL finetune 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。</p>
+<h3 id="zh-how-small"><a aria-label="How Small Can Intelligence Be?" class="section-link" href="#zh-how-small">#</a>How Small Can Intelligence Be?</h3>
+<p>为什么 NN 还能被压缩？我猜是因为用当前的 NN 结构去表示一套 rule，本身就有大量的冗余。</p>
+<p>比如 <a href="https://arxiv.org/abs/1602.07360">SqueezeNet</a> 换了个 arch，用 AlexNet 1/50 的参数就达到了相近的准确率。</p>
+<p>那假如把 architecture search 的搜索空间从所有可能的 NN 扩大到所有可能的程序呢？</p>
+<p>这恰好就是 HL 可以做的事情。只需要把优化目标改成，在能力不变的情况下，找到这套 rule 最简洁的表示。</p>
+<p>我觉得发现一条 rule 需要多少智能，和表达这条 rule 需要多少个 bit，可能完全是两回事。</p>
+<p>搞不好我们需要一整个 data center 才能手搓出来一个可以在笔记本上跑的 AGI。</p>
 <h3 id="zh-robotics"><a aria-label="Robotics" class="section-link" href="#zh-robotics">#</a>Robotics</h3>
 <p>半年前我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6">LBG</a> 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。现在，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？机器人可以用 HL 动态生成代码策略来解决问题。如果下次遇到相同的问题，就复用之前的解法，相当于有了一个 cache，可以节约智能。</p>
 <p>前面 11 个 MuJoCo 任务，都可以用 HL 生成代码直接解决。我相信，随着前沿模型的智能水平提升，今天要花一个小时才能写出来的控制策略，以后可能只需要一分钟。再下一代，可能只需要一秒钟就能生成一个更好的控制策略。</p>

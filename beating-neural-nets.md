@@ -273,6 +273,20 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL finetune 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
 
+### How Small Can Intelligence Be?
+
+为什么 NN 还能被压缩？我猜是因为用当前的 NN 结构去表示一套 rule，本身就有大量的冗余。
+
+比如 [SqueezeNet](https://arxiv.org/abs/1602.07360) 换了个 arch，用 AlexNet 1/50 的参数就达到了相近的准确率。
+
+那假如把 architecture search 的搜索空间从所有可能的 NN 扩大到所有可能的程序呢？
+
+这恰好就是 HL 可以做的事情。只需要把优化目标改成，在能力不变的情况下，找到这套 rule 最简洁的表示。
+
+我觉得发现一条 rule 需要多少智能，和表达这条 rule 需要多少个 bit，可能完全是两回事。
+
+搞不好我们需要一整个 data center 才能手搓出来一个可以在笔记本上跑的 AGI。
+
 ### Robotics
 
 半年前我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6) 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。现在，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？机器人可以用 HL 动态生成代码策略来解决问题。如果下次遇到相同的问题，就复用之前的解法，相当于有了一个 cache，可以节约智能。
