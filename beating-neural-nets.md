@@ -30,7 +30,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 接球的办法就是 policy，整个过程就叫 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新是由任何形式的智能提供反馈，直接修改 policy 本身的代码。
 
-## Why Neural Networks?
+## Why Not Just Write Code?
 
 [Vals AI](https://www.vals.ai/research/hand-built-language-model) 让 coding agent 写代码生成一个 NN 来解决问题。我看完的第一反应是，为啥不直接写代码解决问题，而是还要绕一层不必要的 NN？为什么几乎所有 AI researchers 都会下意识地有这种思维惯性，认为有些任务只能用 NN 解决？
 

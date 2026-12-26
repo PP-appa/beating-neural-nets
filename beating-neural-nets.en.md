@@ -30,7 +30,7 @@ You might have the paddle chase the ball. A couple of games in, you’d notice s
 
 The way you decide where to move the paddle is your policy. That whole process is [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en). With gradient descent, each update changes the weights of a neural network. With HL, the feedback can come from any form of intelligence. Each update changes the policy’s code directly.
 
-## Why Neural Networks?
+## Why Not Just Write Code?
 
 [Vals AI](https://www.vals.ai/research/hand-built-language-model) had coding agents write code to build a neural net to solve a problem. My first thought was, why not just write code to solve the problem? Why bother with the neural net in the middle? And why do almost all of us in AI research instinctively assume that some problems can only be solved with neural nets?
 
