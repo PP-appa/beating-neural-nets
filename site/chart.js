@@ -32,7 +32,7 @@ function setupChart(figure, opponents, selectOpponent) {
   const choices = panel.querySelector('.opponents');
   const box = panel.querySelector('.inspect');
   const tag = box.querySelector('output');
-  const testRow = panel.querySelector('.go-test');
+  const legend = panel.querySelectorAll('.go-key b');
   const lines = panel.querySelectorAll('path');
   const baseline = panel.querySelector('line');
   let n = 100;
@@ -61,32 +61,29 @@ function setupChart(figure, opponents, selectOpponent) {
   else ticks('.go-y', 20, 100, '%');
   ticks('.go-x', 50, 300, '');
 
-  function showTest(row, title, results) {
-    row.querySelector('b').textContent = title;
-    row.querySelectorAll('span').forEach((el, i) => {
-      const test = results[i];
-      el.querySelector('strong').textContent = elo ? rating(test.elo) : (100 * test.wins / test.games).toFixed(1) + '%';
-      el.querySelector('small').textContent = test.wins + '/' + test.games;
-    });
+  function reference(name) {
+    const line = document.createElement('div');
+    line.className = 'go-ref';
+    line.title = name;
+    const label = document.createElement('span');
+    label.textContent = name.replace('Leela Zero', 'Leela').replace(/ (500|10|S65M)$/, '');
+    label.append(document.createElement('b'));
+    line.append(label);
+    box.prepend(line);
+    return line;
   }
 
+  function place(line, score) {
+    line.hidden = score === null;
+    line.style.bottom = position(score) + '%';
+    line.querySelector('b').textContent = rating(score);
+  }
+
+  let directLabel;
   if (elo) {
-    for (const [name, score] of Object.entries(charts.opponentElo)) {
-      const line = document.createElement('div');
-      line.className = 'go-ref';
-      line.style.bottom = position(score) + '%';
-      line.title = name;
-      const label = document.createElement('span');
-      label.textContent = name.replace('Leela Zero', 'Leela').replace(/ (500|10|S65M)$/, '');
-      const value = document.createElement('b');
-      value.textContent = rating(score);
-      label.append(value);
-      line.append(label);
-      box.prepend(line);
-    }
-    const extra = testRow.cloneNode(true);
-    showTest(extra, 'vs Leela Zero', charts.leela);
-    testRow.after(extra);
+    for (const [name, score] of Object.entries(charts.opponentElo)) place(reference(name), score);
+    directLabel = reference('6.3 direct');
+    directLabel.classList.add('direct');
   }
 
   function inspect(index, show = true) {
@@ -150,16 +147,26 @@ function setupChart(figure, opponents, selectOpponent) {
       }
       lines[i + 2].setAttribute('d', path(curve));
     });
-    const title = elo ? 'vs ' + (name === 'All three' ? 'all three' : name) : 'Held-out test';
-    showTest(testRow, title, series.map(s => s.test));
-    panel.querySelectorAll('.go-ref').forEach(el => el.classList.toggle('active', el.title === name));
     const {wins, games, elo: score} = data.direct;
+    if (elo) {
+      [...series.map(s => s.test), data.direct].forEach((test, i) => {
+        legend[i].textContent = rating(test.elo);
+        legend[i].title = test.wins + '/' + test.games;
+      });
+      panel.querySelectorAll('.go-ref').forEach(el => el.classList.toggle('active', el.title === name));
+      place(directLabel, score);
+    } else {
+      panel.querySelectorAll('.go-test span').forEach((el, i) => {
+        const {wins, games} = series[i].test;
+        el.querySelector('strong').textContent = (100 * wins / games).toFixed(1) + '%';
+        el.querySelector('small').textContent = wins + '/' + games;
+      });
+      panel.querySelector('.direct b').textContent = (100 * wins / games) + '% (' + wins + '/' + games + ')';
+    }
     const level = elo ? score : wins;
     baseline.style.display = level === null ? 'none' : '';
     baseline.setAttribute('y1', 100 - position(level));
     baseline.setAttribute('y2', 100 - position(level));
-    const value = elo ? rating(score) : (100 * wins / games) + '%';
-    panel.querySelector('.direct b').textContent = value + ' (' + wins + '/' + games + ')';
     inspect(n, false);
     figure.querySelector('img').hidden = true;
     panel.hidden = figure.querySelector('figcaption').hidden = false;

@@ -225,7 +225,7 @@ Heuristic 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降，只
 
 这大概是多少 Elo？我拿两档 [Leela Zero](https://github.com/leela-zero/leela-zero) 给这三个对手[估了个分](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-elo)，再用胜率倒推。按这三个对手的战绩算，6.3 Astra 裸下大概 920 分，它写的棋手大概 1,290 分。
 
-![十九路围棋 300 轮的 Elo 曲线。蓝线和橙线分别是 6.3 和 6.2 Astra 写的棋手，紫红虚线是 6.3 Astra 裸下，灰色虚线是五个对手的 Elo。](figures/go19-elo.png)
+![十九路围棋 300 轮的 Elo 曲线。蓝线和橙线分别是 6.3 和 6.2 Astra 写的棋手，右侧标出五个对手的 Elo 和 6.3 Astra 裸下的 923 分。](figures/go19-elo.png)
 
 我猜换成下一代模型，用 HL 从 0 开始训，应该用不了 300 轮就能把对这三个对手的胜率再往上提一大截，搞不好 Elo 能直接上 5000。
 

@@ -179,12 +179,14 @@ def render(md, language, guide, layout):
         metric = "elo" if path == ELO_CHART else "wins"
         figure["data-metric"] = metric
         if metric == "elo":
+            legend = figure.select_one(".go-key").extract()
+            figure.select_one(".go-test").replace_with(legend)
             figure["id"] = language + "-go-elo"
             figure.select_one(".go-header span").string = "· Elo"
             figure.figcaption.string = (
-                "曲线按最近 10 轮估分，全负或全胜时留空。灰色虚线是对手的 Elo。图下是终版的独立测试，另加两档 Leela Zero 各 64 盘。"
+                "曲线按最近 10 轮估分，全负或全胜时留空。图例里的分数来自终版独立测试和 6.3 Astra 裸下的战绩。"
                 if zh
-                else "Curves use the last 10 iterations, with gaps for all wins or all losses. Gray dashes mark opponents’ ratings. The rows below show held-out tests, including 64 games per Leela Zero network."
+                else "Curves use the last 10 iterations, with gaps for all wins or all losses. The legend shows the selected policies’ held-out ratings and 6.3 Astra’s direct rating."
             )
             continue
         figure.figcaption.string = (
@@ -231,11 +233,6 @@ def go_results():
 
     players = ("6.3 Astra", "6.2 Astra")
     scores = read("go-elo.csv")
-    leela = {
-        r["author"]: values(r)
-        for r in scores
-        if r["evaluation"] == "supplemental" and r["opponent"] == "Leela Zero"
-    }
 
     def panels(rows, direct, stage, field):
         rounds = {
@@ -274,7 +271,6 @@ def go_results():
             for r in scores
             if r["evaluation"] in ("calibration", "direct") and r["opponent_elo"]
         },
-        "leela": [leela[p] for p in players],
     }
 
 

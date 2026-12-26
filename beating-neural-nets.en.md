@@ -225,7 +225,7 @@ How about the other opponents? Once the selections were final, I tested the firs
 
 What does that work out to in Elo? I used two versions of [Leela Zero](https://github.com/leela-zero/leela-zero) to [rate the three opponents](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-elo), then worked backward from the win rates. Across all three, 6.3 Astra scored about 920 Elo playing directly. The program it wrote scored about 1,290 on the held-out test.
 
-![Estimated Elo over 300 iterations of 19×19 Go. The blue and orange lines show the programs written by 6.3 and 6.2 Astra. The dashed purple line is 6.3 Astra playing directly. Gray dashed lines mark the five opponents’ ratings.](figures/go19-elo.png)
+![Estimated Elo over 300 iterations of 19×19 Go. The blue and orange lines show the programs written by 6.3 and 6.2 Astra. Dashed lines show the five opponents’ ratings and 6.3 Astra playing directly at 923 Elo.](figures/go19-elo.png)
 
 I bet that with the next model running HL from scratch, we’ll get a player with much higher win rates against all three opponents in fewer than 300 iterations, maybe even a 5000 Elo player.
 
