@@ -507,7 +507,6 @@ dialog input { flex: 1; min-width: 0 }
 <li class="toc-level-2"><a href="#en-thoughts">Some Thoughts</a></li>
 <li class="toc-level-3"><a href="#en-agi">Heuristic AGI</a></li>
 <li class="toc-level-3"><a href="#en-llms">Beyond Model, Neural Network and LLM</a></li>
-<li class="toc-level-3"><a href="#en-how-small">How Small Can Intelligence Be?</a></li>
 <li class="toc-level-3"><a href="#en-robotics">Robotics</a></li>
 <li class="toc-level-3"><a href="#en-rsi">Are we approaching RSI the right way?</a></li>
 <li class="toc-level-2"><a href="#en-reproduce">Reproducing the experiments</a></li>
@@ -536,7 +535,7 @@ dialog input { flex: 1; min-width: 0 }
 <p>You might have the paddle chase the ball. A couple of games in, you’d notice something. The ball’s about to bounce off the wall. Why am I still chasing it? I could just work out where it’ll land and be there waiting. So you change a few lines of code and play a couple more games.</p>
 <p>The way you decide where to move the paddle is your policy. That whole process is <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en">Heuristic Learning</a>. With gradient descent, each update changes the weights of a neural network. With HL, the feedback can come from any form of intelligence. Each update changes the policy’s code directly.</p>
 <h2 id="en-why-nn"><a aria-label="Why Not Just Write Code?" class="section-link" href="#en-why-nn">#</a>Why Not Just Write Code?</h2>
-<p><a href="https://www.vals.ai/research/hand-built-language-model">Vals AI</a> had coding agents write code to build a neural net to solve a problem. My first thought was, why not just write code to solve the problem? Why bother with the neural net in the middle? And why do almost all of us in AI research instinctively assume that some problems can only be solved with neural nets?</p>
+<p><a href="https://www.vals.ai/research/hand-built-language-model">Vals AI</a> had coding agents write code to build a neural net to solve a problem. My first thought was, why not just write code to solve the problem? Why bother with the neural net in the middle? And why do almost all of us doing AI research today instinctively assume that some problems can only be solved with neural nets?</p>
 <p>I sometimes think neural networks are a workaround for the scarcity of human intelligence.</p>
 <p>Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write a program that can do the same thing, and they might spend a lifetime on it.</p>
 <p>Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent. The idea is to fit the data with as little human intervention as possible.</p>
@@ -929,13 +928,9 @@ for c in range(1000):
 </ul>
 <p>We can take this a step further and look at prompts, skills, and model weights the same way. Say I want Codex to run the tests after every code change. I can put that rule in the prompt, write it into a skill, or use RL to train it into the model’s weights. I’d expect the same behavior in all three cases.</p>
 <p>If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and still have to fine-tune it with RL before it knows what to do, I’d say it still has some rules left to learn. It’s some way off AGI.</p>
-<h3 id="en-how-small"><a aria-label="How Small Can Intelligence Be?" class="section-link" href="#en-how-small">#</a>How Small Can Intelligence Be?</h3>
-<p>Why can we compress neural nets so much? My guess is that there’s a lot of redundancy in how today’s architectures represent a set of rules.</p>
-<p>Take <a href="https://arxiv.org/abs/1602.07360">SqueezeNet</a>. A change in architecture got it about the same accuracy as AlexNet with one-fiftieth the parameters.</p>
-<p>What if we took architecture search one step further and expanded the search space from all possible neural nets to all possible programs?</p>
-<p>That’s exactly what we can do with HL. All we have to change is the objective. Find the shortest way to express the same set of rules while keeping the program just as capable.</p>
-<p>I suspect the amount of intelligence it takes to discover a rule may have very little to do with how many bits it takes to write it down.</p>
-<p>Maybe it takes an entire data center to build an AGI that runs on a laptop.</p>
+<p><span id="en-how-small"></span>
+And why is there still so much room to compress neural nets? My guess is that there’s a lot of redundancy in how today’s architectures represent a set of rules. With a different architecture, <a href="https://arxiv.org/abs/1602.07360">SqueezeNet</a> got about the same accuracy as AlexNet with just 1/50 as many parameters. More recently, <a href="https://wenhaochai.com/blogs/swe-pretrain.html">Wenhao Chai</a> trained a model from scratch with just tens of millions of parameters, and it could already solve a few problems on SWE-bench Verified. A change in architecture might let us express the same rules with just a few percent of the original parameters.</p>
+<p>What if we dropped the requirement that it be a neural net at all? Suppose we wrote a program from scratch and used HL to keep testing and refactoring it until we found the shortest way to express those rules. In principle, we’d have a minimal representation of intelligence. It might be surprisingly small and run on about as much power as the human brain.</p>
 <h3 id="en-robotics"><a aria-label="Robotics" class="section-link" href="#en-robotics">#</a>Robotics</h3>
 <p>Six months ago, I suggested in <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-section-6">LBG</a> that a robot could accumulate experience through hierarchical HL, then periodically train that experience back into a neural network. Now, if I already have a piece of code that solves the problem perfectly well, why would I go train a neural net to approximate it? The robot could use HL to write a policy on the fly. If it runs into the same problem again, it can reuse the solution. It’s a cache that saves intelligence.</p>
 <p>We could write code with HL to solve all 11 MuJoCo tasks above. As frontier models get smarter, a controller that takes an hour to write today might take a minute. A generation later, it might take a second to write a better one.</p>
@@ -999,7 +994,6 @@ for c in range(1000):
 <li class="toc-level-2"><a href="#zh-thoughts">Some Thoughts</a></li>
 <li class="toc-level-3"><a href="#zh-agi">Heuristic AGI</a></li>
 <li class="toc-level-3"><a href="#zh-llms">Beyond Model, Neural Network and LLM</a></li>
-<li class="toc-level-3"><a href="#zh-how-small">How Small Can Intelligence Be?</a></li>
 <li class="toc-level-3"><a href="#zh-robotics">Robotics</a></li>
 <li class="toc-level-3"><a href="#zh-rsi">当前的 RSI 路线是正确的吗？</a></li>
 <li class="toc-level-2"><a href="#zh-reproduce">实验复现</a></li>
@@ -1028,7 +1022,7 @@ for c in range(1000):
 <p>一个简单的策略是先让挡板追着球跑。然后玩两把发现不对：球都撞墙弹回来了，为啥还追它？不如算算它会落在哪儿，提前过去等着。于是改了几行代码，又玩了两把。</p>
 <p>接球的办法就是 policy，整个过程就叫 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh">Heuristic Learning</a>（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新是由任何形式的智能提供反馈，直接修改 policy 本身的代码。</p>
 <h2 id="zh-why-nn"><a aria-label="Why Not Just Write Code?" class="section-link" href="#zh-why-nn">#</a>Why Not Just Write Code?</h2>
-<p><a href="https://www.vals.ai/research/hand-built-language-model">Vals AI</a> 让 coding agent 写代码生成一个 NN 来解决问题。我看完的第一反应是，为啥不直接写代码解决问题，而是还要绕一层不必要的 NN？为什么几乎所有 AI researchers 都会下意识地有这种思维惯性，认为有些任务只能用 NN 解决？</p>
+<p><a href="https://www.vals.ai/research/hand-built-language-model">Vals AI</a> 让 coding agent 写代码生成一个 NN 来解决问题。我看完的第一反应是，为啥不直接写代码解决问题，而是还要绕一层不必要的 NN？为什么几乎当前所有 AI researchers 都会下意识地有这种思维惯性，认为有些任务只能用 NN 解决？</p>
 <p>我觉得 NN 可能是人类智力稀缺条件下的一个 workaround。</p>
 <p>让一个人判断一张照片里有没有猫，可能只需要一秒钟。让他写一个能认猫的程序，可能够他研究一辈子。</p>
 <p>神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。整个过程是以最小化人类操作数为目的，达成拟合目标。</p>
@@ -1421,13 +1415,9 @@ for c in range(1000):
 </ul>
 <p>更进一步，prompt、skills 和模型权重也可以统一起来看：比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里，他们的执行效果应该是一样的。</p>
 <p>按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL finetune 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。</p>
-<h3 id="zh-how-small"><a aria-label="How Small Can Intelligence Be?" class="section-link" href="#zh-how-small">#</a>How Small Can Intelligence Be?</h3>
-<p>为什么 NN 还能被压缩？我猜是因为用当前的 NN 结构去表示一套 rule，本身就有大量的冗余。</p>
-<p>比如 <a href="https://arxiv.org/abs/1602.07360">SqueezeNet</a> 换了个 arch，用 AlexNet 1/50 的参数就达到了相近的准确率。</p>
-<p>那假如把 architecture search 的搜索空间从所有可能的 NN 扩大到所有可能的程序呢？</p>
-<p>这恰好就是 HL 可以做的事情。只需要把优化目标改成，在能力不变的情况下，找到这套 rule 最简洁的表示。</p>
-<p>我觉得发现一条 rule 需要多少智能，和表达这条 rule 需要多少个 bit，可能完全是两回事。</p>
-<p>搞不好我们需要一整个 data center 才能手搓出来一个可以在笔记本上跑的 AGI。</p>
+<p><span id="zh-how-small"></span>
+以及为什么 NN 还能被压缩？我猜是因为用当前的 NN 结构去表示一套 rule，本身就有大量的冗余。比如 <a href="https://arxiv.org/abs/1602.07360">SqueezeNet</a> 换了个 arch，用 AlexNet 1/50 的参数就达到了相近的准确率。最近 <a href="https://wenhaochai.com/blogs/swe-pretrain.html">Wenhao Chai</a> 甚至从 0 开始训了一个几十 M 参数的 model，就已经能解出一些 SWE-bench Verified 的题目了。换一个 arch，同样的一堆 rule 可能只需要原来几十分之一的参数就能表示。</p>
+<p>那假如连 NN 这个限制都去掉呢？假如我们可以从 0 开始手搓一个 code，用 HL 的方式以 test + 重构的方法，能最小化表示这些 rule set 的话，那么理论上我们可以得到智能的最小表示，也许可能非常小，和人脑功耗差不多。</p>
 <h3 id="zh-robotics"><a aria-label="Robotics" class="section-link" href="#zh-robotics">#</a>Robotics</h3>
 <p>半年前我在 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-6">LBG</a> 里设想，机器人可以先用 hierarchical HL 积累经验，再定期把这些经验训回 NN 里。现在，假如我已经有一段代码可以很好地解决这个问题了，我为啥还要再训一个 NN 去拟合这段代码？机器人可以用 HL 动态生成代码策略来解决问题。如果下次遇到相同的问题，就复用之前的解法，相当于有了一个 cache，可以节约智能。</p>
 <p>前面 11 个 MuJoCo 任务，都可以用 HL 生成代码直接解决。我相信，随着前沿模型的智能水平提升，今天要花一个小时才能写出来的控制策略，以后可能只需要一分钟。再下一代，可能只需要一秒钟就能生成一个更好的控制策略。</p>

@@ -32,7 +32,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 ## Why Not Just Write Code?
 
-[Vals AI](https://www.vals.ai/research/hand-built-language-model) 让 coding agent 写代码生成一个 NN 来解决问题。我看完的第一反应是，为啥不直接写代码解决问题，而是还要绕一层不必要的 NN？为什么几乎所有 AI researchers 都会下意识地有这种思维惯性，认为有些任务只能用 NN 解决？
+[Vals AI](https://www.vals.ai/research/hand-built-language-model) 让 coding agent 写代码生成一个 NN 来解决问题。我看完的第一反应是，为啥不直接写代码解决问题，而是还要绕一层不必要的 NN？为什么几乎当前所有 AI researchers 都会下意识地有这种思维惯性，认为有些任务只能用 NN 解决？
 
 我觉得 NN 可能是人类智力稀缺条件下的一个 workaround。
 
@@ -273,19 +273,10 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL finetune 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
 
-### How Small Can Intelligence Be?
+<span id="zh-how-small"></span>
+以及为什么 NN 还能被压缩？我猜是因为用当前的 NN 结构去表示一套 rule，本身就有大量的冗余。比如 [SqueezeNet](https://arxiv.org/abs/1602.07360) 换了个 arch，用 AlexNet 1/50 的参数就达到了相近的准确率。最近 [Wenhao Chai](https://wenhaochai.com/blogs/swe-pretrain.html) 甚至从 0 开始训了一个几十 M 参数的 model，就已经能解出一些 SWE-bench Verified 的题目了。换一个 arch，同样的一堆 rule 可能只需要原来几十分之一的参数就能表示。
 
-为什么 NN 还能被压缩？我猜是因为用当前的 NN 结构去表示一套 rule，本身就有大量的冗余。
-
-比如 [SqueezeNet](https://arxiv.org/abs/1602.07360) 换了个 arch，用 AlexNet 1/50 的参数就达到了相近的准确率。
-
-那假如把 architecture search 的搜索空间从所有可能的 NN 扩大到所有可能的程序呢？
-
-这恰好就是 HL 可以做的事情。只需要把优化目标改成，在能力不变的情况下，找到这套 rule 最简洁的表示。
-
-我觉得发现一条 rule 需要多少智能，和表达这条 rule 需要多少个 bit，可能完全是两回事。
-
-搞不好我们需要一整个 data center 才能手搓出来一个可以在笔记本上跑的 AGI。
+那假如连 NN 这个限制都去掉呢？假如我们可以从 0 开始手搓一个 code，用 HL 的方式以 test + 重构的方法，能最小化表示这些 rule set 的话，那么理论上我们可以得到智能的最小表示，也许可能非常小，和人脑功耗差不多。
 
 ### Robotics
 

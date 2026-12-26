@@ -32,7 +32,7 @@ The way you decide where to move the paddle is your policy. That whole process i
 
 ## Why Not Just Write Code?
 
-[Vals AI](https://www.vals.ai/research/hand-built-language-model) had coding agents write code to build a neural net to solve a problem. My first thought was, why not just write code to solve the problem? Why bother with the neural net in the middle? And why do almost all of us in AI research instinctively assume that some problems can only be solved with neural nets?
+[Vals AI](https://www.vals.ai/research/hand-built-language-model) had coding agents write code to build a neural net to solve a problem. My first thought was, why not just write code to solve the problem? Why bother with the neural net in the middle? And why do almost all of us doing AI research today instinctively assume that some problems can only be solved with neural nets?
 
 I sometimes think neural networks are a workaround for the scarcity of human intelligence.
 
@@ -273,19 +273,10 @@ We can take this a step further and look at prompts, skills, and model weights t
 
 If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and still have to fine-tune it with RL before it knows what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 
-### How Small Can Intelligence Be?
+<span id="en-how-small"></span>
+And why is there still so much room to compress neural nets? My guess is that there’s a lot of redundancy in how today’s architectures represent a set of rules. With a different architecture, [SqueezeNet](https://arxiv.org/abs/1602.07360) got about the same accuracy as AlexNet with just 1/50 as many parameters. More recently, [Wenhao Chai](https://wenhaochai.com/blogs/swe-pretrain.html) trained a model from scratch with just tens of millions of parameters, and it could already solve a few problems on SWE-bench Verified. A change in architecture might let us express the same rules with just a few percent of the original parameters.
 
-Why can we compress neural nets so much? My guess is that there’s a lot of redundancy in how today’s architectures represent a set of rules.
-
-Take [SqueezeNet](https://arxiv.org/abs/1602.07360). A change in architecture got it about the same accuracy as AlexNet with one-fiftieth the parameters.
-
-What if we took architecture search one step further and expanded the search space from all possible neural nets to all possible programs?
-
-That’s exactly what we can do with HL. All we have to change is the objective. Find the shortest way to express the same set of rules while keeping the program just as capable.
-
-I suspect the amount of intelligence it takes to discover a rule may have very little to do with how many bits it takes to write it down.
-
-Maybe it takes an entire data center to build an AGI that runs on a laptop.
+What if we dropped the requirement that it be a neural net at all? Suppose we wrote a program from scratch and used HL to keep testing and refactoring it until we found the shortest way to express those rules. In principle, we’d have a minimal representation of intelligence. It might be surprisingly small and run on about as much power as the human brain.
 
 ### Robotics
 
