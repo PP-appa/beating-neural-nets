@@ -5,6 +5,8 @@ import base64
 import csv
 import json
 import shutil
+from datetime import date
+from html import escape
 from pathlib import Path
 
 import markdown
@@ -14,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "_site"
 URL = "https://trinkle23897.github.io/beating-neural-nets/"
 POST = "Beating Neural Nets with Code"
+DATE = date(2026, 12, 24)
 ARTICLE = (
     "hl",
     "why-nn",
@@ -76,19 +79,20 @@ PUBLIC = (
 )
 
 
-def render(md, language, guide):
+def render(md, language, guide, layout):
     zh = language == "zh"
     html = markdown.markdown(
         md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"]
     )
     doc = BeautifulSoup(html, "html.parser")
-    nav = doc.new_tag("nav", attrs={"class": "toc"})
-    label = doc.new_tag("div", attrs={"class": "toc-title"})
-    label.string = "目录" if zh else "Contents"
-    nav.append(label)
-    toc = doc.new_tag("ol")
-    nav.append(toc)
-    doc.h2.insert_before(nav)
+    title = doc.h1
+    byline = doc.select_one(
+        'h1 + blockquote:has(a[href="https://trinkle23897.github.io/cv/"])'
+    )
+    if byline:
+        byline.decompose()
+    title.extract()
+    items = []
     sections = doc.find_all(["h2", "h3", "h4"])
     for slug, heading in zip(GUIDE if guide else ARTICLE, sections, strict=True):
         name = heading.get_text()
@@ -99,17 +103,13 @@ def render(md, language, guide):
         )
         anchor.string = "#"
         heading.insert(0, anchor)
-        entry = doc.new_tag("li", attrs={"class": "toc-level-" + heading.name[-1]})
-        link = doc.new_tag("a", href="#" + ident)
-        link.string = name
-        entry.append(link)
-        toc.append(entry)
+        items.append(
+            f'<li class="toc-level-{heading.name[-1]}"><a href="#{ident}">{escape(name)}</a></li>'
+        )
+    back = ""
     if guide:
-        back = doc.new_tag("p", attrs={"class": "back"})
-        link = doc.new_tag("a", href="index.html#" + language)
-        link.string = "← 返回正文" if zh else "← Back to the article"
-        back.append(link)
-        doc.h1.insert_before(back)
+        text = "← 返回正文" if zh else "← Back to the article"
+        back = f'<p class="back"><a href="index.html#{language}">{text}</a></p>'
     for table in doc.find_all("table"):
         table.wrap(
             doc.new_tag(
@@ -151,7 +151,30 @@ def render(md, language, guide):
             if zh
             else "Faint lines show 32-game rounds. Bold lines average the last 10 rounds. Pick an opponent, then tap or hover for wins."
         )
-    return str(doc)
+    words = sum(
+        1 if w.isascii() else len(w) for w in doc.get_text(" ", strip=True).split()
+    )
+    minutes = max(1, (words + 499) // 500 if zh else (words + 249) // 250)
+    read_time = f"约 {minutes} 分钟" if zh else f"{minutes} min read"
+    switch = (
+        '<a class="switch-language" href="#en" lang="en">English</a>'
+        if zh
+        else '<a class="switch-language" href="#zh" lang="zh-CN">中文</a>'
+    )
+    return layout.format(
+        lang=language,
+        locale="zh-CN" if zh else "en",
+        hidden=" hidden" if zh else "",
+        heading=back + str(title),
+        date=DATE,
+        read_time=read_time,
+        views="次阅读" if zh else "views",
+        contents="文章目录" if zh else "Contents",
+        skip="跳到正文 ↓" if zh else "Skip to text ↓",
+        switch=switch,
+        items="\n".join(items),
+        body=doc,
+    )
 
 
 def go_results():
@@ -185,8 +208,13 @@ def generate(dest, guide):
     out = "reproduce.html" if guide else "index.html"
     image = GO_CHART if guide else SHARE_CARD
     width, height = FIGURES[image]
-    template = (folder / "template.html").read_text()
+    before, layout, after = (
+        (folder / "template.html").read_text().split("<!-- article -->")
+    )
     values = {
+        "META": (folder / "social.html").read_text().strip(),
+        "LANG": "en",
+        "LANG_KEY": "beating-neural-nets-lang",
         "TITLE": ("Reproducing the experiments · " if guide else "") + POST,
         "DESCRIPTION": (
             "Code, trained models, match records and instructions for reproducing the experiments."
@@ -203,10 +231,16 @@ def generate(dest, guide):
             else "A smiling piece of code punches AlexNet and kicks Deep RL in one move."
         ),
         "STYLE": (folder / "style.css").read_text(),
-        "ROUNDS": json.dumps({} if guide else go_results(), separators=(",", ":")),
-        "SCRIPT": (folder / "reader.js").read_text()
-        + ("" if guide else (folder / "chart.js").read_text()),
+        "EXTRA": ""
+        if guide
+        else (
+            '<script type="application/json" id="rounds">'
+            + json.dumps(go_results(), separators=(",", ":"))
+            + "</script>"
+        ),
+        "SCRIPT": "" if guide else (folder / "chart.js").read_text(),
     }
+    articles = []
     for lang in ("en", "zh"):
         name = (
             ("REPRODUCE.md" if lang == "en" else "REPRODUCE.zh.md")
@@ -217,7 +251,9 @@ def generate(dest, guide):
                 else "beating-neural-nets.md"
             )
         )
-        values[lang.upper()] = render((ROOT / name).read_text(), lang, guide)
+        articles.append(render((ROOT / name).read_text(), lang, guide, layout))
+    template = before + "__ARTICLES__" + after
+    values["ARTICLES"] = "".join(articles)
     for key, value in values.items():
         template = template.replace("__" + key + "__", value)
     (dest / out).write_text(template)

@@ -31,4 +31,6 @@ python3 -m pip install -r requirements.txt
 python3 build.py
 ~~~
 
-The deployment workflow verifies the results and builds the public site in an empty `_site/` directory with `python3 build.py --publish`. Only the two pages, the figure and the linked result files are served.
+The local `site/template.html` comes from the blog's `uv run build.py --article-template` command. It embeds the layout, language switcher and counter so this repository builds independently. Only the published site records visits. Each page shares its count across languages, and the guide has a separate count.
+
+The deployment workflow verifies the results and builds the public site in an empty `_site/` directory with `python3 build.py --publish`. Only the two pages, the figures and the linked result files are served.
