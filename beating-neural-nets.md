@@ -10,7 +10,7 @@ Code 是人工智能最早的形式，而人工智能也终将回归到 code。
 
 > 在我目前认知范围内，我想不出有个 agent 能搓出一个纯 Python code、不用神经网络去解决 ImageNet。
 
-半年后，Astra 6.3 写出来了。
+半年后，6.3 Astra 写出来了。
 
 ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还差不到 4 个百分点。这个分类器从头到尾都没用神经网络（NN），也没用梯度下降。
 
@@ -18,9 +18,9 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 我觉得神经网络可能只是实现通用人工智能的一个中间态。假如我们有了第一代 NN AGI，那么我们完全可以让它通过 Heuristic Learning，手搓一个不依赖任何神经网络的 Heuristic AGI 出来。
 
-听起来有点天方夜谭。虽然今天还不能用这么做，但是现在其实已经可以用 Astra 6.3 手搓一个 ImageNet 分类器，不用任何神经网络和梯度下降就可以暴打 AlexNet。
+听起来有点天方夜谭。虽然今天还不能用这么做，但是现在其实已经可以用 6.3 Astra 手搓一个 ImageNet 分类器，不用任何神经网络和梯度下降就可以暴打 AlexNet。
 
-以下实验代码均由 Astra 6.2 和 Astra 6.3 生成，均用 max 档，意味着大家现在就可以复现。
+以下实验代码均由 6.2 Astra 和 6.3 Astra 生成，均用 max 档，意味着大家现在就可以复现。
 
 ## Heuristic Learning
 
@@ -54,14 +54,14 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 用 [DQN](https://arxiv.org/abs/1312.5602) 玩 Atari 游戏是一项划时代的工作。
 
-之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 Astra 6.3 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
+之前我用 GPT-5.4 做这些任务，还得一个个费劲地啃。现在，我可以直接让 6.3 Astra 把 [EnvPool](https://arxiv.org/abs/2206.10558) 里的 [104 款 Atari 游戏](https://github.com/sail-sg/envpool/pull/462)和 [11 个 MuJoCo 任务](https://github.com/sail-sg/envpool/pull/461)都平推了一遍。
 
 我在 [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#zh-montezuma) 里专门拿 Montezuma’s Revenge 来讲 heuristic 的局限。当时最高打了 400 分，这次平均打了 401,397 分。只看两次都测过的 [57 款 Atari 游戏](results/atari57.csv)，拿今天的平均分去打半年前的最高分，53 胜 2 平 2 负。
 
 <details markdown="1">
 <summary>Atari 实验结果</summary>
 
-| Atari | [LBG 批量最高分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-atari57) | NN 均分 · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
+| Atari | [LBG 批量最高分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-atari57) | NN 均分 · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL 均分（6.3 Astra）](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
 | :--- | ---: | ---: | ---: |
 | Beam Rider | 4,834 | **300,509.80** | 122,030 |
 | Breakout | 435 | 790.40 | **864** |
@@ -85,7 +85,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 <details markdown="1">
 <summary>MuJoCo 实验结果</summary>
 
-| MuJoCo v5 | [LBG 均分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-ant-halfcheetah) | NN 均分 | [HL 均分（Astra 6.3）](https://github.com/sail-sg/envpool/pull/461) |
+| MuJoCo v5 | [LBG 均分](https://trinkle23897.github.io/learning-beyond-gradients/#zh-ant-halfcheetah) | NN 均分 | [HL 均分（6.3 Astra）](https://github.com/sail-sg/envpool/pull/461) |
 | :--- | ---: | ---: | ---: |
 | Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
 | HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
@@ -115,7 +115,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 ### Beating AlexNet Without a Neural Net
 
-这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征，用 [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) 来分类。
+这次我给 6.2 Astra 和 6.3 Astra 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征，用 [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) 来分类。
 
 这招放在 2012 年的 ImageNet 比赛里，能拿第几？我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。那年 ISI 用 Fisher Vector 提特征，用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练分类器，拿了第二。排在它前面的只有 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。这俩神经网络居然想到一块儿去了，给当年的亚军换个分类器，再去打当年的冠军。
 
@@ -169,8 +169,8 @@ for c in range(1000):
 | ImageNet-1K | Top-1 | Top-5 | 权重文件（MiB） | H200 单图 P95（ms） |
 | :--- | ---: | ---: | ---: | ---: |
 | [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.5% | 79.1% | 233.09 | 17.38 |
-| HL（Astra 6.2） | 59.3% | 79.5% | 62.28 | 21.54 |
-| HL（Astra 6.3） | 66.0% | 83.9% | 62.18 | 20.77 |
+| HL（6.2 Astra） | 59.3% | 79.5% | 62.28 | 21.54 |
+| HL（6.3 Astra） | 66.0% | 83.9% | 62.18 | 20.77 |
 | [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.8% | 89.1% | 44.66 | 20.98 |
 
 表里两版 HL policy 的 Top-1 和 Top-5 都超过了 AlexNet。
@@ -188,13 +188,13 @@ for c in range(1000):
 
 半年前我在 LBG 里留了句「我想不出」，这次干脆留个可以被打脸的预测：
 
-把 Astra 6.3 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.8%，并且在其他 CV 任务上能超过 CNN。
+把 6.3 Astra 换成下一代模型，照样从零开始。我猜最后留下的 policy 依然不用 NN、不用梯度下降，ImageNet-1K 的 Top-1 就能超过 TorchVision 版 ResNet-18 的 69.8%，并且在其他 CV 任务上能超过 CNN。
 
 ### Beating the Teacher at Go in 2,000 Lines
 
 [AlphaGo](https://www.nature.com/articles/nature16961) 是一项划时代的工作。
 
-我让 Astra 6.3 (max) 跟一个还算可以的围棋 AI [Pachi 500](https://pachi.or.cz/) 下了 32 盘十九路围棋。每一手都把棋盘发给它，让它回一个坐标。6 胜 26 负，花了一共两天时间。
+我让 6.3 Astra (max) 跟一个还算可以的围棋 AI [Pachi 500](https://pachi.or.cz/) 下了 32 盘十九路围棋。每一手都把棋盘发给它，让它回一个坐标。6 胜 26 负，花了一共两天时间。
 
 那让它从零写个程序替自己下呢？更惨。第一版跟同一档 Pachi 下了 512 盘，只赢了 1 盘。
 
@@ -206,9 +206,9 @@ for c in range(1000):
 
 Heuristic 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降，只改代码，每一轮自行决定如何晋级。每轮结束，我让 Heuristic 棋手和外部固定对手 Pachi 500 / GNU Go 10 / KataGo S65M 各下 32 盘。6.3 能拿到的外部反馈只有对这三个对手的胜率，这 96 盘棋的棋谱它一盘都看不到，它拿着这三个数回去看自弈棋谱、改代码。
 
-我给 Astra 6.2 也发了同一份 prompt，两边各跑 300 轮，蓝线和橙线分别是 6.3 和 6.2 写的棋手，紫红色虚线是 Astra 6.3 裸下。
+我给 6.2 Astra 也发了同一份 prompt，两边各跑 300 轮，蓝线和橙线分别是 6.3 和 6.2 写的棋手，紫红色虚线是 6.3 Astra 裸下。
 
-![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. Astra 6.3 playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
+![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. 6.3 Astra playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 
 6.3 这边一共下了 36,000 盘自弈。选好版本，关掉 6.3，再跟 Pachi 下 512 盘。这次赢了 384 盘，胜率 75%。
 
@@ -218,10 +218,10 @@ Heuristic 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降，只
 
 | 十九路棋手 | Pachi 500 | [GNU Go](https://www.gnu.org/software/gnugo/) 10 | [KataGo](https://github.com/lightvector/KataGo) S65M（1 visit） |
 | :--- | ---: | ---: | ---: |
-| Astra 6.2 · 首版 | 0%（0/512） | 0%（0/512） | 0%（0/512） |
-| Astra 6.2 · 终版 | 15.6%（80/512） | 15.8%（81/512） | 0.6%（3/512） |
-| Astra 6.3 · 首版 | 0.2%（1/512） | 0.6%（3/512） | 0.2%（1/512） |
-| Astra 6.3 · 终版 | **75.0%**（384/512） | **54.5%**（279/512） | **12.5%**（64/512） |
+| 6.2 Astra · 首版 | 0%（0/512） | 0%（0/512） | 0%（0/512） |
+| 6.2 Astra · 终版 | 15.6%（80/512） | 15.8%（81/512） | 0.6%（3/512） |
+| 6.3 Astra · 首版 | 0.2%（1/512） | 0.6%（3/512） | 0.2%（1/512） |
+| 6.3 Astra · 终版 | **75.0%**（384/512） | **54.5%**（279/512） | **12.5%**（64/512） |
 
 我猜换成下一代模型，用 HL 从 0 开始训，应该用不了 300 轮就能把对这三个对手的胜率再往上提一大截，搞不好 Elo 能直接上 5000。
 
@@ -237,7 +237,7 @@ Atari 和 MuJoCo 的实验告诉我们，如果 env 足够简单，外部智能�
 
 ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉得很难用 heuristic 解决的问题，也开始可以被解决了。
 
-围棋实验更有意思。同样是烧 Astra 6.3 的 token，让它自己去下棋，对 Pachi 的胜率只有 18.75%。让它去迭代一个下棋的 policy，迭代完了连 token 都不用烧了，胜率反而有 75%。
+围棋实验更有意思。同样是烧 6.3 Astra 的 token，让它自己去下棋，对 Pachi 的胜率只有 18.75%。让它去迭代一个下棋的 policy，迭代完了连 token 都不用烧了，胜率反而有 75%。
 
 那么 Heuristic Learning 的上限究竟在哪里？
 
@@ -310,7 +310,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 ## 实验复现
 
-[代码、权重、实验记录和复现步骤](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh)都在这里。用一台普通笔记本就能核对 ImageNet 的分数，也能把围棋的 6,144 盘测试棋逐盘回放一遍。
+[实验复现](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh)里有代码、权重、实验记录，以及 [ImageNet 和围棋的 prompt 和 skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)。用一台普通笔记本就能核对 ImageNet 的分数，也能把围棋的 6,144 盘测试棋逐盘回放一遍。
 
 ## 免责声明
 

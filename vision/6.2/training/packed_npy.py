@@ -1,4 +1,4 @@
-"""Read batches from the immutable uint8 feature matrices used by Astra 6.2."""
+"""Read batches from the immutable uint8 feature matrices used by 6.2 Astra."""
 
 import mmap
 from pathlib import Path

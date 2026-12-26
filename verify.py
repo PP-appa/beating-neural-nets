@@ -106,11 +106,11 @@ def go():
     assert Counter(r["opponent"] for r in direct) == Counter(peers.keys())
     for r in direct:
         assert (
-            r["author"] == "Astra 6.3" and 0 <= int(r["wins"]) <= int(r["games"]) == 32
+            r["author"] == "6.3 Astra" and 0 <= int(r["wins"]) <= int(r["games"]) == 32
         )
     for r in rows("results/go.csv"):
         key = (
-            r["author"].split()[-1],
+            r["author"].removesuffix(" Astra"),
             r["evaluation"],
             int(r["round"]),
             peers[r["opponent"]],

@@ -1,6 +1,6 @@
 # Beating Neural Nets with Code
 
-[English](https://trinkle23897.github.io/beating-neural-nets/#en) · [中文](https://trinkle23897.github.io/beating-neural-nets/#zh) · [Reproduction guide](REPRODUCE.md) · [实验复现](REPRODUCE.zh.md)
+[English](https://trinkle23897.github.io/beating-neural-nets/#en) · [中文](https://trinkle23897.github.io/beating-neural-nets/#zh) · [Reproduction guide](REPRODUCE.md) · [实验复现](REPRODUCE.zh.md) · [ImageNet and Go prompts and skills](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts) · [Prompt 和 skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)
 
 Can a coding agent build a policy that beats it at Go? What about an ImageNet classifier without neural networks? These are the programs, trained policies and measurements behind Jiayi Weng’s follow-up to [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/).
 
@@ -33,4 +33,4 @@ python3 build.py
 
 The local `site/template.html` comes from the blog's `uv run build.py --article-template` command. It embeds the layout, language switcher and counter so this repository builds independently. Only the published site records visits. Each page shares its count across languages, and the guide has a separate count.
 
-The deployment workflow verifies the results and builds the public site in an empty `_site/` directory with `python3 build.py --publish`. Only the two pages, the figures and the linked result files are served.
+The deployment workflow verifies the results and builds the public site in an empty `_site/` directory with `python3 build.py --publish`. The public files are the two pages, their media, the linked results and the prompts, skills and task instructions listed in `build.py`.

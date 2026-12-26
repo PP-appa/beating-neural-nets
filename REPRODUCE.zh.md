@@ -2,6 +2,21 @@
 
 只想看看数据，可以直接查 [57 款 Atari](results/atari57.csv)、[11 项 MuJoCo](results/mujoco11.csv)、[四个视觉任务](cv/scores.csv)和[围棋逐轮胜率](results/go.csv)。下面也有两版 ImageNet 的逐图预测和围棋的测试棋谱。
 
+## Prompt 和 skill
+
+想让 Astra 重新写一遍程序，按下表给它文件。每个字母代表一次独立会话。6.3 Astra 从零写了第一版 ImageNet 分类器。第一轮四选一，Z 胜出。第二轮从 Z 接着改，胜出的 U 就是正文里 Top-1 达到 66.0% 的那版。
+
+| 实验 | Prompt | Skill | 配套文件 |
+| :--- | :--- | :--- | :--- |
+| ImageNet 6.2 Astra · 59.3% | [从零开始](prompts/imagenet/6.2/prompt.txt) | 没用 skill | [task.md](prompts/imagenet/6.2/task.md) |
+| ImageNet 6.3 Astra · 起点 | [从零开始](prompts/imagenet/6.3/seed.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [LBG 全文](https://raw.githubusercontent.com/Trinkle23897/learning-beyond-gradients/01505855120ba5fe801fc0f701b42b7c4594ff81/learning-beyond-gradient.md) |
+| 6.3 Astra · 第一轮 | [W、Z](prompts/imagenet/6.3/base.md) / [X、Y](prompts/imagenet/6.3/extended.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-1/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
+| 6.3 Astra · 第二轮 | [S、T](prompts/imagenet/6.3/base.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
+| 6.3 Astra · 第二轮 | [R、U](prompts/imagenet/6.3/revised.md) | [修订版](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
+| 十九路围棋 · 6.2 Astra / 6.3 Astra | [同一份 prompt](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
+
+围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-vision) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-verify)，不用重跑 HL。
+
 ## 获取代码和权重
 
 [仓库](https://github.com/Trinkle23897/beating-neural-nets)用 [Git LFS](https://git-lfs.com/) 管理权重、预测数组和自弈训练数据。先安装 Git 和 Git LFS，再执行下面的命令。私有仓库需要访问权限。
@@ -76,9 +91,29 @@ python3 env/mujoco_eval.py all11 --nn
 
 ## ImageNet
 
-逐图记录包括真值、前五个预测和单图耗时。下载 [Astra 6.2](vision/6.2/evaluation/valid.csv.gz)、[Astra 6.3](vision/6.3/evaluation/valid.csv.gz)、[类别对照表](vision/6.3/evaluation/classes.csv)或 [TorchVision 的计时记录](results/torchvision.csv.gz)。
+<details markdown="1">
+<summary>想重新跑 HL，给 Astra 哪些文件？</summary>
 
-两版均使用 1,281,167 张训练图，种子 0。开发阶段用 1,245,167 张拟合，16,000 张选型，另外 20,000 张留到最后。6.3 从已有版本继续做了两轮四选一，再用全部训练图拟合。6.2 采用修复内存占用后的程序。程序目录里的 `choice/` 对应开发阶段，最终推理用 `model/`。
+每个会话用一个空目录。把[表中](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)对应的 prompt 发给 Astra，配套文件放在根目录，skill 放在 `explore-policy/SKILL.md`。不要把整个仓库、别组的输出或验证集交给它。
+
+- 6.2 只给题目、`task.md` 和开发数据，可附上 `vision/6.2/training/dataio.py`。不提供 LBG 或探索 skill。
+- 6.3 的第一版读的是 `learning-beyond-gradient.md` 全文。那次单独划分了 1,265,167 张 fit 和 16,000 张 dev。后两轮沿用源码，换了数据划分，重新拟合起点。两轮都只读 `lbg.md` 节选。
+- 每轮开四个独立会话。第一轮给同一份起点源码 `seed/`，第二轮再给第一轮胜出的 `start/`。先按当轮 `task.md` 准备起点和开发集预测。四份程序都定稿后，按 dev 上 Top-1 命中数选，平手再看 Top-5，仍平手按字母顺序。选完才能加入另外 20,000 张训练图。
+
+以下命令给 6.2 或 6.3 后两轮准备开发数据。只给各自的会话提供对应的 `data/`。准备全量重训数据时去掉 `--development`，另选一个新目录。
+
+~~~sh
+python3 vision/prepare.py 6.2 train run62/data --development
+python3 vision/prepare.py 6.3 train run63/data --development
+~~~
+
+仓库里没有 6.3 第一版的数据划分、第一轮的部分辅助脚本和中间缓存。想直接从第二轮起点 Z 开始，用 `vision/6.3/training/` 下的 `start/`、`seed/` 和 `starter.npz`。在 `start/` 的可写副本里放入开发数据 `data/`，按第二轮 `task.md` 的顺序重建缓存。下面的重训命令可以直接使用入选程序。
+
+</details>
+
+逐图记录包括真值、前五个预测和单图耗时。下载 [6.2 Astra](vision/6.2/evaluation/valid.csv.gz)、[6.3 Astra](vision/6.3/evaluation/valid.csv.gz)、[类别对照表](vision/6.3/evaluation/classes.csv)或 [TorchVision 的计时记录](results/torchvision.csv.gz)。
+
+两版最终均使用 1,281,167 张训练图，种子 0。开发阶段用 1,245,167 张拟合，16,000 张选型，另外 20,000 张留到最后。6.3 从已有版本继续做了两轮四选一，再用全部训练图拟合。6.2 采用修复内存占用后的程序。程序目录里的 `choice/` 对应开发阶段，最终推理用 `model/`。
 
 ### 推理和计时
 
@@ -130,6 +165,23 @@ bash cv/train.sh nyu
 
 ## 十九路围棋
 
+<details markdown="1">
+<summary>想从零跑 300 轮，怎么只把三个胜率告诉 Astra？</summary>
+
+给 6.2 Astra 和 6.3 Astra 各开一个独立会话，使用[同一份 prompt 和 skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-prompts)。给它 `prompts/go/` 的三个文件和 `go/` 下的 `api.h`、`board.h`、`main.cc`、`fit.cc`、`Makefile`。自弈棋谱可以看，训练也只能用自己的自弈棋谱。
+
+评测在独立目录执行。先按下文装好三个对手。以 6.3 为例，首版测第 0 轮，随后每轮换上当前棋手和可选权重，把轮号递增到 300。只把命令输出的三个胜率发回去。选定版本后才能运行 `final`。
+
+~~~sh
+python3 go/feedback.py 6.3 0 candidate/player
+python3 go/feedback.py 6.3 1 candidate/player --policy candidate/state.bin
+python3 go/feedback.py 6.3 final selected/player --policy selected/state.bin
+~~~
+
+每轮每个对手 16 组种子，交换黑白，共 32 盘。终测另用 256 组，共 512 盘。脚本只汇总胜率，目录和权限隔离由评测方负责。
+
+</details>
+
 使用 C++17、Make 和 Python 3.12。先编译，给 6.3 入选版发一条 GTP 指令，再让它自弈一局。自弈示例把搜索上限降到了 64，方便快速试跑。
 
 ~~~sh
@@ -144,10 +196,10 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 
 | 测试棋谱 | 首版 | 入选版 |
 | :--- | :--- | :--- |
-| Astra 6.2 | [1,536 盘](go/6.2/cold.csv.gz) | [1,536 盘](go/6.2/endpoint.csv.gz) |
-| Astra 6.3 | [1,536 盘](go/6.3/cold.csv.gz) | [1,536 盘](go/6.3/endpoint.csv.gz) |
+| 6.2 Astra | [1,536 盘](go/6.2/cold.csv.gz) | [1,536 盘](go/6.2/endpoint.csv.gz) |
+| 6.3 Astra | [1,536 盘](go/6.3/cold.csv.gz) | [1,536 盘](go/6.3/endpoint.csv.gz) |
 
-开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。[Astra 6.3 裸下](results/go-direct.csv)对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。
+开发阶段每轮对每个对手下 32 盘，写代码的模型只看到三个胜率。图上细线是逐轮成绩，实线取最近十轮均值，首版单列。菱形标出另外 512 盘独立测试的胜率。[6.3 Astra 裸下](results/go-direct.csv)对 Pachi、GNU Go 和 KataGo 分别赢了 6/32、6/32 和 0/32，只保留了汇总数字。
 
 把 [Pachi](https://pachi.or.cz/) 12.90 无 DCNN 版及其数据文件、[GNU Go](https://www.gnu.org/software/gnugo/) 3.8 或 [KataGo](https://github.com/lightvector/KataGo) 1.18.1 安装好，确保相应命令在 PATH 中。KataGo 用 [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) 和 `go/kata.cfg`。原文件校验值见 `go/opponents.sha256`。默认下两盘，交换黑白。
 

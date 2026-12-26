@@ -11,9 +11,9 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
+from pathlib import Path
 
 import numpy as np
 
@@ -25,7 +25,7 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def records(meta):
+def records(meta, development):
     manifest = meta / "train-files.npz"
     pin = json.loads((meta / "origin.json").read_bytes())
     if (
@@ -38,9 +38,22 @@ def records(meta):
         np.load(meta / "final.npz", allow_pickle=False) as index,
     ):
         names, digests, ends = rows["filename"], rows["sha256"], index["end"]
-    if not len(names) == len(digests) == len(ends) or len(names) == 0:
-        raise ValueError("inconsistent row counts")
-    return names, digests, ends
+        if not len(names) == len(digests) == len(ends) or len(names) == 0:
+            raise ValueError("inconsistent row counts")
+        if not development:
+            return names, digests, ends, None
+        # Stop inside the boundary shard so feature extraction cannot see the extra images.
+        extra = index["extra"]
+        stop = int(extra[0])
+        if not np.array_equal(extra, np.arange(stop, len(names))):
+            raise ValueError("expected extra rows at the end of the archive")
+        visible = {
+            "y": index["y"][:stop],
+            "end": ends[:stop],
+            "dev": index["dev"],
+            "fit": index["fit"],
+        }
+        return names[:stop], digests[:stop], ends[:stop], visible
 
 
 class Reader:
@@ -77,13 +90,13 @@ class Reader:
         return data
 
 
-def pack(meta, source, target, by_hash=False):
+def pack(meta, source, target, by_hash=False, development=False):
     os.umask(0o077)
     if target.exists() or target.is_symlink():
         raise FileExistsError(f"use a new output directory, {target} already exists")
     if target.resolve().is_relative_to(source.resolve(strict=True)):
         raise ValueError("place output outside the input dataset")
-    names, digests, ends = records(meta)
+    names, digests, ends, visible = records(meta, development)
     reader = Reader(source, by_hash)
     target.mkdir(parents=True)
     for first in range(0, len(names), 1000):
@@ -94,7 +107,10 @@ def pack(meta, source, target, by_hash=False):
                     raise ValueError(f"wrong byte offset at row {i}")
         if first % 50000 == 0:
             print(f"{min(first + 1000, len(names)):,} / {len(names):,}", flush=True)
-    # The index appears only when all training rows have passed.
+    # Write the index only after checking every requested row.
+    if visible is not None:
+        np.savez(target / "index.npz", **visible)
+        return
     with (
         (target / "index.npz").open("xb") as dst,
         (meta / "final.npz").open("rb") as src,
@@ -110,5 +126,16 @@ if __name__ == "__main__":
     cli.add_argument(
         "--by-hash", action="store_true", help="match renamed files by SHA-256"
     )
+    cli.add_argument(
+        "--development",
+        action="store_true",
+        help="pack only fit and dev for a new search",
+    )
     args = cli.parse_args()
-    pack(ROOT / args.model / "preparation", args.source, args.target, args.by_hash)
+    pack(
+        ROOT / args.model / "preparation",
+        args.source,
+        args.target,
+        args.by_hash,
+        args.development,
+    )

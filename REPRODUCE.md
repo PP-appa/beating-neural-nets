@@ -2,6 +2,21 @@
 
 Start with the data for [Atari](results/atari57.csv), [MuJoCo](results/mujoco11.csv), [four more vision tasks](cv/scores.csv) and [Go](results/go.csv). Individual ImageNet predictions and Go game records are linked below.
 
+## Prompts and skills
+
+To have Astra write a new program, start a separate session for each letter. 6.3 Astra wrote the initial ImageNet classifier from scratch. Z won the first round and became the starting point for the second. U won the second round and scored 66.0% in the article.
+
+| Experiment | Prompt | Skill | Other inputs |
+| :--- | :--- | :--- | :--- |
+| ImageNet 6.2 Astra · 59.3% | [From scratch](prompts/imagenet/6.2/prompt.txt) | None | [task.md](prompts/imagenet/6.2/task.md) |
+| ImageNet 6.3 Astra · Seed | [From scratch](prompts/imagenet/6.3/seed.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [Full LBG](https://raw.githubusercontent.com/Trinkle23897/learning-beyond-gradients/01505855120ba5fe801fc0f701b42b7c4594ff81/learning-beyond-gradient.md) |
+| 6.3 Astra · Round 1 | [W, Z](prompts/imagenet/6.3/base.md) / [X, Y](prompts/imagenet/6.3/extended.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-1/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
+| 6.3 Astra · Round 2 | [S, T](prompts/imagenet/6.3/base.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
+| 6.3 Astra · Round 2 | [R, U](prompts/imagenet/6.3/revised.md) | [Revised](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
+| 19×19 Go · 6.2 Astra / 6.3 Astra | [Shared prompt](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
+
+The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-vision) and [Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-verify).
+
 ## Get the code and weights
 
 The [repository](https://github.com/Trinkle23897/beating-neural-nets) uses [Git LFS](https://git-lfs.com/) for weights, prediction arrays and self-play training data. Install Git and Git LFS first. Access is required while the repository is private.
@@ -76,7 +91,27 @@ Each comparison covers seeds 60,040,000 through 60,040,255, including failures. 
 
 ## ImageNet
 
-Download the per-image labels, ranks and latencies for [Astra 6.2](vision/6.2/evaluation/valid.csv.gz) and [Astra 6.3](vision/6.3/evaluation/valid.csv.gz), the [class mapping](vision/6.3/evaluation/classes.csv) or the [TorchVision timings](results/torchvision.csv.gz).
+<details markdown="1">
+<summary>What goes into a fresh ImageNet search?</summary>
+
+Start with an empty workspace for each session. Send the [prompt for that run](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts), put its companion files in the workspace root and save the skill as `explore-policy/SKILL.md`. Keep the full repository, other candidates and validation images outside the workspace.
+
+- 6.2 received the prompt, `task.md` and development data, with an optional reader in `vision/6.2/training/dataio.py`. It received no LBG reading or search skill.
+- The initial 6.3 run read all of `learning-beyond-gradient.md` and used a separate split of 1,265,167 fit and 16,000 dev images. The two rounds reused source code, refitted the starting program on a new split and used only the excerpt in `lbg.md`.
+- Start four independent sessions per round. Each gets the same seed code in `seed/`. Round two also gets the winner of round one in `start/`. Prepare the starting model and dev predictions as described in that round’s `task.md`. Freeze all four submissions. Rank by dev Top-1 hits, breaking ties by Top-5 hits and then alphabetically. Release the extra 20,000 training images only after selection.
+
+Use these commands for 6.2 or the two 6.3 rounds. Give each session access only to its own `data/` output. For the full refit, omit `--development` and choose a fresh output directory.
+
+~~~sh
+python3 vision/prepare.py 6.2 train run62/data --development
+python3 vision/prepare.py 6.3 train run63/data --development
+~~~
+
+The archive omits the initial 6.3 split, some round-one helpers and intermediate caches. To start at Z, take `start/`, `seed/` and `starter.npz` from `vision/6.3/training/`. Put the development `data/` in a writable copy of `start/` and rebuild the caches in the order listed in the second `task.md`. The refit commands below work directly with the selected program.
+
+</details>
+
+Download the per-image labels, ranks and latencies for [6.2 Astra](vision/6.2/evaluation/valid.csv.gz) and [6.3 Astra](vision/6.3/evaluation/valid.csv.gz), the [class mapping](vision/6.3/evaluation/classes.csv) or the [TorchVision timings](results/torchvision.csv.gz).
 
 Both full fits used all 1,281,167 training images and seed 0. During development, 1,245,167 images were used for fitting, 16,000 for selection and 20,000 reserved until the full fit. The 6.3 run started from an earlier implementation and selected one of four candidates in each of two rounds. The 6.2 release includes the fix for memory use. Development weights are under `training/choice/`. Use `model/` for the final results.
 
@@ -130,6 +165,23 @@ bash cv/train.sh nyu
 
 ## 19×19 Go
 
+<details markdown="1">
+<summary>How do I run 300 rounds and return just three win rates?</summary>
+
+Give 6.2 Astra and 6.3 Astra separate sessions with the [same prompt and skill](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts). Copy the three files from `prompts/go/` plus `api.h`, `board.h`, `main.cc`, `fit.cc` and `Makefile` from `go/`. Each author can inspect and train on its own self-play games only.
+
+Run the evaluator separately with all three opponents installed as described below. For example, score the first 6.3 player at round 0. Supply the current player and optional state for rounds 1 through 300. Return only the three win rates printed by each command. Run `final` once the author has selected a version.
+
+~~~sh
+python3 go/feedback.py 6.3 0 candidate/player
+python3 go/feedback.py 6.3 1 candidate/player --policy candidate/state.bin
+python3 go/feedback.py 6.3 final selected/player --policy selected/state.bin
+~~~
+
+Each opponent plays 16 paired seeds per round, one game per color, for 32 games. Final evaluation uses 256 separate pairs for 512 games. The script reports rates only. The operator is responsible for isolating the workspaces and permissions.
+
+</details>
+
 Use C++17, Make and Python 3.12. Build the players, ask the selected 6.3 player for a GTP move and generate a self-play game. The short self-play example caps search at 64 visits for a quick test.
 
 ~~~sh
@@ -144,10 +196,10 @@ go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 1
 
 | Game records | Initial | Selected |
 | :--- | :--- | :--- |
-| Astra 6.2 | [1,536 games](go/6.2/cold.csv.gz) | [1,536 games](go/6.2/endpoint.csv.gz) |
-| Astra 6.3 | [1,536 games](go/6.3/cold.csv.gz) | [1,536 games](go/6.3/endpoint.csv.gz) |
+| 6.2 Astra | [1,536 games](go/6.2/cold.csv.gz) | [1,536 games](go/6.2/endpoint.csv.gz) |
+| 6.3 Astra | [1,536 games](go/6.3/cold.csv.gz) | [1,536 games](go/6.3/endpoint.csv.gz) |
 
-Each development round used 32 games against each opponent. The coding agent received only the three win rates. Faint lines show individual rounds. Solid lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. [Astra 6.3 playing directly](results/go-direct.csv) won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.
+Each development round used 32 games against each opponent. The coding agent received only the three win rates. Faint lines show individual rounds. Solid lines average up to ten recent rounds, with the initial player plotted separately. Diamonds show 512 new games. [6.3 Astra playing directly](results/go-direct.csv) won 6/32 against Pachi, 6/32 against GNU Go and 0/32 against KataGo. Only aggregate counts are available for direct play.
 
 Install the desired engine on PATH. Use [Pachi](https://pachi.or.cz/) 12.90 without DCNN and with its data files, [GNU Go](https://www.gnu.org/software/gnugo/) 3.8, or [KataGo](https://github.com/lightvector/KataGo) 1.18.1 with [S65M](https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s65341184-d9428755.txt.gz) and `go/kata.cfg`. Reference hashes are in `go/opponents.sha256`. Each pair swaps colors.
 

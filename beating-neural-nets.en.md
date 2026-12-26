@@ -10,7 +10,7 @@ Six months ago, in [Learning Beyond Gradients](https://trinkle23897.github.io/le
 
 > With what I know today, I cannot imagine an agent writing pure Python code, without a neural network, to solve ImageNet.
 
-Six months later, Astra 6.3 wrote it.
+Six months later, 6.3 Astra wrote it.
 
 It got 66.0% top-1 accuracy on ImageNet, ahead of AlexNet at 56.5% and less than four percentage points shy of ResNet-18 at 69.8%. The classifier used no neural networks (NNs) or gradient descent at any point from training through inference.
 
@@ -18,9 +18,9 @@ What had I measured six months ago? The limits of Heuristic Learning (HL), or th
 
 My guess is that neural networks may just be a stepping stone to AGI. Once we’ve built our first AGI with neural nets, I think we can have it use Heuristic Learning to build a Heuristic AGI that doesn’t rely on neural nets at all.
 
-Sounds a bit far-fetched. We can’t do that yet, but we can already get Astra 6.3 to write an ImageNet classifier that handily beats AlexNet without using neural nets or gradient descent.
+Sounds a bit far-fetched. We can’t do that yet, but we can already get 6.3 Astra to write an ImageNet classifier that handily beats AlexNet without using neural nets or gradient descent.
 
-Astra 6.2 and Astra 6.3 wrote all the code for the experiments below. I used the max setting for both, so you can reproduce these experiments yourself today.
+6.2 Astra and 6.3 Astra wrote all the code for the experiments below. I used the max setting for both, so you can reproduce these experiments yourself today.
 
 ## Heuristic Learning
 
@@ -54,14 +54,14 @@ Six months ago in LBG, I picked two examples to illustrate the limits of Heurist
 
 Getting [DQN](https://arxiv.org/abs/1312.5602) to play Atari was a landmark in AI.
 
-Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask Astra 6.3 to tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
+Back then, I was grinding through these tasks one at a time with GPT-5.4. Now I can just ask 6.3 Astra to tackle all [104 Atari games](https://github.com/sail-sg/envpool/pull/462) and [11 MuJoCo tasks](https://github.com/sail-sg/envpool/pull/461) in [EnvPool](https://arxiv.org/abs/2206.10558) in one sweep.
 
 In [LBG](https://trinkle23897.github.io/learning-beyond-gradients/#en-montezuma), I used Montezuma’s Revenge to illustrate the limits of heuristics. My best score back then was 400. This time I averaged 401,397. On the [57 Atari games](results/atari57.csv) I tested both times, I put today’s average up against my previous best. 53 wins, 2 ties, 2 losses.
 
 <details markdown="1">
 <summary>Atari results</summary>
 
-| Atari | [LBG best in batch](https://trinkle23897.github.io/learning-beyond-gradients/#en-atari57) | NN mean · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
+| Atari | [LBG best in batch](https://trinkle23897.github.io/learning-beyond-gradients/#en-atari57) | NN mean · [Agent57](https://proceedings.mlr.press/v119/badia20a.html) | [HL mean (6.3 Astra)](https://github.com/sail-sg/envpool/pull/462#user-content-sota-scores) |
 | :--- | ---: | ---: | ---: |
 | Beam Rider | 4,834 | **300,509.80** | 122,030 |
 | Breakout | 435 | 790.40 | **864** |
@@ -85,7 +85,7 @@ For each MuJoCo task, I ran the strongest neural net I had and the heuristic fro
 <details markdown="1">
 <summary>MuJoCo results</summary>
 
-| MuJoCo v5 | [LBG mean](https://trinkle23897.github.io/learning-beyond-gradients/#en-ant-and-halfcheetah) | NN mean | [HL mean (Astra 6.3)](https://github.com/sail-sg/envpool/pull/461) |
+| MuJoCo v5 | [LBG mean](https://trinkle23897.github.io/learning-beyond-gradients/#en-ant-and-halfcheetah) | NN mean | [HL mean (6.3 Astra)](https://github.com/sail-sg/envpool/pull/461) |
 | :--- | ---: | ---: | ---: |
 | Ant | 6,006 | [SAC](https://proceedings.mlr.press/v80/haarnoja18b.html) 5,829 | **6,573** |
 | HalfCheetah | 11,837 | [TQC](https://proceedings.mlr.press/v119/kuznetsov20a.html) **17,634** | 14,720 |
@@ -115,7 +115,7 @@ At least I’d managed to score 400 points on Montezuma’s Revenge six months a
 
 ### Beating AlexNet Without a Neural Net
 
-I opened a fresh session with each of Astra 6.2 and 6.3. I asked them to start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) and get the highest top-1 accuracy they could. Their programs couldn’t use neural nets, pretrained features or gradient descent, even during training. I left the choice of algorithm up to them. Both picked [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) to extract features and [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) for classification.
+I opened two fresh sessions, one with 6.2 Astra and one with 6.3 Astra. I asked them to start from scratch on [ImageNet-1K](https://arxiv.org/abs/1409.0575) and get the highest top-1 accuracy they could. Their programs couldn’t use neural nets, pretrained features or gradient descent, even during training. I left the choice of algorithm up to them. Both picked [Fisher vectors](https://link.springer.com/article/10.1007/s11263-013-0636-x) to extract features and [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) for classification.
 
 How far did Fisher vectors get you in the 2012 ImageNet competition? I [looked it up](https://arxiv.org/pdf/1409.0575#page=18). ISI paired Fisher vectors with a classifier trained using a [passive-aggressive algorithm](https://www.jmlr.org/papers/v7/crammer06a.html). It came in second, behind only [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html). Somehow both neural nets had the same idea. Give the runner-up a different classifier and a rematch with the champion.
 
@@ -123,7 +123,7 @@ I ran two rounds of selection starting from an earlier version of 6.3’s code. 
 
 I retrained the winner of round two on the full training set. It scored 66.0% top-1 on the official validation set. I didn’t spend much time tuning all the details. I think HL can do a lot better.
 
-#### What does Astra 6.3’s ImageNet policy look like?
+#### What does 6.3 Astra’s ImageNet policy look like?
 
 ![Patches from nine scales of a cat photo form a Fisher vector. Ridge scores 1,000 classes. Each of the top 25 gets a second look using 512 related scores, then the top five come from all 1,000 classes.](figures/imagenet-policy.webp)
 
@@ -169,8 +169,8 @@ The program uses all 512 scores together to decide whether the pattern looks mor
 | ImageNet-1K | Top-1 | Top-5 | Weights (MiB) | H200 single-image p95 (ms) |
 | :--- | ---: | ---: | ---: | ---: |
 | [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.alexnet.html) | 56.5% | 79.1% | 233.09 | 17.38 |
-| HL (Astra 6.2) | 59.3% | 79.5% | 62.28 | 21.54 |
-| HL (Astra 6.3) | 66.0% | 83.9% | 62.18 | 20.77 |
+| HL (6.2 Astra) | 59.3% | 79.5% | 62.28 | 21.54 |
+| HL (6.3 Astra) | 66.0% | 83.9% | 62.18 | 20.77 |
 | [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.8% | 89.1% | 44.66 | 20.98 |
 
 Both HL policies beat AlexNet on both top-1 and top-5.
@@ -188,13 +188,13 @@ Could Fisher + ridge be a trick that only works on ImageNet? I tested 6.3’s co
 
 Six months ago, I put “I cannot imagine” in writing. This time I’ll make a prediction you can hold me to.
 
-Replace Astra 6.3 with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.8% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat CNNs on other vision tasks too.
+Replace 6.3 Astra with the next generation and start from scratch again. My bet is that the resulting policy will beat TorchVision’s ResNet-18 at 69.8% top-1 on ImageNet-1K, still without neural networks or gradient descent. I think it’ll beat CNNs on other vision tasks too.
 
 ### Beating the Teacher at Go in 2,000 Lines
 
 [AlphaGo](https://www.nature.com/articles/nature16961) was a landmark in AI.
 
-I had Astra 6.3 (max) play 32 games of 19×19 Go against a decent Go engine, [Pachi 500](https://pachi.or.cz/). Every turn I sent it the board and asked for a coordinate. Two days later, it had six wins and 26 losses.
+I had 6.3 Astra (max) play 32 games of 19×19 Go against a decent Go engine, [Pachi 500](https://pachi.or.cz/). Every turn I sent it the board and asked for a coordinate. Two days later, it had six wins and 26 losses.
 
 What if I had it write a program from scratch to play in its place? Even worse. The first version won just one game in 512 against the same Pachi.
 
@@ -206,9 +206,9 @@ The heuristic player 6.3 wrote scores moves with tables of local patterns and de
 
 The heuristic player trains only on its own games, without a neural net or gradient descent. At the end of each round it plays 32 games apiece against Pachi 500, GNU Go 10 and KataGo S65M. All 6.3 gets back is one win rate per opponent. It never sees the moves from any of those 96 games. With those three numbers and the self-play records, 6.3 edits the code and decides which version to keep.
 
-I gave Astra 6.2 the same prompt. Both ran for 300 iterations. Blue and orange show the win rates of the programs written by 6.3 and 6.2. The dashed purple line shows 6.3 playing directly.
+I gave 6.2 Astra the same prompt. Both ran for 300 iterations. Blue and orange show the win rates of the programs written by 6.3 and 6.2. The dashed purple line shows 6.3 playing directly.
 
-![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. Astra 6.3 playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
+![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. 6.3 Astra playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 
 The 6.3 program played 36,000 games against itself. I picked the version to keep, switched 6.3 off, and played another 512 games against Pachi. This time the program won 384. That’s 75%.
 
@@ -218,10 +218,10 @@ How about the other opponents? Once the selections were final, I tested the firs
 
 | 19×19 player | Pachi 500 | [GNU Go](https://www.gnu.org/software/gnugo/) 10 | [KataGo](https://github.com/lightvector/KataGo) S65M (1 visit) |
 | :--- | ---: | ---: | ---: |
-| Astra 6.2 · Initial | 0% (0/512) | 0% (0/512) | 0% (0/512) |
-| Astra 6.2 · Selected | 15.6% (80/512) | 15.8% (81/512) | 0.6% (3/512) |
-| Astra 6.3 · Initial | 0.2% (1/512) | 0.6% (3/512) | 0.2% (1/512) |
-| Astra 6.3 · Selected | **75.0%** (384/512) | **54.5%** (279/512) | **12.5%** (64/512) |
+| 6.2 Astra · Initial | 0% (0/512) | 0% (0/512) | 0% (0/512) |
+| 6.2 Astra · Selected | 15.6% (80/512) | 15.8% (81/512) | 0.6% (3/512) |
+| 6.3 Astra · Initial | 0.2% (1/512) | 0.6% (3/512) | 0.2% (1/512) |
+| 6.3 Astra · Selected | **75.0%** (384/512) | **54.5%** (279/512) | **12.5%** (64/512) |
 
 I bet that with the next model running HL from scratch, we’ll get a player with much higher win rates against all three opponents in fewer than 300 iterations, maybe even a 5000 Elo player.
 
@@ -237,7 +237,7 @@ On Atari and MuJoCo, when the environment was simple enough and the agent writin
 
 ImageNet suggests that as the agents writing the code get smarter, we can start to solve problems I’d thought would be really hard to tackle with heuristics.
 
-Go was more interesting. When I spent Astra 6.3’s tokens on picking moves, it won 18.75% of its games against Pachi. When I spent them on improving a Go policy, I ended up with a program that won 75% of its games against Pachi and didn’t need a single token to play.
+Go was more interesting. When I spent 6.3 Astra’s tokens on picking moves, it won 18.75% of its games against Pachi. When I spent them on improving a Go policy, I ended up with a program that won 75% of its games against Pachi and didn’t need a single token to play.
 
 So how far can Heuristic Learning go?
 
@@ -310,7 +310,7 @@ Neural networks are the best way to build AGI today because we don’t have AGI 
 
 ## Reproducing the experiments
 
-[Download the code, weights and results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en). You can check the ImageNet scores and replay all 6,144 Go games on a laptop.
+The [reproduction guide](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en) includes the code, weights, results and [prompts and skills for ImageNet and Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-prompts). You can check the ImageNet scores and replay all 6,144 Go games on a laptop.
 
 ## Disclaimer
 

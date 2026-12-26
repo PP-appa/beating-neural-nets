@@ -60,7 +60,7 @@ function setupChart(figure) {
     box.setAttribute('aria-valuenow', n);
     box.setAttribute('aria-valuetext', zh
       ? '第 ' + n + ' 轮，32 盘中 6.3 赢了 ' + a + ' 盘，6.2 赢了 ' + b + ' 盘'
-      : 'Iteration ' + n + ', Astra 6.3 won ' + a + ' of 32, Astra 6.2 won ' + b + ' of 32');
+      : 'Iteration ' + n + ', 6.3 Astra won ' + a + ' of 32, 6.2 Astra won ' + b + ' of 32');
     tag.hidden = !show;
     tag.style.left = (100 * n / 300) + '%';
     tag.classList.toggle('flip', n > 150);

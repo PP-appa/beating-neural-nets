@@ -38,6 +38,7 @@ ARTICLE = (
     "comments",
 )
 GUIDE = (
+    "prompts",
     "download",
     "verify",
     "control",
@@ -65,6 +66,20 @@ PUBLIC = (
     *FIGURES,
     "figures/breakout.mp4",
     "figures/breakout.png",
+    "prompts/go/API.md",
+    "prompts/go/prompt.txt",
+    "prompts/go/skill.md",
+    "prompts/imagenet/6.2/prompt.txt",
+    "prompts/imagenet/6.2/task.md",
+    "prompts/imagenet/6.3/base.md",
+    "prompts/imagenet/6.3/extended.md",
+    "prompts/imagenet/6.3/lbg.md",
+    "prompts/imagenet/6.3/original/explore-policy/SKILL.md",
+    "prompts/imagenet/6.3/revised.md",
+    "prompts/imagenet/6.3/revised/explore-policy/SKILL.md",
+    "prompts/imagenet/6.3/round-1/task.md",
+    "prompts/imagenet/6.3/round-2/task.md",
+    "prompts/imagenet/6.3/seed.md",
     "results/atari57.csv",
     "results/mujoco11.csv",
     "results/halfcheetah.csv",
@@ -199,7 +214,7 @@ def go_results():
         for r in csv.DictReader(f):
             opponent = r["opponent"]
             series = []
-            for author in ("Astra 6.3", "Astra 6.2"):
+            for author in ("6.3 Astra", "6.2 Astra"):
                 series.append(
                     {
                         "wins": [

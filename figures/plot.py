@@ -42,7 +42,7 @@ mpl.rcParams.update(
 
 
 def source(op, a):
-    sub = [v for v in rows if v["opponent"] == op and v["author"] == "Astra " + a]
+    sub = [v for v in rows if v["opponent"] == op and v["author"] == f"{a} Astra"]
     dev = [v for v in sub if v["evaluation"] == "development"]
     assert [int(v["round"]) for v in dev] == list(range(301)) and all(
         int(v["games"]) == 32 for v in dev
@@ -69,7 +69,7 @@ def plot(name, all_ops=False):
     )
     fig.text(0.043, 0.932, title, ha="left", va="center", weight="bold", size=18.5)
     handles = [
-        Line2D([], [], color=tints[i], lw=2.7, label="Program by Astra " + k)
+        Line2D([], [], color=tints[i], lw=2.7, label=f"Program by {k} Astra")
         for i, k in enumerate(["6.3", "6.2"])
     ]
     if not all_ops:
@@ -163,7 +163,7 @@ def plot(name, all_ops=False):
                 linewidth=1.85,
             )
             ax.annotate(
-                "Astra 6.3 playing directly  ·  18.75% (6/32)",
+                "6.3 Astra playing directly  ·  18.75% (6/32)",
                 xy=(35, 18.75),
                 xytext=(0, 5.4),
                 textcoords="offset points",

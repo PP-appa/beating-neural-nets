@@ -58,6 +58,45 @@ def opponent(peer, seed, model):
     ]
 
 
+def seed_panels(version, round_id):
+    """Read paired game seeds for new and archived players."""
+    panels = {peer: [] for peer in arena.PEERS}
+    final = round_id == "final"
+    source = "cold.csv.gz" if final else "development.csv.gz"
+    with gzip.open(ROOT / version / source, "rt") as f:
+        for row in csv.DictReader(f):
+            if final:
+                if row["side"] == "B":
+                    panels[row["rival"]].append(int(row["seed"]))
+            elif row["round"] == round_id and row["color"] == "B":
+                panels[row["opponent"]].append(int(row["seed"]))
+    for peer, seeds in panels.items():
+        if len(seeds) != len(set(seeds)) or len(seeds) != (256 if final else 16):
+            raise ValueError(f"unexpected seed panel for {peer} at {round_id}")
+    return panels
+
+
+def check_network(parser, network):
+    if (
+        not network.is_file()
+        or hashlib.sha256(network.read_bytes()).hexdigest() != KATA_SHA
+    ):
+        parser.error("Use the original S65M network")
+
+
+def play_pairs(peer, seeds, network, player, policy):
+    for seed in seeds:
+        command = [str(player), "--seed", str(seed), "--visits", "3072"]
+        if policy is not None:
+            command.extend(["--policy", str(policy)])
+        commands = [command, opponent(peer, seed ^ 0x1A2B3C4D, network)]
+        for side in ("B", "W"):
+            row = arena.play(peer, seed, side, 0, commands, 3072)
+            if row.get("error_at") == "start":
+                raise RuntimeError(row["error"])
+            yield row
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("version", choices=["6.2", "6.3"])
@@ -68,33 +107,19 @@ def main():
     args = p.parse_args()
     if not 1 <= args.pairs <= 256:
         p.error("Choose 1 to 256 pairs")
-    if (
-        args.peer == "kata"
-        and hashlib.sha256(args.network.read_bytes()).hexdigest() != KATA_SHA
-    ):
-        p.error("Use the original S65M network")
+    if args.peer == "kata":
+        check_network(p, args.network)
     folder = ROOT / args.version / args.stage
-    with gzip.open(folder.parent / "cold.csv.gz", "rt") as f:
-        seeds = [
-            int(row["seed"])
-            for row in csv.DictReader(f)
-            if row["side"] == "B" and row["rival"] == args.peer
-        ]
-    assert len(set(seeds)) == len(seeds) == 256
+    seeds = seed_panels(args.version, "final")[args.peer]
+    policy = folder / "policy.bin" if args.stage == "selected" else None
     wins = other = 0
-    for seed in seeds[: args.pairs]:
-        player = [str(folder / "player"), "--seed", str(seed), "--visits", "3072"]
-        if args.stage == "selected":
-            player.extend(["--policy", str(folder / "policy.bin")])
-        commands = [player, opponent(args.peer, seed ^ 0x1A2B3C4D, args.network)]
-        for side in ("B", "W"):
-            row = arena.play(args.peer, seed, side, 0, commands, 3072)
-            if row.get("error_at") == "start":
-                raise RuntimeError(row["error"])
-            print(json.dumps(row), flush=True)
-            wins += row["result"] == "win"
-            other += row["result"] == "unresolved"
-    print(json.dumps(dict(wins=wins, games=args.pairs * 2, unresolved=other)))
+    for row in play_pairs(
+        args.peer, seeds[: args.pairs], args.network, folder / "player", policy
+    ):
+        print(json.dumps(row), flush=True)
+        wins += row["result"] == "win"
+        other += row["result"] == "unresolved"
+    print(json.dumps({"wins": wins, "games": args.pairs * 2, "unresolved": other}))
 
 
 if __name__ == "__main__":
