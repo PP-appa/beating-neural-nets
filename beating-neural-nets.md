@@ -28,15 +28,17 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 一个简单的策略是先让挡板追着球跑。然后玩两把发现不对：球都撞墙弹回来了，为啥还追它？不如算算它会落在哪儿，提前过去等着。于是改了几行代码，又玩了两把。
 
-接球的办法就是 policy，整个过程就叫 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新就是由任何形式的智能提供反馈，直接把 policy 本身的代码改了。
+接球的办法就是 policy，整个过程就叫 [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#zh)（HL）。用梯度下降训练一个 policy，每一步更新的是神经网络的权重。用 HL 训练一个 policy，一次更新是由任何形式的智能提供反馈，直接修改 policy 本身的代码。
 
 ## Why Neural Networks?
+
+[Vals AI](https://www.vals.ai/research/hand-built-language-model) 让 coding agent 写代码生成一个 NN 来解决问题。我看完的第一反应是，为啥不直接写代码解决问题，而是还要绕一层不必要的 NN？为什么几乎所有 AI researchers 都会下意识地有这种思维惯性，认为有些任务只能用 NN 解决？
 
 我觉得 NN 可能是人类智力稀缺条件下的一个 workaround。
 
 让一个人判断一张照片里有没有猫，可能只需要一秒钟。让他写一个能认猫的程序，可能够他研究一辈子。
 
-神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。整个过程是以最小化人类操作数为目的，达成目标。
+神经网络提供了一种非常经济地使用人类智力的方式。我们只需要收集大量这样的判断，写一些比较粗粒度的代码，定义好网络结构，剩下的事情就可以交给梯度下降了。整个过程是以最小化人类操作数为目的，达成拟合目标。
 
 但假如我们生活在一个拥有无限人类智力的平行宇宙呢？我既可以找 100 万个人，每人花一秒钟，帮我标注 100 万张图片；也可以让这 100 万个人每人花一辈子，从不同的角度研究怎么把这个程序写出来。前者是 NN 的路径，后者是 HL 的路径。
 
@@ -44,7 +46,7 @@ ImageNet Top-1 66.0%，超过了 AlexNet 的 56.5%，离 ResNet-18 的 69.8% 还
 
 ## Some Evidence
 
-半年前我在 LBG 里专门举了两个例子来说明 Heuristic Learning 的局限性：一个是 Montezuma’s Revenge，折腾了半天，最高打了 400 分；另一个是 ImageNet，我连怎么下手都没想出来。半年过去了，我决定再试一次。
+半年前我在 LBG 里专门举了两个例子来说明 Heuristic Learning 的局限性：一个是 Montezuma’s Revenge，折腾了半天，最高打了 400 分；另一个是 ImageNet，我连怎么下手都没想出来。半年过去了，我决定都再试一次。
 
 ### Beating Deep RL on Atari and MuJoCo
 
@@ -111,7 +113,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 ### Beating AlexNet Without a Neural Net
 
-这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征，用 [ridge](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) 来分类。
+这次我给 Astra 6.2 和 6.3 各开了个新会话，让它们从零做 [ImageNet-1K](https://arxiv.org/abs/1409.0575) 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。我没指定算法，结果它俩都选了 [Fisher Vector](https://link.springer.com/article/10.1007/s11263-013-0636-x) 来提特征，用 [ridge regression](https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf) 来分类。
 
 这招放在 2012 年的 ImageNet 比赛里，能拿第几？我翻了下[比赛记录](https://arxiv.org/pdf/1409.0575#page=18)。那年 ISI 用 Fisher Vector 提特征，用 [Passive-Aggressive 算法](https://www.jmlr.org/papers/v7/crammer06a.html) 训练分类器，拿了第二。排在它前面的只有 [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)。这俩神经网络居然想到一块儿去了，给当年的亚军换个分类器，再去打当年的冠军。
 
@@ -170,6 +172,8 @@ for c in range(1000):
 | [ResNet-18](https://arxiv.org/abs/1512.03385) · [TorchVision](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) | 69.8% | 89.1% | 44.66 | 20.98 |
 
 表里两版 HL policy 的 Top-1 和 Top-5 都超过了 AlexNet。
+
+### Overfit?
 
 这套 Fisher + ridge 会不会只在 ImageNet 上 work？我拿 6.3 写的代码和卷积神经网络（CNN）比了 4 个 CV 任务。两边用同一批数据，都从零开始训。
 
@@ -247,7 +251,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 我觉得在这样的一个平行宇宙里，他们很有可能真的会从 0 开始手搓一个巨大无比的专家系统，实现一个完全不依赖 NN 的 AGI。姑且把它叫做 Heuristic AGI。
 
-### Rethinking Neural Networks and LLMs
+### Beyond Model, Neural Network and LLM
 
 首先一个问题，什么是 model？
 
@@ -267,7 +271,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 更进一步，prompt、skills 和模型权重也可以统一起来看：比如我想让 Codex 每次改完代码都跑一遍测试。这条 rule 可以写进 prompt，写进 skill，也可以用 RL 训进 weight 里，他们的执行效果应该是一样的。
 
-按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL fine-tuning 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
+按这个思路推下去，RL as a Service 是个伪命题。一个成熟的 AGI 理论上应该有能力自己从 customized context 里面提取出解决问题所需要的 rule。如果我把同样的信息提供给它，它却一定要经过 RL finetune 才能学会怎么做，那么我会觉得这个 NN 的那套 rule 还没 train 到位，离 AGI 还有距离。
 
 ### Robotics
 
@@ -283,7 +287,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 我理解的 [recursive self-improvement（RSI）](https://www.sciencedirect.com/science/article/pii/S0065245808604180)，就是让 AI 自己发现更合适的结构和算法来改进自己。假如我们已经有了第一代 AGI，让它去做 research，研究怎么造第二代 AGI，那么第二代 AGI 还会是 NN 吗？
 
-我觉得用 NN 做 RSI 有一个很大的问题，迭代一次实在是太慢了。发现一个问题，收集数据，做实验，验证想法，再把这个想法 scale up 到 frontier model 上面。有些想法甚至需要重新跑一遍 pretraining 才能验证。
+我觉得用 NN 做 RSI 最大的问题是迭代一次实在是太慢了。发现一个问题，收集数据，做实验，验证想法，再把这个想法 scale up 到 frontier model 上面，完全无法以秒级别来迭代。有些想法甚至需要重新跑一遍 pretraining 才能验证。
 
 如果是一个 Heuristic AGI，理论上我可以直接去看解决这个问题的代码是怎么写的，哪里写得不对就改哪里，跑一下 regression test，可能几秒钟就完成了一次迭代。并且它还支持 continual learning，因为只需要修改特定的行为，其他无关行为可以使用 test 来确保依然保持不变，不会发生灾难性遗忘。
 
@@ -309,7 +313,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 感谢 [Siping Wang](https://github.com/wangsiping97)，本文的很多灵感都来自我们平时的讨论。
 
-感谢 [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Tairan He](https://tairanhe.com/) 和 [Cheng Lu](https://luchengthu.github.io/) 的反馈。
+感谢 [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Tairan He](https://tairanhe.com/)、[Cheng Lu](https://luchengthu.github.io/) 和 [Jiashuo Liu](https://ljsthu.github.io/) 的反馈。
 
 ## 引用
 

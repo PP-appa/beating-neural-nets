@@ -21,6 +21,7 @@ ARTICLE = (
     "control",
     "imagenet",
     "imagenet-policy",
+    "overfit",
     "go",
     "thoughts",
     "agi",

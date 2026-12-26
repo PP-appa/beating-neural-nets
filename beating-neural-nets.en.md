@@ -28,15 +28,17 @@ Say I asked you to write a program to play [Breakout](https://trinkle23897.githu
 
 You might have the paddle chase the ball. A couple of games in, you’d notice something. The ball’s about to bounce off the wall. Why am I still chasing it? I could just work out where it’ll land and be there waiting. So you change a few lines of code and play a couple more games.
 
-The way you decide where to move the paddle is your policy. That whole process is [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en). With gradient descent, each update changes the weights of a neural network. With HL, someone or something intelligent looks at the feedback and edits the policy’s code directly.
+The way you decide where to move the paddle is your policy. That whole process is [Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/#en). With gradient descent, each update changes the weights of a neural network. With HL, the feedback can come from any form of intelligence. Each update changes the policy’s code directly.
 
 ## Why Neural Networks?
+
+[Vals AI](https://www.vals.ai/research/hand-built-language-model) had coding agents write code to build a neural net to solve a problem. My first thought was, why not just write code to solve the problem? Why bother with the neural net in the middle? And why do almost all of us in AI research instinctively assume that some problems can only be solved with neural nets?
 
 I sometimes think neural networks are a workaround for the scarcity of human intelligence.
 
 Ask someone whether there’s a cat in a photo. It might take them a second. Ask them to write a program that can do the same thing, and they might spend a lifetime on it.
 
-Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent. The idea is to get the job done with as little human intervention as possible.
+Neural networks are an extraordinarily economical way to use human intelligence. We collect a lot of judgments like that, write some high-level code, pick an architecture, and leave the rest to gradient descent. The idea is to fit the data with as little human intervention as possible.
 
 But what if we lived in a parallel universe with an unlimited supply of human intelligence? I could get a million photos labeled by asking a million people for a second apiece. Or I could ask each of those million people to spend a lifetime figuring out how to write that program, each from a different angle. The first is how we train neural nets. The second is HL.
 
@@ -44,7 +46,7 @@ I don’t have a million research scientists at my disposal yet. But it’s pret
 
 ## Some Evidence
 
-Six months ago in LBG, I picked two examples to illustrate the limits of Heuristic Learning. I spent ages on Montezuma’s Revenge and topped out at 400. On ImageNet, I didn’t even know where to start. Six months later, I decided to try again.
+Six months ago in LBG, I picked two examples to illustrate the limits of Heuristic Learning. I spent ages on Montezuma’s Revenge and topped out at 400. On ImageNet, I didn’t even know where to start. Six months later, I decided to give both another try.
 
 ### Beating Deep RL on Atari and MuJoCo
 
@@ -171,6 +173,8 @@ The program uses all 512 scores together to decide whether the pattern looks mor
 
 Both HL policies beat AlexNet on both top-1 and top-5.
 
+### Overfit?
+
 Could Fisher + ridge be a trick that only works on ImageNet? I tested 6.3’s code against convolutional neural networks (CNNs) on four more vision tasks. Both sides trained from scratch on the same data.
 
 | Task | Metric | Fisher + ridge | CNN |
@@ -247,7 +251,7 @@ People in that universe could spend as much intelligence as they wanted searchin
 
 I think there’s a good chance people in that universe would build an enormous expert system from scratch and get to AGI without using a single neural network. Let’s call it Heuristic AGI.
 
-### Rethinking Neural Networks and LLMs
+### Beyond Model, Neural Network and LLM
 
 For starters, what’s a model?
 
@@ -267,7 +271,7 @@ Now flip that around. If we think of an AGI as a program that knows all the rule
 
 We can take this a step further and look at prompts, skills, and model weights the same way. Say I want Codex to run the tests after every code change. I can put that rule in the prompt, write it into a skill, or use RL to train it into the model’s weights. I’d expect the same behavior in all three cases.
 
-If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and it still needs RL fine-tuning to figure out what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
+If you follow this line of reasoning, RL as a Service makes little sense for a mature AGI. It should be able to work out the rules it needs from the context I give it for a particular task. If I give the network the same information and still have to fine-tune it with RL before it knows what to do, I’d say it still has some rules left to learn. It’s some way off AGI.
 
 ### Robotics
 
@@ -283,7 +287,7 @@ Seen this way, a reflex might just be a cache for intelligence.
 
 By [recursive self-improvement (RSI)](https://www.sciencedirect.com/science/article/pii/S0065245808604180), I mean AI finding better architectures and algorithms to improve itself. Suppose we’ve built the first generation of AGI and we ask it to do the research to build the second. Will the second generation still be a neural network?
 
-One big problem I see with using neural nets for RSI is how long each iteration takes. You find a problem, collect data, run experiments, see if your idea works, then scale it up to a frontier model. Some ideas take a whole new pretraining run just to test.
+My biggest problem with using neural nets for RSI is how long each iteration takes. You find a problem, collect data, run experiments, see if your idea works, then scale it up to a frontier model. There’s no way to do all that in a few seconds. Some ideas take a whole new pretraining run just to test.
 
 With a Heuristic AGI, in principle I could look at the code that handles the problem, fix the part that’s wrong, and run a regression test. Sometimes that whole iteration might take a few seconds. It could also support continual learning without catastrophic forgetting. I’d change just the behavior I wanted to fix and use tests to check that everything else still worked as before.
 
@@ -309,7 +313,7 @@ These are my personal views. They do not represent my employer’s position. Thi
 
 Many of the ideas here grew out of everyday conversations with [Siping Wang](https://github.com/wangsiping97). Thank you, Siping.
 
-Thanks to [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Tairan He](https://tairanhe.com/), and [Cheng Lu](https://luchengthu.github.io/) for the feedback.
+Thanks to [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Tairan He](https://tairanhe.com/), [Cheng Lu](https://luchengthu.github.io/), and [Jiashuo Liu](https://ljsthu.github.io/) for the feedback.
 
 ## Citation
 
