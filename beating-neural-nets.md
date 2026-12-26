@@ -326,7 +326,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 感谢 [Siping Wang](https://github.com/wangsiping97)，本文的很多灵感都来自我们平时的讨论。
 
-感谢 [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Tairan He](https://tairanhe.com/)、[Cheng Lu](https://luchengthu.github.io/)、[Jiashuo Liu](https://ljsthu.github.io/) 和 [Zhezheng Luo](https://www.linkedin.com/in/zhezheng-luo-707394231) 的反馈。
+感谢 [Tairan He](https://tairanhe.com/)、[Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/)、[Zhezheng Luo](https://www.linkedin.com/in/zhezheng-luo-707394231)、[Jiashuo Liu](https://ljsthu.github.io/) 和 [Cheng Lu](https://luchengthu.github.io/) 的反馈。
 
 ## 引用
 

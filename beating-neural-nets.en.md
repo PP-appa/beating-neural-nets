@@ -326,7 +326,7 @@ These are my personal views. They do not represent my employer’s position. Thi
 
 Many of the ideas here grew out of everyday conversations with [Siping Wang](https://github.com/wangsiping97). Thank you, Siping.
 
-Thanks to [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Tairan He](https://tairanhe.com/), [Cheng Lu](https://luchengthu.github.io/), [Jiashuo Liu](https://ljsthu.github.io/), and [Zhezheng Luo](https://www.linkedin.com/in/zhezheng-luo-707394231) for the feedback.
+Thanks to [Tairan He](https://tairanhe.com/), [Chenyang Zhao](https://zhaochenyang20.github.io/Chayenne/), [Zhezheng Luo](https://www.linkedin.com/in/zhezheng-luo-707394231), [Jiashuo Liu](https://ljsthu.github.io/), and [Cheng Lu](https://luchengthu.github.io/) for the feedback.
 
 ## Citation
 
