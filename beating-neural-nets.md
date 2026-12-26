@@ -290,18 +290,23 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 [![CIFAR-100 测试集 Top-1 对比。左边是 Python 源码长度，右边是神经网络的参数量和按 FP32 估算的权重大小。1,704 字节的程序与有 3,650 万个参数的 Wide ResNet-28-10（dropout）同为 81.15%。](figures/cifar100-vs-nn.png)](figures/cifar100-vs-nn.svg)
 
+<details markdown="1">
+<summary>CIFAR-100 实验结果</summary>
+
 | [CIFAR-100](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-cifar100) | Val Top-1 | Test Top-1 |
 | :--- | ---: | ---: |
 | HL · [529 B](cifar100/compact/tiny.py) | 65.18% | 66.75% |
+| [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) | — | 69.06% |
 | HL · [586 B](cifar100/compact/single.py) | 70.14% | 69.99% |
 | HL · [634 B](cifar100/compact/70.py) | 70.04% | 70.64% |
 | HL · [760 B](cifar100/compact/75.py) | 75.08% | 75.54% |
-| HL · [1,704 B](cifar100/compact/81.py) | 81.16% | 81.15% |
-| [ResNet-20](https://arxiv.org/pdf/1910.10699#page=6) | — | 69.06% |
 | [ResNet-164](https://arxiv.org/pdf/1603.05027#page=10) · Pre-activation | — | 75.67% |
+| HL · [1,704 B](cifar100/compact/81.py) | 81.16% | 81.15% |
 | [Wide ResNet-28-10](https://arxiv.org/pdf/1605.07146#page=10) · Dropout | — | 81.15% |
 | [Wide ResNet-28-10](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 87.2% |
 | [PyramidNet + ShakeDrop](https://arxiv.org/pdf/2010.01412#page=6) · AutoAugment + SAM | — | 89.7% |
+
+</details>
 
 ### Robotics
 
