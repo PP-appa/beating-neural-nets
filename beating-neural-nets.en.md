@@ -173,7 +173,7 @@ The program uses all 512 scores together to decide whether the pattern looks mor
 
 Both HL policies beat AlexNet on both top-1 and top-5.
 
-### Overfit?
+#### Does It Work Beyond ImageNet?
 
 Could Fisher + ridge be a trick that only works on ImageNet? I tested 6.3’s code against convolutional neural networks (CNNs) on four more vision tasks. Both sides trained from scratch on the same data.
 

@@ -173,7 +173,7 @@ for c in range(1000):
 
 表里两版 HL policy 的 Top-1 和 Top-5 都超过了 AlexNet。
 
-### Overfit?
+#### Does It Work Beyond ImageNet?
 
 这套 Fisher + ridge 会不会只在 ImageNet 上 work？我拿 6.3 写的代码和卷积神经网络（CNN）比了 4 个 CV 任务。两边用同一批数据，都从零开始训。
 
