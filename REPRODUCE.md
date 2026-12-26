@@ -13,7 +13,7 @@ To have Astra write a new program, start a separate session for each letter. 6.3
 | 6.3 Astra · Round 1 | [W, Z](prompts/imagenet/6.3/base.md) / [X, Y](prompts/imagenet/6.3/extended.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-1/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · Round 2 | [S, T](prompts/imagenet/6.3/base.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · Round 2 | [R, U](prompts/imagenet/6.3/revised.md) | [Revised](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
-| 19×19 Go · 6.2 Astra / 6.3 Astra | [Shared prompt](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
+| 19×19 Go · Both versions | [From scratch](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
 The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-vision) and [Go](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#en-verify).
 

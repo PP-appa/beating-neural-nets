@@ -13,7 +13,7 @@
 | 6.3 Astra · 第一轮 | [W、Z](prompts/imagenet/6.3/base.md) / [X、Y](prompts/imagenet/6.3/extended.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-1/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · 第二轮 | [S、T](prompts/imagenet/6.3/base.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · 第二轮 | [R、U](prompts/imagenet/6.3/revised.md) | [修订版](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
-| 十九路围棋 · 6.2 Astra / 6.3 Astra | [同一份 prompt](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
+| 十九路围棋 · 两版共用 | [从零开始](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
 围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-vision) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/reproduce.html#zh-verify)，不用重跑 HL。
 
