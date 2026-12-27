@@ -14,14 +14,15 @@ A small ladder of non-neural controls for Fashion-MNIST, included as a sanity ch
 | --- | --- | --- | ---: |
 | 1 | Raw pixels (28x28, scaled to [0, 1]) | Ridge regression | 81.24% |
 | 2 | Hand-crafted features (downsampled image, row/column projections, quadrant means, and gradient statistics) | Ridge regression | 81.35% |
-| 3 | HOG features (histogram of oriented gradients) | Ridge regression | 79.87%  |
- | 4  | Random features (fixed random projection with a ReLU nonlinearity) | Ridge regression | 87.32% |
+| 3 | HOG features (histogram of oriented gradients) | Ridge regression | 79.87% |
+| 4 | Random features (fixed random projection with a ReLU nonlinearity) | Ridge regression | 87.32% |
 
 ## Reading the ladder
 
-- Raw pixels already clear 80%, so a linear model on the image itself is a non-trivial floor.
-- Hand-crafted features buy about 2.0 points over raw pixels, showing that simple spatial summaries help a linear readout.
-- HOG features buy another ~1.7 points, and fixed random features another ~1.6 points with no learning in the feature layer at all, which is the control any learned representation should be compared against before claiming the learning itself is doing the work.
+- Raw pixels set the baseline at 81.24%, so a linear model on the image itself is already a non-trivial floor.
+- Hand-crafted features gain only 0.11 percentage points (81.35%): simple spatial summaries add almost nothing over raw pixels.
+- HOG features drop 1.37 points below raw pixels (79.87%), so this hand-designed representation hurts rather than helps here.
+- Fixed random features gain 6.08 points (87.32%) with no learning in the feature layer at all, which is the control any learned representation should be compared against before claiming the learning itself is doing the work.
 
 ## Running
 
