@@ -12,10 +12,10 @@ A small ladder of non-neural controls for Fashion-MNIST, included as a sanity ch
 
 | Rung | Features | Readout | Test accuracy (60k/10k) |
 | --- | --- | --- | ---: |
-| 1 | Raw pixels (28x28, scaled to [0, 1]) | Ridge regression | 80.88% |
-| 2 | Hand-crafted features (downsampled image, row/column projections, quadrant means, and gradient statistics) | Ridge regression | 82.90% |
-| 3 | HOG features (histogram of oriented gradients) | Ridge regression | 84.64% |
-| 4 | Random features (fixed random projection with a ReLU nonlinearity) | Ridge regression | 86.21% |
+| 1 | Raw pixels (28x28, scaled to [0, 1]) | Ridge regression | 81.24% |
+| 2 | Hand-crafted features (downsampled image, row/column projections, quadrant means, and gradient statistics) | Ridge regression | 81.35% |
+| 3 | HOG features (histogram of oriented gradients) | Ridge regression | 79.87%  |
+ | 4  | Random features (fixed random projection with a ReLU nonlinearity) | Ridge regression | 87.32% |
 
 ## Reading the ladder
 
