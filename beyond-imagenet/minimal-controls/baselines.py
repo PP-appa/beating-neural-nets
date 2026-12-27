@@ -1,13 +1,14 @@
 """Minimal Fashion-MNIST baseline controls.
 
-Three fixed-feature rungs, each read out by closed-form ridge regression:
-raw pixels, hand-crafted features (including HOG), and random features.
+Four fixed-feature rungs, each read out by closed-form ridge regression:
+raw pixels, hand-crafted features, HOG features, and random features.
 No feature is learned and no iterative training is used anywhere.
 
 Usage:
-    python baselines.py
+    python3 baselines.py
 
 Fashion-MNIST is downloaded on first run and cached under ``data/``.
+By default the full split is used: 60,000 training and 10,000 test images.
 The only dependency is NumPy.
 """
 
@@ -25,8 +26,8 @@ FILES = {
     "test_images": "t10k-images-idx3-ubyte.gz",
     "test_labels": "t10k-labels-idx1-ubyte.gz",
 }
-N_TRAIN = 20_000
-N_TEST = 5_000
+N_TRAIN = 60_000
+N_TEST = 10_000
 N_CLASSES = 10
 
 
@@ -82,7 +83,7 @@ def hog_features(images, cell=7, bins=9):
 
 
 def handcrafted_features(images):
-    """Downsampled image, projections, quadrant means, gradient stats, HOG."""
+    """Downsampled image, projections, quadrant means, and gradient stats."""
     n = images.shape[0]
     downsampled = images.reshape(n, 14, 2, 14, 2).mean(axis=(2, 4)).reshape(n, -1)
     row_projection = images.mean(axis=2)
@@ -111,7 +112,6 @@ def handcrafted_features(images):
         col_projection,
         quadrants,
         stats,
-        hog_features(images),
     ])
 
 
@@ -164,6 +164,12 @@ def main():
         "Hand-crafted features + ridge",
         handcrafted_features(x_train), y_train,
         handcrafted_features(x_test), y_test,
+        alpha=100.0,
+    )
+    evaluate(
+        "HOG features + ridge",
+        hog_features(x_train), y_train,
+        hog_features(x_test), y_test,
         alpha=100.0,
     )
     evaluate(
